@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Don't Starve Together – Guia dos Bosses</title>
-  <meta name="description" content="Guia de fã de Don't Starve Together: todos os bosses e os requisitos para sumoná-los.">
+  <title>Don't Starve Together – Checklist de Bosses</title>
+  <meta name="description" content="Checklist de progressão de Don't Starve Together: marque os bosses derrotados, os itens e os passos para sumonar cada um.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Grenze+Gotisch:wght@500;700&display=swap" rel="stylesheet">
@@ -17,25 +17,29 @@
 
   <header class="hero">
     <div class="hero-inner">
-      <p class="hero-kicker">Um guia de sobrevivência para</p>
+      <p class="hero-kicker">Seu diário de sobrevivência em</p>
       <h1 class="title">
         <span class="title-dont">Don't Starve</span>
         <span class="title-together">Together</span>
       </h1>
-      <div class="banner"><span>Bestiário dos Bosses</span></div>
-      <p class="hero-sub">Todos os bosses, onde encontrá-los e o que você precisa para chamá-los.<br>
+      <div class="banner"><span>Checklist de Bosses</span></div>
+      <p class="hero-sub">Marque cada item, cada passo e cada boss derrotado. Seu progresso fica salvo neste navegador.<br>
         <em>Prepare-se... ou vire comida.</em></p>
     </div>
   </header>
 
   <main>
+    <section class="panel" id="panel" aria-label="Progresso"></section>
+
     <section class="controls" aria-label="Filtros">
-      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="tabs" id="views" role="tablist" aria-label="Visualização"></div>
       <label class="search">
         <span class="visually-hidden">Buscar boss</span>
-        <input id="search" type="search" placeholder="Buscar boss, item ou lugar..." autocomplete="off">
+        <input id="search" type="search" placeholder="Buscar boss, item, lugar ou anotação..." autocomplete="off">
       </label>
     </section>
+    <div class="tabs cats" id="tabs" role="tablist" aria-label="Categorias" hidden></div>
+    <div class="filters" id="filters" aria-label="Filtrar por situação"></div>
 
     <p class="count" id="count" aria-live="polite"></p>
 
@@ -54,11 +58,13 @@
   <footer class="footer">
     <p>Guia feito por fãs. <em>Don't Starve Together</em> é uma marca da Klei Entertainment. Este site não é oficial nem afiliado à Klei.</p>
     <p>Informações e imagens: <a href="https://dontstarve.wiki.gg" target="_blank" rel="noopener">Don't Starve Wiki</a> · Imagens © Klei Entertainment.</p>
+    <p>O progresso fica salvo só neste navegador. Use "Exportar progresso" para levar para outro aparelho.</p>
     <p>Mecânicas podem mudar com atualizações do jogo. Última revisão: dezembro de 2026.</p>
   </footer>
 
   <script src="assets/items.js"></script>
   <script src="assets/bosses.js"></script>
+  <script src="assets/progression.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>

@@ -156,7 +156,7 @@ main {
 }
 
 /* ---------- Cartões (pergaminho) ---------- */
-.grid {
+.grid-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 28px;
@@ -513,3 +513,352 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* A ficha continua rolando, só sem a barra de rolagem visível */
 .sheet { scrollbar-width: none; -ms-overflow-style: none; }
 .sheet::-webkit-scrollbar { display: none; }
+
+/* =================================================================
+   Checklist de progressão
+   ================================================================= */
+.grid.no-anim .card { animation: none; }
+.muted { color: var(--paper-dark); font-style: italic; margin: 0; }
+
+/* ---------- Barras de progresso ---------- */
+.bar {
+  display: block;
+  position: relative;
+  height: 10px;
+  border: 2px solid var(--ink);
+  border-radius: 8px 3px 8px 3px;
+  background: rgba(26,18,11,.18);
+  overflow: hidden;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(135deg, var(--blood) 0 8px, #a52a1c 8px 14px);
+  transition: width .35s ease;
+}
+.bar.sm { height: 8px; }
+.bar.lg { height: 16px; }
+
+/* ---------- Painel ---------- */
+.panel {
+  position: relative;
+  margin: 18px 0 8px;
+  padding: 18px 22px;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 15% 10%, rgba(255,255,255,.3), transparent 45%),
+    radial-gradient(circle at 90% 95%, rgba(120, 80, 30, .45), transparent 50%),
+    var(--paper);
+  box-shadow: inset 0 0 30px rgba(110, 70, 25, .8), 5px 7px 0 rgba(0,0,0,.6);
+  display: grid;
+  gap: 14px;
+}
+.panel-row { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
+.world { display: flex; gap: 8px; align-items: center; font-family: "IM Fell English SC", serif; }
+.world select {
+  font: inherit;
+  font-family: "IM Fell English", serif;
+  padding: 4px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 4px 10px 4px 10px;
+  background: rgba(255,255,255,.4);
+  color: var(--ink);
+  max-width: 220px;
+}
+.world-actions, .data-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.data-actions { justify-content: flex-end; border-top: 2px dashed rgba(26,18,11,.35); padding-top: 10px; }
+.mini-btn {
+  font: inherit;
+  font-size: .88rem;
+  cursor: pointer;
+  padding: 3px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px 3px 10px 3px;
+  background: rgba(255,255,255,.35);
+  color: var(--ink);
+}
+.mini-btn:hover { background: rgba(255,255,255,.65); }
+.mini-btn:disabled { opacity: .45; cursor: default; }
+.mini-btn.danger { color: var(--blood); border-color: var(--blood); }
+.seasons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-left: auto; }
+.seasons > span { font-family: "IM Fell English SC", serif; }
+
+.chip {
+  font: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+  padding: 2px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 12px 4px 12px 4px;
+  background: rgba(255,255,255,.3);
+  color: var(--ink);
+}
+.chip.on { background: var(--ink); color: var(--paper); }
+.chip.season-inverno.on { background: var(--winter); color: #fff; }
+.chip.season-primavera.on { background: var(--spring); color: #fff; }
+.chip.season-verao.on { background: var(--summer); color: #fff; }
+.chip.season-outono.on { background: var(--autumn); color: #fff; }
+
+.big-progress { align-items: stretch; }
+.overall { display: flex; flex-direction: column; justify-content: center; min-width: 120px; font-family: "IM Fell English SC", serif; }
+.overall-num { font-family: "Grenze Gotisch", serif; font-size: 3rem; line-height: .9; color: var(--blood); }
+.overall-num small { font-size: 1.4rem; color: var(--ink); }
+.overall-bar { flex: 1 1 320px; display: grid; gap: 10px; align-content: center; }
+.tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 16px; }
+.tier-mini { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: .88rem; }
+.tier-mini span:first-child { font-family: "IM Fell English SC", serif; }
+
+.next { align-items: flex-start; }
+.next-label { font-family: "IM Fell English SC", serif; color: var(--blood); padding-top: 8px; min-width: 120px; }
+.next-list { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+.next-chip {
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 12px 4px 4px;
+  border: 2px solid var(--ink);
+  border-radius: 24px 8px 24px 8px;
+  background: rgba(255,255,255,.35);
+  color: var(--ink);
+  text-align: left;
+}
+.next-chip:hover { background: rgba(255,255,255,.65); }
+.next-chip img { width: 40px; height: 40px; object-fit: contain; }
+.next-chip b { display: block; font-family: "IM Fell English SC", serif; line-height: 1.1; }
+.next-chip small { font-style: italic; color: var(--ink-soft); }
+
+/* ---------- Abas e filtros ---------- */
+.tabs.cats { margin: 0 0 10px; }
+.tab.small { font-size: .95rem; padding: 4px 12px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+.filters .chip { background: var(--night-2); color: var(--paper); border-color: var(--paper-edge); }
+.filters .chip b { opacity: .75; font-weight: normal; }
+.filters .chip.on { background: var(--paper); color: var(--ink); border-color: var(--ink); }
+
+/* ---------- Etapas ---------- */
+.tier { margin: 26px 0 10px; }
+.tier-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  margin-bottom: 18px;
+  padding-bottom: 8px;
+  border-bottom: 2px dashed var(--paper-edge);
+}
+.tier-head h2 {
+  margin: 0;
+  font-family: "Grenze Gotisch", serif;
+  font-size: 2.1rem;
+  color: var(--paper);
+  text-shadow: 2px 2px 0 #000;
+}
+.tier-head p { margin: 0; color: var(--paper-dark); font-style: italic; flex: 1 1 260px; }
+.tier-progress { display: flex; gap: 8px; align-items: center; min-width: 200px; color: var(--paper); }
+.tier-progress .bar { flex: 1; border-color: var(--paper-edge); background: rgba(255,255,255,.08); }
+
+/* ---------- Cards com status ---------- */
+.card { display: flex; flex-direction: column; }
+.ribbon {
+  position: absolute;
+  top: 14px;
+  left: -8px;
+  z-index: 2;
+  padding: 2px 14px 2px 12px;
+  font-family: "IM Fell English SC", serif;
+  font-size: .85rem;
+  color: var(--paper);
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%);
+  box-shadow: 2px 2px 0 rgba(0,0,0,.4);
+}
+.st-disponivel .ribbon { background: #3f5a2a; }
+.st-andamento .ribbon { background: #9a6a16; }
+.st-bloqueado .ribbon { background: #4a4038; }
+.st-derrotado .ribbon { background: var(--blood); }
+
+.card.st-bloqueado .portrait img { filter: grayscale(1) brightness(.55); }
+.card.st-bloqueado { opacity: .82; }
+.card.st-derrotado .portrait::after {
+  content: "DERROTADO";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-14deg);
+  padding: 2px 12px;
+  font-family: "Grenze Gotisch", serif;
+  font-size: 1.7rem;
+  letter-spacing: .06em;
+  color: var(--blood);
+  border: 4px double var(--blood);
+  border-radius: 6px;
+  background: rgba(232, 214, 168, .55);
+  pointer-events: none;
+}
+.card.st-derrotado .portrait img { filter: sepia(.6) saturate(.7); }
+.card.now { box-shadow: inset 0 0 26px rgba(110, 70, 25, .75), 5px 7px 0 rgba(0,0,0,.6), 0 0 0 3px var(--gold); }
+.now-tag { background: var(--gold) !important; color: var(--ink); font-weight: bold; }
+
+.lock-note {
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  font-size: .92rem;
+  border-left: 4px solid var(--ink);
+  background: rgba(26,18,11,.1);
+}
+.card-progress { display: grid; gap: 3px; margin: auto 0 8px; }
+.card-progress small { color: var(--ink-soft); font-style: italic; font-size: .82rem; }
+.card .item-strip { margin: 0 0 10px; }
+.item-chip { opacity: .45; filter: grayscale(.8); transition: opacity .2s; }
+.item-chip.got { opacity: 1; filter: none; box-shadow: 0 0 0 2px var(--spring), 1px 2px 0 rgba(0,0,0,.35); }
+
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card-foot .more { margin: 0; white-space: nowrap; }
+.defeat-btn {
+  white-space: nowrap;
+  font: inherit;
+  font-family: "IM Fell English SC", serif;
+  font-size: .95rem;
+  cursor: pointer;
+  padding: 4px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 12px 4px 12px 4px;
+  background: rgba(255,255,255,.35);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 rgba(0,0,0,.35);
+}
+.defeat-btn:hover { background: rgba(255,255,255,.7); }
+.defeat-btn.on { background: var(--blood); color: var(--paper); }
+.defeat-btn.big { font-size: 1.05rem; padding: 6px 16px; }
+
+/* ---------- Ficha ---------- */
+.sheet-title { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.sheet .sheet-title .hp { margin: 0; }
+.status-line {
+  margin: 0;
+  padding: 1px 10px;
+  font-family: "IM Fell English SC", serif;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 3px 10px 3px 10px;
+}
+.status-line.st-disponivel { background: #3f5a2a; }
+.status-line.st-andamento { background: #9a6a16; }
+.status-line.st-derrotado { background: var(--blood); }
+.defeat-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 4px; }
+.kills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border: 2px solid var(--ink);
+  border-radius: 14px 4px 14px 4px;
+  background: rgba(255,255,255,.3);
+}
+.kills b { font-family: "Grenze Gotisch", serif; font-size: 1.3rem; min-width: 1.2em; text-align: center; }
+.kills small { font-style: italic; margin-right: 2px; }
+.kill-btn {
+  font: inherit;
+  width: 28px; height: 28px;
+  cursor: pointer;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1;
+}
+.kill-btn:hover { background: #fff; }
+
+.prereqs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.prereq {
+  font: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+  padding: 1px 10px;
+  border: 2px solid var(--blood);
+  border-radius: 10px 3px 10px 3px;
+  background: rgba(140, 28, 19, .12);
+  color: var(--blood);
+}
+.prereq.ok { border-color: #3f5a2a; color: #3f5a2a; background: rgba(63, 90, 42, .12); }
+
+.sheet-progress {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  margin: 18px 0 4px;
+  font-family: "IM Fell English SC", serif;
+}
+
+.checklist { list-style: none; padding-left: 0 !important; counter-reset: step; }
+.checklist .check label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.checklist .check label:hover { background: rgba(255,255,255,.3); }
+.checklist.steps .check { counter-increment: step; }
+.checklist.steps .check label > span:last-child::before {
+  content: counter(step) ". ";
+  font-family: "IM Fell English SC", serif;
+  color: var(--blood);
+  font-weight: bold;
+}
+.check input, .item-card input { position: absolute; opacity: 0; pointer-events: none; }
+.check .box {
+  width: 22px; height: 22px;
+  margin-top: 2px;
+  border: 2.5px solid var(--ink);
+  border-radius: 3px 7px 3px 7px;
+  background: rgba(255,255,255,.4);
+  display: grid; place-items: center;
+}
+.check.on .box::after { content: "✔"; color: var(--blood); font-size: 1.05rem; line-height: 1; }
+.check.on label > span:last-child { text-decoration: line-through; text-decoration-color: rgba(140, 28, 19, .6); opacity: .7; }
+.check input:focus-visible + .box, .item-card input:focus-visible ~ .item-portrait { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+label.item-card { cursor: pointer; position: relative; }
+label.item-card:hover { background: rgba(255,255,255,.45); }
+.item-card .tick {
+  position: absolute;
+  right: -6px; bottom: -6px;
+  width: 22px; height: 22px;
+  display: none; place-items: center;
+  border-radius: 50%;
+  background: var(--spring);
+  color: #fff;
+  font-size: .8rem;
+  border: 2px solid var(--ink);
+}
+.item-portrait { position: relative; }
+.item-card.on { background: rgba(110, 154, 76, .25); }
+.item-card.on .tick { display: grid; }
+
+#notes {
+  width: 100%;
+  font: inherit;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 4px 12px 4px 12px;
+  background: rgba(255,255,255,.4);
+  color: var(--ink);
+  resize: vertical;
+}
+#notes:focus { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+@media (max-width: 700px) {
+  .panel { padding: 16px 14px; }
+  .seasons { margin-left: 0; }
+  .data-actions { justify-content: flex-start; }
+  .sheet-progress { grid-template-columns: auto 1fr auto; }
+  .sheet-progress .mini-btn { grid-column: 1 / -1; justify-self: start; }
+}
+
+[hidden]{display:none !important}

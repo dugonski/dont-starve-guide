@@ -1,12 +1,20 @@
-# Guia de Bosses – Don't Starve Together
+# Checklist de Bosses – Don't Starve Together
 
-Site de fã com todos os bosses de *Don't Starve Together* e os requisitos para sumoná-los, no estilo visual do jogo.
+Ferramenta de fã para acompanhar a progressão de bosses em *Don't Starve Together*, no estilo visual do jogo: marque itens, passos de invocação e bosses derrotados enquanto joga.
+
+## Recursos
+- **Vários mundos**: cada save tem seu próprio progresso (criar, renomear, excluir).
+- **Estação atual**: destaca os bosses que aparecem nesta estação.
+- **Progressão por fases** (Começo → Endgame) com pré-requisitos: bosses que dependem de outros ficam bloqueados até você derrotá-los.
+- **Checklist por boss**: itens, requisitos e passos marcáveis, contador de kills e anotações.
+- **Próximos passos**: sugere o que fazer agora.
+- Progresso salvo no `localStorage` do navegador; **Exportar/Importar** em JSON para backup ou troca de dispositivo.
 
 ## Rodar localmente
 Abra `index.html` no navegador (não precisa de build).
 
 ## Editar os bosses
-Os bosses ficam em `assets/bosses.js` e os itens de invocação em `assets/items.js`. Para adicionar um boss, copie um objeto da lista, altere os campos e coloque a imagem em `assets/img/<id>.webp` (itens em `assets/img/items/<id>.webp`). Nomes de bosses, itens e lugares ficam em inglês, como no jogo.
+Os bosses ficam em `assets/bosses.js`, os itens de invocação em `assets/items.js` e a ordem de progressão/pré-requisitos em `assets/progression.js`. Para adicionar um boss, copie um objeto da lista, altere os campos e coloque a imagem em `assets/img/<id>.webp` (itens em `assets/img/items/<id>.webp`). Nomes de bosses, itens e lugares ficam em inglês, como no jogo.
 
 Fonte dos dados e imagens: [Don't Starve Wiki](https://dontstarve.wiki.gg). Imagens © Klei Entertainment.
 

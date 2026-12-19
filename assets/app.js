@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  // Ícones desenhados à mão (traço claro sobre o selo escuro)
+  // Ícones desenhados à mão (reserva quando a imagem do boss não carrega)
   var S = 'fill="none" stroke="#e8d6a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
   var ICONS = {
     winter: '<g ' + S + '><path d="M32 8v48M11 20l42 24M11 44l42-24"/><path d="M26 12l6 6 6-6M26 52l6-6 6 6M10 28l8-2-2-8M54 36l-8 2 2 8M10 36l8 2-2 8M54 28l-8-2 2-8"/></g>',
@@ -26,171 +26,476 @@
     crystal: '<g ' + S + '><path d="M32 6l10 16-10 36-10-36z"/><path d="M22 22h20"/><path d="M14 30l6 6-4 16M50 30l-6 6 4 16"/></g>'
   };
 
-  var SEASONS = ["Inverno", "Primavera", "Verão", "Outono"];
+  var SEASONS = ["Outono", "Inverno", "Primavera", "Verão"];
+  var STORE_KEY = "dstguide:v1";
 
-  var grid = document.getElementById("grid");
-  var tabs = document.getElementById("tabs");
-  var search = document.getElementById("search");
-  var count = document.getElementById("count");
-  var empty = document.getElementById("empty");
-  var sheet = document.getElementById("sheet");
-  var sheetBody = document.getElementById("sheet-body");
+  var BY_ID = {};
+  window.BOSSES.forEach(function (b) { BY_ID[b.id] = b; });
+  var PROG = {};
+  window.PROGRESSION.forEach(function (p, i) { PROG[p.id] = { tier: p.tier, prereqs: p.prereqs || [], season: p.season || "", order: i }; });
+  // Bosses na ordem de progressão (qualquer boss sem entrada vai para o fim)
+  var ORDERED = window.BOSSES.slice().sort(function (a, b) {
+    return (PROG[a.id] ? PROG[a.id].order : 999) - (PROG[b.id] ? PROG[b.id].order : 999);
+  });
 
-  var state = { cat: "all", q: "" };
+  var $ = function (id) { return document.getElementById(id); };
+  var grid = $("grid"), tabs = $("tabs"), views = $("views"), filters = $("filters"), search = $("search");
+  var count = $("count"), empty = $("empty"), sheet = $("sheet"), sheetBody = $("sheet-body"), panel = $("panel");
 
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
+  var ui = { view: "progressao", cat: "all", status: "all", q: "", openId: null, animated: false };
+
+  /* ================= Armazenamento (localStorage) ================= */
+  function newWorld(name) { return { name: name, season: "", bosses: {} }; }
+
+  function loadStore() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE_KEY));
+      if (s && s.worlds && s.worlds[s.current]) return s;
+    } catch (e) { /* ignora dados corrompidos */ }
+    return { current: "w1", worlds: { w1: newWorld("Meu mundo") } };
   }
+  var store = loadStore();
 
-  function norm(s) {
-    return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* modo privado etc. */ }
   }
-
-  function seal(icon) {
-    return '<span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64">' + (ICONS[icon] || ICONS.eye) + "</svg></span>";
+  function world() { return store.worlds[store.current]; }
+  function bp(id) {
+    var w = world();
+    if (!w.bosses[id]) w.bosses[id] = { defeated: false, kills: 0, checks: {}, notes: "" };
+    return w.bosses[id];
   }
+  function peek(id) { return world().bosses[id] || { defeated: false, kills: 0, checks: {}, notes: "" }; }
 
-  function portrait(b, big) {
-    return '<figure class="portrait' + (big ? " big" : "") + '">' +
-      '<img src="assets/img/' + b.id + '.webp" alt="' + esc(b.name) + '" loading="lazy" ' +
-      'onerror="this.parentNode.classList.add(\'noimg\');this.remove()">' +
-      seal(b.icon) +
-    "</figure>";
-  }
-
-  function catLabel(id) {
-    var c = window.CATEGORIES.find(function (x) { return x.id === id; });
-    return c ? c.label : id;
-  }
-
-  function tagsHtml(b) {
-    var html = '<span class="tag">' + esc(catLabel(b.category)) + "</span>";
-    SEASONS.forEach(function (s) {
-      if (b.when.indexOf(s) === 0) html += '<span class="tag season-' + s.toLowerCase() + '">' + s + "</span>";
-    });
-    return html;
-  }
-
+  /* ================= Regras de progresso ================= */
   function itemsOf(b) {
     return (b.items || []).map(function (id) {
       var it = window.ITEMS[id];
       return it ? { id: id, name: it.name, desc: it.desc } : null;
     }).filter(Boolean);
   }
+  function checkKeys(b) {
+    return itemsOf(b).map(function (it) { return "i:" + it.id; })
+      .concat(b.requirements.map(function (_, i) { return "r" + i; }))
+      .concat(b.steps.map(function (_, i) { return "s" + i; }));
+  }
+  function progress(b) {
+    var keys = checkKeys(b), p = peek(b.id), done = 0;
+    keys.forEach(function (k) { if (p.checks[k]) done++; });
+    if (p.defeated) done = keys.length;
+    return { done: done, total: keys.length };
+  }
+  function missingPrereqs(b) {
+    return (PROG[b.id] ? PROG[b.id].prereqs : []).filter(function (id) { return !peek(id).defeated; });
+  }
+  function status(b) {
+    if (peek(b.id).defeated) return "derrotado";
+    if (missingPrereqs(b).length) return "bloqueado";
+    return progress(b).done > 0 ? "andamento" : "disponivel";
+  }
+  var STATUS_LABEL = { derrotado: "Derrotado", bloqueado: "Bloqueado", andamento: "Em andamento", disponivel: "Disponível" };
+  function seasonOf(b) { return PROG[b.id] ? PROG[b.id].season : ""; }
+  function inSeason(b) { return world().season && seasonOf(b) === world().season; }
 
+  /* ================= Utilidades de HTML ================= */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function seal(icon) {
+    return '<span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64">' + (ICONS[icon] || ICONS.eye) + "</svg></span>";
+  }
+  function portrait(b, big) {
+    return '<figure class="portrait' + (big ? " big" : "") + '">' +
+      '<img src="assets/img/' + b.id + '.webp" alt="' + esc(b.name) + '" loading="lazy" ' +
+      'onerror="this.parentNode.classList.add(\'noimg\');this.remove()">' + seal(b.icon) + "</figure>";
+  }
+  function catLabel(id) {
+    var c = window.CATEGORIES.find(function (x) { return x.id === id; });
+    return c ? c.label : id;
+  }
   function itemIcon(it) {
     return '<img src="assets/img/items/' + it.id + '.webp" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
   }
-
-  // Fileira de ícones pequenos no cartão
-  function itemStrip(b) {
-    var list = itemsOf(b);
-    if (!list.length) return "";
-    return '<div class="item-strip" aria-label="Itens necessários">' + list.map(function (it) {
-      return '<span class="item-chip" title="' + esc(it.name) + '">' + itemIcon(it) + "</span>";
-    }).join("") + "</div>";
+  function bar(done, total, cls) {
+    var pct = total ? Math.round(done / total * 100) : 0;
+    return '<span class="bar ' + (cls || "") + '" role="progressbar" aria-valuemin="0" aria-valuemax="' + total +
+      '" aria-valuenow="' + done + '"><span style="width:' + pct + '%"></span></span>';
   }
-
-  // Retratos com nome e descrição na ficha do boss
-  function itemCards(b) {
-    var list = itemsOf(b);
-    if (!list.length) return "";
-    return "<h3>Itens necessários</h3><div class=\"item-grid\">" + list.map(function (it) {
-      return '<div class="item-card"><span class="item-portrait">' + itemIcon(it) + "</span>" +
-        "<div><b>" + esc(it.name) + "</b><p>" + esc(it.desc) + "</p></div></div>";
-    }).join("") + "</div>";
+  function tagsHtml(b) {
+    var html = '<span class="tag">' + esc(catLabel(b.category)) + "</span>";
+    var s = seasonOf(b);
+    if (s) html += '<span class="tag season-' + norm(s) + '">' + s + "</span>";
+    if (inSeason(b) && status(b) !== "derrotado") html += '<span class="tag now-tag">Nesta estação!</span>';
+    return html;
   }
-
+  function namesOf(ids) { return ids.map(function (id) { return BY_ID[id] ? BY_ID[id].name : id; }); }
   function haystack(b) {
-    return norm([b.name, b.hp, itemsOf(b).map(function (it) { return it.name; }).join(" "), b.where, b.when, b.summary, b.requirements.join(" "), b.steps.join(" "), b.drops.join(" "), catLabel(b.category)].join(" "));
+    return norm([b.name, b.hp, itemsOf(b).map(function (it) { return it.name; }).join(" "), b.where, b.when, b.summary,
+      b.requirements.join(" "), b.steps.join(" "), b.drops.join(" "), catLabel(b.category), peek(b.id).notes].join(" "));
   }
 
-  function renderTabs() {
-    tabs.innerHTML = window.CATEGORIES.map(function (c) {
-      return '<button class="tab" role="tab" data-cat="' + c.id + '" aria-selected="' + (c.id === state.cat) + '">' + esc(c.label) + "</button>";
+  /* ================= Painel de progresso ================= */
+  function renderPanel() {
+    var w = world();
+    var total = ORDERED.length;
+    var dead = ORDERED.filter(function (b) { return peek(b.id).defeated; }).length;
+    var worldOpts = Object.keys(store.worlds).map(function (id) {
+      return '<option value="' + id + '"' + (id === store.current ? " selected" : "") + ">" + esc(store.worlds[id].name) + "</option>";
     }).join("");
-  }
+    var seasons = ['<button class="chip' + (!w.season ? " on" : "") + '" data-season="">—</button>'].concat(SEASONS.map(function (s) {
+      return '<button class="chip season-' + norm(s) + (w.season === s ? " on" : "") + '" data-season="' + s + '">' + s + "</button>";
+    })).join("");
+    var tiers = window.TIERS.map(function (t) {
+      var list = ORDERED.filter(function (b) { return PROG[b.id] && PROG[b.id].tier === t.id; });
+      var d = list.filter(function (b) { return peek(b.id).defeated; }).length;
+      return '<div class="tier-mini"><span>' + esc(t.label) + "</span>" + bar(d, list.length, "sm") + "<b>" + d + "/" + list.length + "</b></div>";
+    }).join("");
 
-  function render() {
-    var q = norm(state.q.trim());
-    var list = window.BOSSES.filter(function (b) {
-      return (state.cat === "all" || b.category === state.cat) && (!q || haystack(b).indexOf(q) !== -1);
+    // Próximos passos: em andamento primeiro, depois disponíveis na ordem; bosses da estação atual ganham prioridade
+    var next = ORDERED.filter(function (b) { var s = status(b); return s === "andamento" || s === "disponivel"; });
+    next.sort(function (a, b) {
+      var rank = function (x) { return (status(x) === "andamento" ? 0 : 2) + (inSeason(x) ? 0 : 1); };
+      return rank(a) - rank(b) || PROG[a.id].order - PROG[b.id].order;
     });
+    var nextHtml = next.slice(0, 5).map(function (b) {
+      var p = progress(b);
+      return '<button class="next-chip" data-open="' + b.id + '"><img src="assets/img/' + b.id + '.webp" alt="" loading="lazy">' +
+        "<span><b>" + esc(b.name) + "</b><small>" + (status(b) === "andamento" ? p.done + "/" + p.total + " marcados" : (inSeason(b) ? "Nesta estação" : "Disponível")) + "</small></span></button>";
+    }).join("") || '<p class="muted">Tudo derrotado. Charlie está orgulhosa... ou não.</p>';
 
-    grid.innerHTML = list.map(function (b, i) {
-      var tilt = ((i * 37) % 7 - 3) * 0.4;
-      var reqs = b.requirements.slice(0, 3).map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("");
-      if (b.requirements.length > 3) reqs += "<li><em>e mais " + (b.requirements.length - 3) + "...</em></li>";
-      return (
-        '<button class="card" data-id="' + b.id + '" style="--tilt:' + tilt + "deg;--delay:" + Math.min(i * 0.04, 0.6) + 's">' +
-          portrait(b) +
-          "<h2>" + esc(b.name) + '</h2><p class="pt">' + esc(b.where) + "</p>" +
-          '<div class="tags">' + tagsHtml(b) + '<span class="tag hp-tag">♥ ' + esc((b.hp.match(/\d[\d.]{2,}/) || [b.hp])[0]) + "</span></div>" +
-          '<p class="sum">' + esc(b.summary) + "</p>" +
-          '<div class="need"><strong>Para sumonar:</strong><ul>' + reqs + "</ul>" + itemStrip(b) + "</div>" +
-          '<span class="more">Ver passo a passo →</span>' +
-        "</button>"
-      );
+    panel.innerHTML =
+      '<div class="panel-row">' +
+        '<label class="world"><span>Mundo</span><select id="world-select">' + worldOpts + "</select></label>" +
+        '<div class="world-actions">' +
+          '<button class="mini-btn" data-act="new">+ Novo</button>' +
+          '<button class="mini-btn" data-act="rename">Renomear</button>' +
+          '<button class="mini-btn" data-act="delete"' + (Object.keys(store.worlds).length < 2 ? " disabled" : "") + ">Excluir</button>" +
+        "</div>" +
+        '<div class="seasons"><span>Estação atual:</span>' + seasons + "</div>" +
+      "</div>" +
+      '<div class="panel-row big-progress">' +
+        '<div class="overall"><span class="overall-num">' + dead + "<small>/" + total + "</small></span><span>bosses derrotados</span></div>" +
+        '<div class="overall-bar">' + bar(dead, total, "lg") + '<div class="tiers">' + tiers + "</div></div>" +
+      "</div>" +
+      '<div class="panel-row next"><span class="next-label">Próximos passos</span><div class="next-list">' + nextHtml + "</div></div>" +
+      '<div class="panel-row data-actions">' +
+        '<button class="mini-btn" data-act="export">Exportar progresso</button>' +
+        '<button class="mini-btn" data-act="import">Importar</button>' +
+        '<button class="mini-btn danger" data-act="reset">Zerar este mundo</button>' +
+        '<input type="file" id="import-file" accept="application/json,.json" hidden>' +
+      "</div>";
+  }
+
+  /* ================= Abas e filtros ================= */
+  var VIEWS = [{ id: "progressao", label: "Progressão" }, { id: "categorias", label: "Categorias" }];
+  var FILTERS = [{ id: "all", label: "Todos" }, { id: "disponivel", label: "Disponíveis" }, { id: "andamento", label: "Em andamento" },
+    { id: "bloqueado", label: "Bloqueados" }, { id: "derrotado", label: "Derrotados" }];
+
+  function renderControls() {
+    views.innerHTML = VIEWS.map(function (v) {
+      return '<button class="tab" role="tab" data-view="' + v.id + '" aria-selected="' + (v.id === ui.view) + '">' + v.label + "</button>";
     }).join("");
+    tabs.hidden = ui.view !== "categorias";
+    tabs.innerHTML = window.CATEGORIES.map(function (c) {
+      return '<button class="tab small" role="tab" data-cat="' + c.id + '" aria-selected="' + (c.id === ui.cat) + '">' + esc(c.label) + "</button>";
+    }).join("");
+    filters.innerHTML = FILTERS.map(function (f) {
+      var n = f.id === "all" ? ORDERED.length : ORDERED.filter(function (b) { return status(b) === f.id; }).length;
+      return '<button class="chip status-' + f.id + (ui.status === f.id ? " on" : "") + '" data-status="' + f.id + '">' + f.label + " <b>" + n + "</b></button>";
+    }).join("");
+  }
 
-    count.textContent = list.length + (list.length === 1 ? " boss encontrado" : " bosses encontrados");
+  /* ================= Cards ================= */
+  function cardHtml(b, i) {
+    var st = status(b), p = progress(b), bpd = peek(b.id), miss = missingPrereqs(b);
+    var tilt = ((i * 37) % 7 - 3) * 0.4;
+    var items = itemsOf(b).map(function (it) {
+      return '<span class="item-chip' + (bpd.checks["i:" + it.id] || bpd.defeated ? " got" : "") + '" title="' + esc(it.name) + '">' + itemIcon(it) + "</span>";
+    }).join("");
+    return (
+      '<article class="card st-' + st + (inSeason(b) && st !== "derrotado" ? " now" : "") + '" data-id="' + b.id + '" tabindex="0" role="button" aria-label="Abrir checklist de ' + esc(b.name) + '"' +
+        ' style="--tilt:' + tilt + "deg;--delay:" + Math.min(i * 0.03, 0.5) + 's">' +
+        '<span class="ribbon">' + STATUS_LABEL[st] + (bpd.kills > 1 ? " ×" + bpd.kills : "") + "</span>" +
+        portrait(b) +
+        "<h2>" + esc(b.name) + '</h2><p class="pt">' + esc(b.where) + "</p>" +
+        '<div class="tags">' + tagsHtml(b) + '<span class="tag hp-tag">♥ ' + esc((b.hp.match(/\d[\d.]{2,}/) || [b.hp])[0]) + "</span></div>" +
+        (miss.length ? '<p class="lock-note">🔒 Derrote antes: ' + esc(namesOf(miss).join(", ")) + "</p>" : '<p class="sum">' + esc(b.summary) + "</p>") +
+        '<div class="card-progress">' + bar(p.done, p.total) + "<small>" + p.done + "/" + p.total + " do checklist</small></div>" +
+        (items ? '<div class="item-strip">' + items + "</div>" : "") +
+        '<div class="card-foot">' +
+          '<button class="defeat-btn' + (bpd.defeated ? " on" : "") + '" data-defeat="' + b.id + '" aria-pressed="' + bpd.defeated + '">' +
+            (bpd.defeated ? "✔ Derrotado" : "☐ Derrotei") + "</button>" +
+          '<span class="more">Abrir →</span>' +
+        "</div>" +
+      "</article>"
+    );
+  }
+
+  function visible(b) {
+    var q = norm(ui.q.trim());
+    return (ui.view !== "categorias" || ui.cat === "all" || b.category === ui.cat) &&
+      (ui.status === "all" || status(b) === ui.status) &&
+      (!q || haystack(b).indexOf(q) !== -1);
+  }
+
+  function renderGrid() {
+    var list = ORDERED.filter(visible), html = "", i = 0;
+    if (ui.view === "progressao") {
+      window.TIERS.forEach(function (t) {
+        var all = ORDERED.filter(function (b) { return PROG[b.id] && PROG[b.id].tier === t.id; });
+        var shown = list.filter(function (b) { return PROG[b.id] && PROG[b.id].tier === t.id; });
+        if (!shown.length) return;
+        var d = all.filter(function (b) { return peek(b.id).defeated; }).length;
+        html += '<section class="tier"><header class="tier-head"><h2>' + esc(t.label) + "</h2><p>" + esc(t.desc) + "</p>" +
+          '<div class="tier-progress">' + bar(d, all.length) + "<b>" + d + "/" + all.length + "</b></div></header>" +
+          '<div class="grid-cards">' + shown.map(function (b) { return cardHtml(b, i++); }).join("") + "</div></section>";
+      });
+    } else {
+      html = '<div class="grid-cards">' + list.map(function (b) { return cardHtml(b, i++); }).join("") + "</div>";
+    }
+    grid.innerHTML = html;
+    grid.classList.toggle("no-anim", ui.animated);
+    ui.animated = true;
+    count.textContent = list.length + (list.length === 1 ? " boss" : " bosses") + " na lista";
     empty.hidden = list.length !== 0;
   }
 
-  function openBoss(id) {
-    var b = window.BOSSES.find(function (x) { return x.id === id; });
+  function renderAll() {
+    renderPanel();
+    renderControls();
+    renderGrid();
+    if (ui.openId && sheet.open) renderSheet(ui.openId, true);
+  }
+
+  /* ================= Ficha (checklist do boss) ================= */
+  function checkRow(b, key, text, extraClass) {
+    var on = !!peek(b.id).checks[key];
+    return '<li class="check' + (on ? " on" : "") + (extraClass ? " " + extraClass : "") + '"><label>' +
+      '<input type="checkbox" data-check="' + key + '"' + (on ? " checked" : "") + '><span class="box" aria-hidden="true"></span>' +
+      "<span>" + esc(text) + "</span></label></li>";
+  }
+
+  function renderSheet(id, keepScroll) {
+    var b = BY_ID[id];
     if (!b) return;
+    var p = peek(id), pr = progress(b), st = status(b), miss = missingPrereqs(b);
+    var prereqs = PROG[id] ? PROG[id].prereqs : [];
+    var scroll = sheet.scrollTop;
+    var items = itemsOf(b);
+
     sheetBody.innerHTML =
       '<div class="sheet-head">' + portrait(b, true) +
-        '<div><h2 id="sheet-title">' + esc(b.name) + '</h2>' +
-        '<p class="hp"><span aria-hidden="true">♥</span> ' + esc(b.hp) + " de vida</p></div>" +
+        '<div class="sheet-title"><h2 id="sheet-title">' + esc(b.name) + "</h2>" +
+          '<p class="hp"><span aria-hidden="true">♥</span> ' + esc(b.hp) + " de vida</p>" +
+          '<p class="status-line st-' + st + '">' + STATUS_LABEL[st] + "</p>" +
+          '<div class="defeat-row">' +
+            '<button class="defeat-btn big' + (p.defeated ? " on" : "") + '" data-defeat="' + id + '" aria-pressed="' + p.defeated + '">' +
+              (p.defeated ? "✔ Derrotado" : "Marcar como derrotado") + "</button>" +
+            '<span class="kills" aria-label="Vitórias">' +
+              '<button class="kill-btn" data-kill="-1" aria-label="Diminuir vitórias">−</button>' +
+              "<b>" + (p.kills || 0) + "</b><small>vitória" + (p.kills === 1 ? "" : "s") + "</small>" +
+              '<button class="kill-btn" data-kill="1" aria-label="Somar vitória">+</button>' +
+            "</span>" +
+          "</div>" +
+        "</div>" +
       "</div>" +
       '<div class="tags">' + tagsHtml(b) + "</div>" +
       "<p>" + esc(b.summary) + "</p>" +
+      (prereqs.length ? '<div class="prereqs' + (miss.length ? " missing" : "") + '"><b>Pré-requisitos:</b> ' + prereqs.map(function (pid) {
+        var ok = peek(pid).defeated;
+        return '<button class="prereq' + (ok ? " ok" : "") + '" data-open="' + pid + '">' + (ok ? "✔ " : "✖ ") + esc(BY_ID[pid].name) + "</button>";
+      }).join("") + "</div>" : "") +
       '<div class="facts">' +
         '<div class="fact"><b>Onde</b>' + esc(b.where) + "</div>" +
         '<div class="fact"><b>Quando</b>' + esc(b.when) + "</div>" +
         '<div class="fact"><b>Reaparece</b>' + esc(b.respawn) + "</div>" +
       "</div>" +
-      itemCards(b) +
-      "<h3>Requisitos</h3><ul>" + b.requirements.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" +
-      "<h3>Como sumonar</h3><ol>" + b.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" +
+      '<div class="sheet-progress"><span>Checklist</span>' + bar(pr.done, pr.total, "lg") + "<b>" + pr.done + "/" + pr.total + "</b>" +
+        '<button class="mini-btn" data-act="clear-boss">Desmarcar tudo</button></div>' +
+      (items.length ? "<h3>Itens necessários</h3><div class=\"item-grid\">" + items.map(function (it) {
+        var on = !!p.checks["i:" + it.id];
+        return '<label class="item-card' + (on ? " on" : "") + '"><input type="checkbox" data-check="i:' + it.id + '"' + (on ? " checked" : "") + ">" +
+          '<span class="item-portrait">' + itemIcon(it) + '<span class="tick" aria-hidden="true">✔</span></span>' +
+          "<div><b>" + esc(it.name) + "</b><p>" + esc(it.desc) + "</p></div></label>";
+      }).join("") + "</div>" : "") +
+      '<h3>Requisitos</h3><ul class="checklist">' + b.requirements.map(function (r, i) { return checkRow(b, "r" + i, r); }).join("") + "</ul>" +
+      '<h3>Como sumonar</h3><ol class="checklist steps">' + b.steps.map(function (s, i) { return checkRow(b, "s" + i, s); }).join("") + "</ol>" +
       "<h3>Drops</h3><ul>" + b.drops.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" +
-      (b.tip ? '<p class="tip">' + esc(b.tip) + "</p>" : "");
-    if (typeof sheet.showModal === "function") sheet.showModal();
-    else sheet.setAttribute("open", "");
-    history.replaceState(null, "", "#" + b.id);
+      (b.tip ? '<p class="tip">' + esc(b.tip) + "</p>" : "") +
+      '<h3>Minhas anotações</h3><textarea id="notes" rows="3" placeholder="Ex.: Loot Stash perto da base, ao norte do pântano...">' + esc(p.notes || "") + "</textarea>";
+
+    if (keepScroll) sheet.scrollTop = scroll;
   }
 
-  function closeSheet() {
-    if (sheet.open) sheet.close();
+  function openBoss(id) {
+    if (!BY_ID[id]) return;
+    ui.openId = id;
+    renderSheet(id);
+    if (!sheet.open) {
+      if (typeof sheet.showModal === "function") sheet.showModal(); else sheet.setAttribute("open", "");
+    }
+    sheet.scrollTop = 0;
+    history.replaceState(null, "", "#" + id);
   }
 
-  tabs.addEventListener("click", function (e) {
-    var t = e.target.closest(".tab");
+  /* ================= Ações ================= */
+  function toggleDefeat(id) {
+    var p = bp(id);
+    p.defeated = !p.defeated;
+    if (p.defeated && !p.kills) p.kills = 1;
+    save(); renderAll();
+  }
+
+  function download(name, data) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  function slug(s) { return norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "mundo"; }
+
+  function panelAction(act) {
+    var w = world();
+    if (act === "new") {
+      var name = prompt("Nome do novo mundo:", "Mundo " + (Object.keys(store.worlds).length + 1));
+      if (!name) return;
+      var id = "w" + Date.now();
+      store.worlds[id] = newWorld(name.trim().slice(0, 40));
+      store.current = id;
+    } else if (act === "rename") {
+      var nn = prompt("Novo nome para o mundo:", w.name);
+      if (!nn) return;
+      w.name = nn.trim().slice(0, 40);
+    } else if (act === "delete") {
+      if (Object.keys(store.worlds).length < 2) return;
+      if (!confirm('Excluir o mundo "' + w.name + '" e todo o progresso dele?')) return;
+      delete store.worlds[store.current];
+      store.current = Object.keys(store.worlds)[0];
+    } else if (act === "reset") {
+      if (!confirm('Zerar todo o progresso do mundo "' + w.name + '"?')) return;
+      w.bosses = {};
+    } else if (act === "export") {
+      download("dst-progresso-" + slug(w.name) + ".json", { app: "dst-boss-checklist", version: 1, world: w });
+      return;
+    } else if (act === "import") {
+      $("import-file").click();
+      return;
+    }
+    save(); renderAll();
+  }
+
+  function importFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(reader.result);
+        var w = data.world || data;
+        if (!w || typeof w.bosses !== "object") throw new Error("formato");
+        var clean = newWorld(String(w.name || "Mundo importado").slice(0, 40));
+        clean.season = SEASONS.indexOf(w.season) >= 0 ? w.season : "";
+        Object.keys(w.bosses).forEach(function (id) {
+          if (!BY_ID[id]) return;
+          var s = w.bosses[id] || {};
+          var checks = {};
+          Object.keys(s.checks || {}).forEach(function (k) { if (s.checks[k] === true) checks[k] = true; });
+          clean.bosses[id] = { defeated: !!s.defeated, kills: Math.max(0, parseInt(s.kills, 10) || 0), checks: checks, notes: String(s.notes || "").slice(0, 2000) };
+        });
+        var id = "w" + Date.now();
+        store.worlds[id] = clean;
+        store.current = id;
+        save(); renderAll();
+      } catch (e) {
+        alert("Não consegui ler esse arquivo. Use um arquivo exportado por este site.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* ================= Eventos ================= */
+  panel.addEventListener("click", function (e) {
+    var t;
+    if ((t = e.target.closest("[data-act]"))) return panelAction(t.dataset.act);
+    if ((t = e.target.closest("[data-season]"))) { world().season = t.dataset.season; save(); renderAll(); return; }
+    if ((t = e.target.closest("[data-open]"))) openBoss(t.dataset.open);
+  });
+  panel.addEventListener("change", function (e) {
+    if (e.target.id === "world-select") { store.current = e.target.value; save(); renderAll(); }
+    if (e.target.id === "import-file" && e.target.files[0]) { importFile(e.target.files[0]); e.target.value = ""; }
+  });
+
+  views.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-view]");
     if (!t) return;
-    state.cat = t.dataset.cat;
-    renderTabs();
-    render();
+    ui.view = t.dataset.view; renderControls(); renderGrid();
   });
-
-  search.addEventListener("input", function () {
-    state.q = search.value;
-    render();
+  tabs.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-cat]");
+    if (!t) return;
+    ui.cat = t.dataset.cat; renderControls(); renderGrid();
   });
+  filters.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-status]");
+    if (!t) return;
+    ui.status = t.dataset.status; renderControls(); renderGrid();
+  });
+  search.addEventListener("input", function () { ui.q = search.value; renderGrid(); });
 
   grid.addEventListener("click", function (e) {
+    var d = e.target.closest("[data-defeat]");
+    if (d) { e.stopPropagation(); toggleDefeat(d.dataset.defeat); return; }
     var c = e.target.closest(".card");
     if (c) openBoss(c.dataset.id);
   });
+  grid.addEventListener("keydown", function (e) {
+    var c = e.target.closest(".card");
+    if (c && e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openBoss(c.dataset.id); }
+  });
 
-  document.getElementById("close").addEventListener("click", closeSheet);
-  sheet.addEventListener("click", function (e) { if (e.target === sheet) closeSheet(); });
-  sheet.addEventListener("close", function () { history.replaceState(null, "", location.pathname + location.search); });
+  sheet.addEventListener("change", function (e) {
+    var key = e.target.dataset && e.target.dataset.check;
+    if (!key || !ui.openId) return;
+    var p = bp(ui.openId);
+    if (e.target.checked) p.checks[key] = true; else delete p.checks[key];
+    save(); renderAll();
+  });
+  sheet.addEventListener("input", function (e) {
+    if (e.target.id !== "notes" || !ui.openId) return;
+    bp(ui.openId).notes = e.target.value.slice(0, 2000);
+    save();
+  });
+  sheet.addEventListener("click", function (e) {
+    if (e.target === sheet) { sheet.close(); return; }
+    var t;
+    if ((t = e.target.closest("[data-defeat]"))) { toggleDefeat(t.dataset.defeat); return; }
+    if ((t = e.target.closest("[data-kill]"))) {
+      var p = bp(ui.openId);
+      p.kills = Math.max(0, (p.kills || 0) + parseInt(t.dataset.kill, 10));
+      if (p.kills > 0) p.defeated = true;
+      save(); renderAll(); return;
+    }
+    if ((t = e.target.closest('[data-act="clear-boss"]'))) {
+      bp(ui.openId).checks = {}; save(); renderAll(); return;
+    }
+    if ((t = e.target.closest("[data-open]"))) openBoss(t.dataset.open);
+  });
+  $("close").addEventListener("click", function () { sheet.close(); });
+  sheet.addEventListener("close", function () {
+    ui.openId = null;
+    history.replaceState(null, "", location.pathname + location.search);
+    renderGrid();
+  });
 
-  renderTabs();
-  render();
+  // Mantém várias abas do navegador sincronizadas
+  window.addEventListener("storage", function (e) {
+    if (e.key !== STORE_KEY) return;
+    store = loadStore(); renderAll();
+  });
+
+  renderAll();
   if (location.hash) openBoss(location.hash.slice(1));
 })();
