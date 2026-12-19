@@ -52,6 +52,14 @@
     return '<span class="seal" aria-hidden="true"><svg viewBox="0 0 64 64">' + (ICONS[icon] || ICONS.eye) + "</svg></span>";
   }
 
+  function portrait(b, big) {
+    return '<figure class="portrait' + (big ? " big" : "") + '">' +
+      '<img src="assets/img/' + b.id + '.webp" alt="' + esc(b.name) + '" loading="lazy" ' +
+      'onerror="this.parentNode.classList.add(\'noimg\');this.remove()">' +
+      seal(b.icon) +
+    "</figure>";
+  }
+
   function catLabel(id) {
     var c = window.CATEGORIES.find(function (x) { return x.id === id; });
     return c ? c.label : id;
@@ -66,7 +74,7 @@
   }
 
   function haystack(b) {
-    return norm([b.name, b.ptName, b.where, b.when, b.summary, b.requirements.join(" "), b.steps.join(" "), b.drops.join(" "), catLabel(b.category)].join(" "));
+    return norm([b.name, b.ptName, b.hp, b.where, b.when, b.summary, b.requirements.join(" "), b.steps.join(" "), b.drops.join(" "), catLabel(b.category)].join(" "));
   }
 
   function renderTabs() {
@@ -87,10 +95,9 @@
       if (b.requirements.length > 3) reqs += "<li><em>e mais " + (b.requirements.length - 3) + "...</em></li>";
       return (
         '<button class="card" data-id="' + b.id + '" style="--tilt:' + tilt + "deg;--delay:" + Math.min(i * 0.04, 0.6) + 's">' +
-          '<div class="card-head">' + seal(b.icon) +
-            "<div><h2>" + esc(b.name) + '</h2><p class="pt">' + esc(b.ptName) + "</p></div>" +
-          "</div>" +
-          '<div class="tags">' + tagsHtml(b) + "</div>" +
+          portrait(b) +
+          "<h2>" + esc(b.name) + '</h2><p class="pt">' + esc(b.ptName) + "</p>" +
+          '<div class="tags">' + tagsHtml(b) + '<span class="tag hp-tag">♥ ' + esc((b.hp.match(/[\d.]+/) || [b.hp])[0]) + "</span></div>" +
           '<p class="sum">' + esc(b.summary) + "</p>" +
           '<div class="need"><strong>Para sumonar:</strong><ul>' + reqs + "</ul></div>" +
           '<span class="more">Ver passo a passo →</span>' +
@@ -106,8 +113,9 @@
     var b = window.BOSSES.find(function (x) { return x.id === id; });
     if (!b) return;
     sheetBody.innerHTML =
-      '<div class="card-head">' + seal(b.icon) +
-        '<div><h2 id="sheet-title">' + esc(b.name) + '</h2><p class="pt">' + esc(b.ptName) + "</p></div>" +
+      '<div class="sheet-head">' + portrait(b, true) +
+        '<div><h2 id="sheet-title">' + esc(b.name) + '</h2><p class="pt">' + esc(b.ptName) + "</p>" +
+        '<p class="hp"><span aria-hidden="true">♥</span> ' + esc(b.hp) + " de vida</p></div>" +
       "</div>" +
       '<div class="tags">' + tagsHtml(b) + "</div>" +
       "<p>" + esc(b.summary) + "</p>" +

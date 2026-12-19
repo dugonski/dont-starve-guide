@@ -414,3 +414,59 @@ main {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Retratos dos bosses ---------- */
+.portrait {
+  position: relative;
+  margin: -6px -4px 12px;
+  height: 190px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 50% 85%, rgba(0,0,0,.35), transparent 55%),
+    radial-gradient(circle at 50% 40%, rgba(255,255,255,.35), transparent 65%);
+  border-bottom: 2px dashed rgba(26,18,11,.45);
+}
+.portrait img {
+  max-width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  filter: drop-shadow(3px 5px 0 rgba(0,0,0,.35));
+  transition: transform .25s ease;
+}
+.card:hover .portrait img { transform: scale(1.06) rotate(-2deg); }
+.portrait .seal { display: none; }
+.portrait.noimg .seal { display: grid; width: 90px; height: 90px; }
+.portrait.noimg .seal svg { width: 58px; height: 58px; }
+
+.card h2 { margin-top: 2px; }
+.hp-tag { background: var(--blood) !important; color: var(--paper); border-color: var(--ink); }
+
+.sheet-head { display: flex; gap: 20px; align-items: center; padding-right: 36px; }
+.portrait.big {
+  flex: none;
+  width: 190px;
+  height: 200px;
+  margin: 0;
+  border: 2.5px solid var(--ink);
+  border-radius: 6px 16px 6px 16px;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(255,255,255,.4), transparent 70%),
+    rgba(120, 80, 30, .2);
+}
+.portrait.big img { max-height: 185px; }
+.sheet .hp {
+  margin: 10px 0 0;
+  display: inline-block;
+  padding: 2px 12px;
+  background: var(--blood);
+  color: var(--paper);
+  border-radius: 10px 3px 10px 3px;
+  font-family: "IM Fell English SC", serif;
+}
+
+@media (max-width: 560px) {
+  .sheet-head { flex-direction: column; align-items: flex-start; padding-right: 0; }
+  .portrait.big { width: 100%; }
+}
+.footer a { color: var(--gold); }

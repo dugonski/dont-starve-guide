@@ -6,7 +6,9 @@ Site de fã com todos os bosses de *Don't Starve Together* e os requisitos para 
 Abra `index.html` no navegador (não precisa de build).
 
 ## Editar os bosses
-Todos os dados ficam em `assets/bosses.js`. Para adicionar um boss, copie um objeto da lista e altere os campos.
+Todos os dados ficam em `assets/bosses.js`. Para adicionar um boss, copie um objeto da lista, altere os campos e coloque a imagem em `assets/img/<id>.webp`.
+
+Fonte dos dados e imagens: [Don't Starve Wiki](https://dontstarve.wiki.gg). Imagens © Klei Entertainment.
 
 ## Deploy no GitHub Pages
 1. No repositório, vá em **Settings → Pages** e em **Source** escolha **GitHub Actions**.
