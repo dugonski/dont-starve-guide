@@ -2,16 +2,20 @@
  * Dados dos bosses de Don't Starve Together.
  * Fonte: Don't Starve Wiki (dontstarve.wiki.gg), revisado em dezembro de 2026.
  *
+ * Nomes de bosses, itens, criaturas, estruturas e lugares ficam em inglês,
+ * como no jogo (que não tem tradução oficial para PT-BR).
+ *
  * Cada boss:
  *   id (também é o nome da imagem em assets/img/<id>.webp),
- *   name (inglês), ptName (nome em português), category, icon (ícone de reserva),
- *   hp, where, when, summary, requirements, steps, respawn, drops, tip
+ *   name, category, icon (ícone de reserva), hp, where, when, summary,
+ *   items (ids de window.ITEMS, em assets/items.js), requirements, steps,
+ *   respawn, drops, tip
  */
 window.CATEGORIES = [
   { id: "all",      label: "Todos" },
   { id: "seasonal", label: "Sazonais" },
   { id: "giant",    label: "Superfície" },
-  { id: "caves",    label: "Cavernas & Ruínas" },
+  { id: "caves",    label: "Caves & Ruins" },
   { id: "shadow",   label: "Sombras" },
   { id: "ocean",    label: "Oceano" },
   { id: "lunar",    label: "Lunares" }
@@ -22,13 +26,13 @@ window.BOSSES = [
   {
     id: "deerclops",
     name: "Deerclops",
-    ptName: "Cervíclope",
     category: "seasonal",
     icon: "winter",
     hp: "4.000",
-    where: "Superfície – nasce a cerca de 40 blocos de um jogador",
+    where: "Superfície – nasce a cerca de 40 tiles de um jogador",
     when: "Inverno",
     summary: "Gigante de um olho só que surge no inverno para destruir sua base e congelar tudo ao redor.",
+    items: [],
     requirements: [
       "Ser Inverno",
       "Ter pelo menos um jogador na superfície",
@@ -36,70 +40,70 @@ window.BOSSES = [
     ],
     steps: [
       "Sobreviva até o Inverno. O primeiro Deerclops costuma aparecer por volta do dia 30.",
-      "Ele escolhe um jogador como alvo e prefere quem tem 5 ou mais estruturas por perto (a até 20 blocos).",
+      "Ele escolhe um jogador como alvo e prefere quem tem 5 ou mais estruturas por perto (a até 20 tiles).",
       "Os gemidos graves e os passos distantes são o aviso de que ele está chegando.",
       "Leve-o para longe da base antes de lutar."
     ],
     respawn: "Uma vez a cada Inverno (dá para mudar nas configurações do mundo)",
-    drops: ["Olho de Cervíclope (Deerclops Eyeball)", "Carne x8", "Esboço da Figura"],
+    drops: ["Deerclops Eyeball", "Meat x8", "Sketch da Deerclops Figure"],
     tip: "Se ninguém estiver na superfície, ele espera alguém subir e aparece 60 segundos depois. Se ficar fora da tela, some no começo da Primavera."
   },
   {
     id: "moosegoose",
     name: "Moose/Goose",
-    ptName: "Ganso-Alce",
     category: "seasonal",
     icon: "spring",
     hp: "6.000",
-    where: "Superfície – Ninhos de Ganso-Alce",
+    where: "Superfície – Moose/Goose Nests",
     when: "Primavera",
     summary: "Mãe furiosa que bota ovos gigantes e protege seus filhotes (Moslings) a qualquer custo.",
+    items: [],
     requirements: [
       "Ser Primavera",
-      "Encontrar um Ninho de Ganso-Alce (o mundo gera até 9 deles)"
+      "Encontrar um Moose/Goose Nest (o mundo gera até 9 deles)"
     ],
     steps: [
       "Entre 2 e 4 dias depois do início da Primavera, metade dos ninhos fica ocupada.",
-      "Os ovos aparecem algumas horas depois de ela chegar.",
+      "Os Moose/Goose Eggs aparecem algumas horas depois de ela chegar.",
       "Chegue perto do ninho para provocar a luta."
     ],
     respawn: "Toda Primavera",
-    drops: ["Carne x6", "Coxas x2", "Penas de Pluma (Down Feather) x3–5", "Esboço da Figura"],
+    drops: ["Meat x6", "Drumstick x2", "Down Feather x3–5", "Sketch da figura"],
     tip: "Quando os ovos chocam 5 Moslings, ela vai embora voando. Ela também some quando o Verão começa, mesmo no meio da luta."
   },
   {
     id: "antlion",
     name: "Antlion",
-    ptName: "Formiga-Leão",
     category: "seasonal",
     icon: "summer",
     hp: "6.000",
-    where: "Superfície – Deserto do Oásis (sempre no mesmo lugar)",
+    where: "Superfície – Oasis Desert (sempre no mesmo lugar)",
     when: "Verão, sem chuva",
-    summary: "Criatura enterrada no Oásis que abre buracos (sinkholes) pelo mapa se não for acalmada.",
+    summary: "Criatura enterrada no Oasis que abre Sinkholes pelo mapa se não for acalmada.",
+    items: [],
     requirements: [
       "Ser Verão, sem chuva e com o chão seco",
-      "Encontrar o local dela no Deserto do Oásis (um desenho de areia e terra no chão)"
+      "Encontrar o local dela no Oasis Desert (um desenho de Sandy Turf e terra no chão)"
     ],
     steps: [
-      "No Verão, a Formiga-Leão aparece no seu ponto fixo do Oásis.",
-      "Dê itens a ela para acalmá-la (ela troca por recompensas) ou ataque-a para começar a luta.",
-      "Se você a ignorar, ela abre buracos perto dos jogadores na superfície e derruba pedras nas Cavernas."
+      "No Verão, o Antlion aparece no seu ponto fixo do Oasis Desert.",
+      "Dê itens a ele para acalmá-lo (ele troca por recompensas) ou ataque para começar a luta.",
+      "Se você o ignorar, ele abre Sinkholes perto dos jogadores na superfície e derruba Cave-in Boulders nas Caves."
     ],
     respawn: "Todo Verão",
-    drops: ["Pedra do Deserto (Desert Stone) x6–8", "Carne x4", "Pedras x2–4"],
-    tip: "Se chover, ou se o Verão acabar enquanto ela estiver só trocando itens, ela vai embora."
+    drops: ["Desert Stone x6–8", "Meat x4", "Rocks x2–4"],
+    tip: "Se chover, ou se o Verão acabar enquanto ele estiver só trocando itens, ele vai embora."
   },
   {
     id: "bearger",
     name: "Bearger",
-    ptName: "Urso-Texugo",
     category: "seasonal",
     icon: "autumn",
     hp: "6.000",
     where: "Superfície – aparece perto de um jogador",
     when: "Outono (a partir do segundo Outono)",
-    summary: "Urso gigante e faminto que come tudo pelo caminho, até colmeias e baús com comida.",
+    summary: "Urso gigante e faminto que come tudo pelo caminho, até Beehives e baús com comida.",
+    items: [],
     requirements: [
       "O mundo precisa ter mais de 28 dias",
       "Ser Outono"
@@ -110,140 +114,140 @@ window.BOSSES = [
       "Um minuto antes de ele chegar, todos na superfície ouvem um rosnado de aviso."
     ],
     respawn: "No Outono seguinte, se tiverem passado mais de 26 dias desde que o último morreu",
-    drops: ["Pele Grossa (Thick Fur)", "Carne x8", "Esboço da Figura"],
-    tip: "Ele não vai embora sozinho. A Pele Grossa serve para fazer o Hibearnation Vest e o Insulated Pack."
+    drops: ["Thick Fur", "Meat x8", "Sketch da Bearger Figure"],
+    tip: "Ele não vai embora sozinho. A Thick Fur serve para fazer o Hibearnation Vest e o Insulated Pack."
   },
   {
     id: "klaus",
     name: "Klaus",
-    ptName: "Klaus",
     category: "seasonal",
     icon: "winter",
     hp: "10.000 (27.440 enfurecido)",
-    where: "Superfície – Esconderijo de Saque (Loot Stash), em Floresta Decídua ou Bioma Mosaico",
+    where: "Superfície – Loot Stash, na Deciduous Forest ou no Mosaic",
     when: "Inverno",
-    summary: "Ser acorrentado que guarda um saco de tesouros, acompanhado de dois Veados com Gemas.",
+    summary: "Ser acorrentado que guarda um saco de tesouros, acompanhado de dois Gem Deer.",
+    items: ["deerantler", "lootstash"],
     requirements: [
       "Ser Inverno: o Loot Stash surge 1–3 dias depois do início do Inverno, ou no dia 1 durante o evento Winter's Feast",
-      "Uma Galhada de Veado (Deer Antler)"
+      "Uma Deer Antler"
     ],
     steps: [
-      "Pegue uma Galhada de Veado: ela cai dos Veados Sem Olhos com chifres quando eles dão chifradas em coisas como árvores.",
-      "Encontre o Loot Stash (um saco grande; muda de lugar a cada Inverno).",
-      "Use a Galhada de Veado nele. Ela se quebra, deixa um Fragmento de Osso e Klaus aparece.",
-      "Derrote Klaus para pegar a Galhada de Cervo (Stag Antler), que é a chave certa.",
-      "Use a Galhada de Cervo no Loot Stash para abri-lo."
+      "Pegue uma Deer Antler: ela cai dos No-Eyed Deer com chifres quando eles dão chifradas em objetos como árvores.",
+      "Encontre o Loot Stash (muda de lugar a cada Inverno).",
+      "Use a Deer Antler nele. Ela se quebra, deixa um Bone Shard e o Klaus aparece.",
+      "Derrote o Klaus para pegar a Stag Antler, que é a chave certa.",
+      "Use a Stag Antler no Loot Stash para abri-lo."
     ],
     respawn: "Todo Inverno (o Loot Stash some 1–3 dias depois do início da Primavera)",
-    drops: ["Galhada de Cervo (Stag Antler)", "Carvão", "Carne de Monstro", "Esboço da Figura", "Saque: 4 Pacotes de Suprimentos"],
-    tip: "Matar um dos veados, ou afastá-los mais de 30 unidades de Klaus, deixa ele enfurecido: 2,744x mais vida e dano e 64% de redução de dano."
+    drops: ["Stag Antler", "Charcoal", "Monster Meat", "Sketch da Klaus Figure", "Loot Stash: 4 Bundled Supplies"],
+    tip: "Matar um dos Gem Deer, ou afastá-los mais de 30 unidades do Klaus, deixa ele enfurecido: 2,744x mais vida e dano e 64% de redução de dano."
   },
 
   /* ================= SUPERFÍCIE ================= */
   {
     id: "dragonfly",
     name: "Dragonfly",
-    ptName: "Libélula Dragão",
     category: "giant",
     icon: "fire",
     hp: "27.500",
-    where: "Superfície – Ninho da Libélula, no Deserto (Badlands)",
+    where: "Superfície – Dragonfly Nest, no Desert (Badlands)",
     when: "O ano todo",
-    summary: "Libélula flamejante que vive cercada de poças de magma de onde saem as Lavae.",
+    summary: "Libélula flamejante que vive cercada de Magma de onde saem as Lavae.",
+    items: [],
     requirements: [
-      "Encontrar o Ninho da Libélula no Deserto",
+      "Encontrar a arena da Dragonfly no Desert",
       "Nenhum item é necessário: ela já está lá"
     ],
     steps: [
-      "Vá até a arena da Libélula.",
+      "Vá até a arena da Dragonfly.",
       "Chegue perto ou ataque para começar a luta.",
-      "Quando a última Lava de uma leva morre, ela fica enfurecida (dano em dobro) ou sai voando para chamar mais Lavae."
+      "Quando a última Lavae de uma leva morre, ela fica enfurecida (dano em dobro) ou sai voando para chamar mais Lavae."
     ],
     respawn: "20 dias (o padrão; dá para mudar nas configurações do mundo)",
-    drops: ["Escamas (Scales)", "Gemas de todas as cores", "Pepitas de Ouro", "Ovo de Lava (até 1)", "Projeto da Fornalha de Escamas (raro)", "Carne", "Esboço da Figura"],
-    tip: "Matar ou congelar a última Lava antes que ela morra sozinha deixa a Libélula sempre enfurecida."
+    drops: ["Scales", "Gems de todas as cores", "Gold Nugget", "Lavae Egg (até 1)", "Blueprint do Scaled Furnace (raro)", "Meat", "Sketch da Dragonfly Figure"],
+    tip: "Matar ou congelar a última Lavae antes que ela morra sozinha deixa a Dragonfly sempre enfurecida."
   },
   {
     id: "beequeen",
     name: "Bee Queen",
-    ptName: "Abelha Rainha",
     category: "giant",
     icon: "bee",
     hp: "22.500",
-    where: "Superfície – Colmeia Gigante (Gigantic Beehive)",
+    where: "Superfície – Gigantic Beehive",
     when: "O ano todo",
-    summary: "A rainha das abelhas, que sai da colmeia gigante acompanhada de Abelhas Guardas.",
+    summary: "A rainha das abelhas, que sai da colmeia gigante acompanhada de Grumble Bees.",
+    items: ["hammer"],
     requirements: [
-      "Encontrar a Colmeia Gigante (fica em uma mancha de mel)",
-      "Um martelo"
+      "Encontrar a Gigantic Beehive (fica em uma mancha de mel)",
+      "Um Hammer"
     ],
     steps: [
-      "Martele a Colmeia Gigante até ela se romper.",
-      "A Abelha Rainha sai, deixa uma mancha de mel e chama as Abelhas Guardas.",
+      "Martele a Gigantic Beehive até ela se romper.",
+      "A Bee Queen sai, deixa uma mancha de mel e chama as Grumble Bees.",
       "Ela ataca automaticamente quem chegar perto."
     ],
     respawn: "Se for deixada em paz, ela volta para a colmeia, e dá para martelar de novo na hora",
-    drops: ["Geleia Real x6–7", "Coroa da Abelha Rainha", "Mel x3–4", "Favo x1–2", "Ferrão", "Projeto do Embrulho (Bundling Wrap, raro)", "Esboço da Figura"],
+    drops: ["Royal Jelly x6–7", "Bee Queen Crown", "Honey x3–4", "Honeycomb x1–2", "Stinger", "Blueprint do Bundling Wrap (raro)", "Sketch da Bee Queen Figure"],
     tip: "Ela causa 10 de dano a mais no Walter, que é alérgico a abelhas."
   },
   {
     id: "treeguard",
     name: "Treeguard",
-    ptName: "Guarda-Árvore",
     category: "giant",
     icon: "autumn",
     hp: "2.100 / 3.000 / 3.750 (conforme o tamanho)",
-    where: "Superfície – florestas de Pinheiros (Evergreens)",
+    where: "Superfície – florestas de Evergreens",
     when: "A partir do dia 4",
-    summary: "Um pinheiro que ganha vida e ataca quem anda derrubando árvores.",
+    summary: "Um Evergreen que ganha vida e ataca quem anda derrubando árvores.",
+    items: ["axe"],
     requirements: [
-      "Cortar Pinheiros (Evergreens), de qualquer tamanho",
+      "Cortar Evergreens, de qualquer tamanho",
       "Ser pelo menos o dia 4"
     ],
     steps: [
-      "Cada Pinheiro derrubado tem 1,33% de chance de transformar um Pinheiro próximo em Guarda-Árvore.",
+      "Cada Evergreen derrubado tem 1,33% de chance de transformar um Evergreen próximo em Treeguard.",
       "Depois do dia 30 podem surgir até 2 de uma vez, e depois do dia 80, até 3.",
-      "No set piece Floresta Viva (Living Forest) já existem até 10 Guarda-Árvores dormindo desde o dia 1."
+      "No set piece Living Forest já existem até 10 Treeguards dormindo desde o dia 1."
     ],
     respawn: "Sempre que você cortar árvores",
-    drops: ["Toras Vivas (Living Log) x6", "Carne de Monstro"],
-    tip: "Para acalmá-lo, plante Pinhas perto dele. Pinheiros Gordos (Lumpy) podem gerar o Guarda-Árvore Gordo."
+    drops: ["Living Log x6", "Monster Meat"],
+    tip: "Para acalmá-lo, plante Pine Cones perto dele. Lumpy Evergreens podem gerar o Lumpy Treeguard."
   },
   {
     id: "spiderqueen",
     name: "Spider Queen",
-    ptName: "Aranha Rainha",
     category: "giant",
     icon: "eye",
     hp: "2.500",
-    where: "Superfície – Ninho de Aranha de nível 3",
+    where: "Superfície – Spider Den nível 3",
     when: "O ano todo",
     summary: "Uma aranha gigante que sai de ninhos superdesenvolvidos e gera aranhas sem parar.",
+    items: [],
     requirements: [
-      "Um Ninho de Aranha nível 3 (o maior) que já esteja \"transbordando\"",
+      "Um Spider Den nível 3 (o maior) que já esteja \"transbordando\"",
       "Um jogador ou criatura passando por perto"
     ],
     steps: [
-      "Deixe um Ninho de Aranha crescer até o nível 3.",
-      "Quando ele cresce demais, a Rainha sai quando alguém chega perto.",
-      "Assombrar o ninho como fantasma tem 10% de chance de liberar a Rainha."
+      "Deixe um Spider Den crescer até o nível 3.",
+      "Quando ele cresce demais, a Spider Queen sai quando alguém chega perto.",
+      "Assombrar o ninho como fantasma tem 10% de chance de liberar a Spider Queen."
     ],
     respawn: "O ninho volta ao nível 1 e pode crescer de novo",
-    drops: ["Chapéu de Aranha (Spiderhat)", "Carne de Monstro x4", "Seda x4", "Ovos de Aranha"],
+    drops: ["Spiderhat", "Monster Meat x4", "Silk x4", "Spider Eggs"],
     tip: "Ela dorme à noite se não estiver em combate. O Webber não é atacado, a não ser que ataque primeiro."
   },
   {
     id: "lordfruitflies",
     name: "Lord of the Fruit Flies",
-    ptName: "Senhor das Moscas-das-Frutas",
     category: "giant",
     icon: "farm",
     hp: "1.500",
-    where: "Superfície – sua horta",
+    where: "Superfície – sua horta (Farm Plots)",
     when: "A partir do dia 35",
-    summary: "Mosca gigante que aparece para estragar as plantações e chama até 4 Moscas-das-Frutas.",
+    summary: "Mosca gigante que aparece para estragar as plantações e chama até 4 Fruit Flies.",
+    items: [],
     requirements: [
-      "15 ou mais plantas da horta totalmente crescidas a até 1,5 bloco umas das outras",
+      "15 ou mais Farm Plants totalmente crescidas a até 1,5 tile umas das outras",
       "Estar presente quando a 15ª planta chegar ao 4º estágio",
       "O mundo ter mais de 35 dias"
     ],
@@ -253,197 +257,197 @@ window.BOSSES = [
       "Cada planta que apodrece adianta o timer em meio dia."
     ],
     respawn: "20 dias (não aparece enquanto existir outro no mundo)",
-    drops: ["Fruta da Mosca Amigável (se ainda não existir uma no mundo)", "Carne Folhosa", "Sementes x4–8"],
-    tip: "A Mosca Amigável cuida das suas plantas. Ele não persegue você por mais de 7,5 blocos."
+    drops: ["Friendly Fruit Fly Fruit (se ainda não existir uma no mundo)", "Leafy Meat", "Seeds x4–8"],
+    tip: "A Friendly Fruit Fly cuida das suas plantas. Ele não persegue você por mais de 7,5 tiles."
   },
   {
     id: "eyeofterror",
     name: "Eye of Terror",
-    ptName: "Olho do Terror",
     category: "giant",
     icon: "eye",
     hp: "5.000",
-    where: "Superfície – aparece perto de um jogador (onde quer que esteja o Terrário)",
+    where: "Superfície – aparece perto de um jogador (onde quer que esteja o Terrarium)",
     when: "À noite",
-    summary: "Um olho gigante de outro mundo que investe contra você e chama Espiões Suspeitos.",
+    summary: "Um olho gigante de outro mundo que investe contra você e chama Suspicious Peepers.",
+    items: ["terrarium"],
     requirements: [
-      "O Terrário (Terrarium), que fica em um Baú Suspeito (Conspicuous Chest) em uma Floresta",
+      "O Terrarium, que fica em um Conspicuous Chest em uma Forest",
       "Ser noite"
     ],
     steps: [
-      "Abra o Baú Suspeito e pegue o Terrário.",
-      "Coloque o Terrário no chão e toque nele (ou toque nele já de noite).",
-      "No começo da noite, o Olho do Terror desce perto de um jogador."
+      "Abra o Conspicuous Chest e pegue o Terrarium.",
+      "Coloque o Terrarium no chão e toque nele (ou toque nele já de noite).",
+      "No começo da noite, o Eye of Terror desce perto de um jogador."
     ],
-    respawn: "O Terrário fica dormente por 15 dias depois da vitória",
-    drops: ["Leite Leitoso (Milky Whites) x3–5", "Máscara do Olho (Eye Mask)", "Carne de Monstro x2–4", "Esboço da Figura"],
+    respawn: "O Terrarium fica dormente por 15 dias depois da vitória",
+    drops: ["Milky Whites x3–5", "Eye Mask", "Monster Meat x2–4", "Sketch da Eye of Terror Figure"],
     tip: "Se ele não morrer até o amanhecer, foge, mas volta na noite seguinte com a mesma vida. Ele recupera 250 de vida a cada noite em que não for chamado."
   },
   {
     id: "twinsofterror",
     name: "Twins of Terror",
-    ptName: "Gêmeos do Terror",
     category: "giant",
     icon: "eye",
     hp: "10.000 cada",
-    where: "Superfície – a partir do Terrário",
+    where: "Superfície – a partir do Terrarium",
     when: "À noite",
-    summary: "Versão difícil do Olho do Terror: dois olhos mecânicos, Retinazor e Spazmatism.",
+    summary: "Versão difícil do Eye of Terror: dois olhos mecânicos, Retinazor e Spazmatism.",
+    items: ["terrarium", "nightmarefuel"],
     requirements: [
-      "O Terrário",
-      "1 Combustível de Pesadelo (Nightmare Fuel) para corromper o Terrário",
+      "O Terrarium",
+      "1 Nightmare Fuel para corromper o Terrarium",
       "Ser noite"
     ],
     steps: [
-      "Use 1 Combustível de Pesadelo no Terrário. A planta dentro dele murcha.",
-      "Ative o Terrário corrompido.",
+      "Use 1 Nightmare Fuel no Terrarium. A planta dentro dele murcha.",
+      "Ative o Terrarium corrompido.",
       "À noite, Retinazor e Spazmatism aparecem juntos."
     ],
-    respawn: "O Terrário fica dormente por 15 dias depois da vitória",
-    drops: ["Gema Amarela (Retinazor) / Gema Verde (Spazmatism)", "Engrenagens x3–5", "Fios Desgastados x1–2", "Componente Elétrico x2–3", "Combustível de Pesadelo x2–4", "Escudo do Terror e Esboço (ao derrotar os dois)"],
-    tip: "Pular uma noite depois de já ter chamado os Gêmeos também deixa o Terrário dormente."
+    respawn: "O Terrarium fica dormente por 15 dias depois da vitória",
+    drops: ["Yellow Gem (Retinazor) / Green Gem (Spazmatism)", "Gears x3–5", "Frazzled Wires x1–2", "Electrical Doodad x2–3", "Nightmare Fuel x2–4", "Shield of Terror e Sketch (ao derrotar os dois)"],
+    tip: "Pular uma noite depois de já ter chamado os Twins também deixa o Terrarium dormente."
   },
 
-  /* ================= CAVERNAS & RUÍNAS ================= */
+  /* ================= CAVES & RUINS ================= */
   {
     id: "toadstool",
     name: "Toadstool",
-    ptName: "Sapo-Cogumelo",
     category: "caves",
     icon: "mushroom",
     hp: "52.500",
-    where: "Cavernas – um de 3 buracos cercados por 3 lagos",
+    where: "Caves – um de 3 buracos cercados por 3 lagos",
     when: "O ano todo",
     summary: "Sapo gigante e tóxico que cria cogumelos explosivos e nuvens de esporos.",
+    items: ["axe"],
     requirements: [
-      "Encontrar o Chapéu do Toadstool (Toadstool Cap): só um dos 3 buracos tem o chapéu de cada vez",
-      "Um machado"
+      "Encontrar o Toadstool Cap: só um dos 3 buracos tem o cogumelo de cada vez",
+      "Um Axe"
     ],
     steps: [
-      "Ache o buraco com o cogumelo grande e solitário nas Cavernas.",
-      "Corte o cogumelo com o machado.",
+      "Ache o buraco com o cogumelo grande e solitário nas Caves.",
+      "Corte o Toadstool Cap com o Axe.",
       "O Toadstool sai do buraco. Se você abandonar a luta, ele volta a se enterrar."
     ],
-    respawn: "Um novo chapéu aparece em um buraco aleatório 20 dias depois",
-    drops: ["Pele de Cogumelo (Shroom Skin), mais uma a 70% e a 40% da vida", "Chapéus de cogumelo das 3 cores", "Carne x3–5", "Coxa de Sapo", "2 Projetos raros (Funcap e Cogulâmpada)", "Esboço da Figura"],
+    respawn: "Um novo Toadstool Cap aparece em um buraco aleatório 20 dias depois",
+    drops: ["Shroom Skin, mais uma a 70% e a 40% da vida", "Red, Green e Blue Caps", "Meat x3–5", "Frog Legs", "2 Blueprints raros (Funcap e Mushlight/Glowcap)", "Sketch da Toadstool Figure"],
     tip: "Destrua os Sporecaps rápido, porque eles deixam o Toadstool mais forte. Abaixo de 40% de vida, ele pula e causa terremotos."
   },
   {
     id: "miserytoadstool",
     name: "Misery Toadstool",
-    ptName: "Sapo-Cogumelo da Miséria",
     category: "caves",
     icon: "mushroom",
     hp: "99.999",
-    where: "Cavernas – Chapéu do Toadstool",
+    where: "Caves – Toadstool Cap",
     when: "O ano todo",
     summary: "Versão muito mais forte do Toadstool, com cogumelos pretos de pintas amarelas.",
+    items: ["canary", "birdcage", "axe"],
     requirements: [
-      "Chapéu do Toadstool",
-      "Um Canário Volátil (Volatile Canary)",
-      "Um machado"
+      "O Toadstool Cap",
+      "Um Canary (Volatile)",
+      "Um Axe"
     ],
     steps: [
-      "Coloque um Canário em uma Gaiola nas Cavernas enquanto o Toadstool estiver vivo. Em 6–12 minutos ele fica envenenado (volátil).",
-      "Faça o Canário Volátil explodir perto do Chapéu do Toadstool (basta soltá-lo no chão).",
-      "O chapéu vira o Chapéu da Miséria. Corte-o com o machado em até 8 minutos, senão ele volta ao normal."
+      "Coloque um Canary em um Birdcage nas Caves enquanto o Toadstool estiver vivo. Em 6–12 minutos ele fica envenenado (Volatile).",
+      "Solte o Canary (Volatile) no chão perto do Toadstool Cap para ele explodir.",
+      "O cogumelo vira o Misery Toadstool Cap. Corte com o Axe em até 8 minutos, senão ele volta ao normal."
     ],
     respawn: "Igual ao Toadstool",
-    drops: ["Pele de Cogumelo x2, mais uma a 70%, 40% e 20% da vida", "Projetos garantidos da Cogulâmpada (Glowcap) e da Napsack", "Projetos de Funcap"],
+    drops: ["Shroom Skin x2, mais uma a 70%, 40% e 20% da vida", "Blueprints garantidos do Glowcap e do Napsack", "Blueprints de Funcap"],
     tip: "É uma das lutas mais difíceis do jogo. Leve armadura e muita cura."
   },
   {
     id: "ancientguardian",
     name: "Ancient Guardian",
-    ptName: "Guardião Ancestral",
     category: "caves",
     icon: "ruins",
     hp: "10.000 (2ª fase abaixo de 6.000)",
-    where: "Ruínas – arena no fim do Labirinto",
+    where: "Ruins – arena no fim do Labyrinth",
     when: "O ano todo",
-    summary: "Um minotauro mecânico que protege as Ruínas e investe contra os pilares.",
+    summary: "Um minotauro mecânico que protege as Ruins e investe contra os pilares.",
+    items: [],
     requirements: [
-      "Chegar às Ruínas, no fundo das Cavernas",
-      "Atravessar o Labirinto até a arena com pilares"
+      "Chegar às Ruins, no fundo das Caves",
+      "Atravessar o Labyrinth até a arena com pilares"
     ],
     steps: [
-      "Desça às Cavernas e encontre as Ruínas.",
-      "Vá até a arena do Labirinto: o Guardião já está lá.",
-      "Chegue perto (a menos de 6 blocos) para ele atacar."
+      "Desça às Caves e encontre as Ruins.",
+      "Vá até a arena do Labyrinth: o Ancient Guardian já está lá.",
+      "Chegue perto (a menos de 6 tiles) para ele atacar."
     ],
     respawn: "Volta quando o Ancient Fuelweaver é derrotado",
-    drops: ["Chifre do Guardião (Guardian's Horn)", "Baú Ornamentado Grande, com a Chave Ancestral dentro", "Carne x8", "Projeto do Andaime de Pilar (raro)", "Esboço da Figura"],
+    drops: ["Guardian's Horn", "Large Ornate Chest, com a Ancient Key dentro", "Meat x8", "Blueprint do Pillar Scaffold (raro)", "Sketch da Ancient Guardian Figure"],
     tip: "Faça-o bater nos pilares para atordoá-lo. Na 2ª fase ele pula e esmaga o chão: desviar do pulo também o atordoa."
   },
   {
     id: "nightmarewerepig",
     name: "Nightmare Werepig",
-    ptName: "Porco-Lobisomem do Pesadelo",
     category: "caves",
     icon: "chain",
     hp: "10.000",
-    where: "Cavernas – Bioma de Lama (Muddy Biome)",
+    where: "Caves – Muddy Biome",
     when: "Desde o início do mundo",
     summary: "Um porco gigante preso por correntes de sombra entre três pilares, pedindo para ser libertado.",
+    items: ["pickaxe", "pickaxe_axe"],
     requirements: [
-      "Encontrar o porco acorrentado entre 3 Pilares Rachados (Cracked Pillars) no Bioma de Lama",
-      "Uma picareta",
-      "Uma ferramenta de mineração forte (ex.: Pick/Axe)"
+      "Encontrar o porco acorrentado entre 3 Cracked Pillars no Muddy Biome",
+      "Um Pickaxe",
+      "Uma ferramenta de mineração forte, como a Pick/Axe"
     ],
     steps: [
-      "Com qualquer picareta, retire a camada de Mármore de cada pilar.",
+      "Com qualquer Pickaxe, retire a camada de Marble de cada pilar.",
       "Com uma ferramenta de mineração forte, faça os 3 pilares expostos vibrarem ao mesmo tempo.",
       "Com os 3 vibrando juntos, ele quebra as correntes e a luta começa."
     ],
     respawn: "Derrote o Scrappy Werepig e espere mais 10 dias",
-    drops: ["Puro Horror (Pure Horror) x4–5", "Combustível de Pesadelo", "Projetos de Elmo, Armadura, Muro e Pilar de Pedra Dread", "Esboço da Figura"],
-    tip: "Faça-o acertar os pilares com o golpe de esmagar: é o único jeito de quebrá-los, e cada um dá 3–4 Pedras Dread (Dreadstone)."
+    drops: ["Pure Horror x4–5", "Nightmare Fuel", "Blueprints do Dreadstone Helm, Dreadstone Armor, Dreadstone Wall e Dreadstone Pillar", "Sketch da Nightmare Werepig Figure"],
+    tip: "Faça-o acertar os pilares com o golpe de esmagar: é o único jeito de quebrá-los, e cada um dá 3–4 Dreadstones."
   },
   {
     id: "scrappywerepig",
     name: "Scrappy Werepig",
-    ptName: "Porco-Lobisomem Sucateiro",
     category: "caves",
     icon: "junk",
     hp: "10.000",
-    where: "Superfície – Ferro-Velho (Junk Yard), na Pilha de Sucata Instável",
+    where: "Superfície – Junk Yard, na Teetering Junk Pile",
     when: "10 dias depois de derrotar o Nightmare Werepig",
-    summary: "Depois de derrotado, o Porco-Lobisomem volta à superfície armado com sucata.",
+    summary: "Depois de derrotado, o Werepig volta à superfície armado com sucata.",
+    items: [],
     requirements: [
       "Ter derrotado o Nightmare Werepig",
       "Esperar 10 dias",
-      "Encontrar o Ferro-Velho (geralmente em uma Floresta de Pinheiros)"
+      "Encontrar o Junk Yard (geralmente em uma floresta de Evergreens)"
     ],
     steps: [
-      "Derrote o Nightmare Werepig nas Cavernas e espere 10 dias.",
-      "Vasculhe 3 vezes a Pilha de Sucata Instável (Teetering Junk Pile).",
+      "Derrote o Nightmare Werepig nas Caves e espere 10 dias.",
+      "Vasculhe 3 vezes a Teetering Junk Pile.",
       "Ele sai do lixo, e o lixo que voa junto pode machucar quem estiver perto."
     ],
     respawn: "Alterna com o Nightmare Werepig",
-    drops: ["Sucata (Scrap) x4", "Horizon Expandinator", "Auto-Mat-O-Chanic", "Scrappy Chapauldron (se ele estava de armadura)", "Esboço da Figura"],
-    tip: "Ele tem 20% de redução de dano. Se for teleportado, volta para a pilha de sucata."
+    drops: ["Scrap x4", "Horizon Expandinator", "Auto-Mat-O-Chanic", "Scrappy Chapauldron (se ele estava de armadura)", "Sketch da Scrappy Werepig Figure"],
+    tip: "Ele tem 20% de redução de dano. Se for teleportado, volta para a Teetering Junk Pile."
   },
   {
     id: "greatdepthsworm",
     name: "Great Depths Worm",
-    ptName: "Grande Verme das Profundezas",
     category: "caves",
     icon: "bone",
     hp: "5.000",
-    where: "Cavernas – no lugar de um ataque de Vermes",
+    where: "Caves – no lugar de um Cave Worm Attack",
     when: "A partir do dia 25",
-    summary: "Ancestral gigante dos Vermes das Profundezas, que engole e digere quem estiver por perto.",
+    summary: "Ancestral gigante dos Depths Worms, que engole e digere quem estiver por perto.",
+    items: [],
     requirements: [
-      "Estar nas Cavernas durante um Ataque de Vermes (Cave Worm Attack)",
+      "Estar nas Caves durante um Cave Worm Attack",
       "O mundo ter mais de 25 dias"
     ],
     steps: [
-      "Depois do dia 25, cada ataque de Vermes tem 5% de chance de ser o Grande Verme.",
+      "Depois do dia 25, cada ataque de Depths Worms tem 5% de chance de ser o Great Depths Worm.",
       "A chance sobe 5% a cada ataque normal, até 50%, e volta para 5% quando ele aparece.",
       "Ele substitui o ataque inteiro e vai atrás de um grupo de jogadores."
     ],
-    respawn: "Em ataques de Vermes futuros",
-    drops: ["Carne de Monstro x3–5", "Baga Luminosa (Glow Berry)", "Esboço da Figura"],
+    respawn: "Em ataques de Depths Worms futuros",
+    drops: ["Monster Meat x3–5", "Glow Berry", "Sketch da Great Depths Worm Figure"],
     tip: "Ele é perigoso de atacar enquanto está se movendo. A digestão causa dano, mas não mata."
   },
 
@@ -451,270 +455,270 @@ window.BOSSES = [
   {
     id: "shadowpieces",
     name: "Shadow Pieces",
-    ptName: "Peças das Sombras (Cavaleiro, Bispo, Torre)",
     category: "shadow",
     icon: "newmoon",
     hp: "Nível 3: 7.500 a 10.000",
-    where: "Superfície – Esculturas de Mármore ou Peças de Xadrez",
+    where: "Superfície – Marble Sculptures ou Chess Pieces",
     when: "Lua Nova",
-    summary: "Três peças de xadrez possuídas pelas sombras, que ficam mais fortes quando uma delas morre.",
+    summary: "Shadow Knight, Shadow Bishop e Shadow Rook: peças de xadrez possuídas pelas sombras, que ficam mais fortes quando uma delas morre.",
+    items: ["suspiciousmarble", "sketch", "potterswheel", "pickaxe", "hammer"],
     requirements: [
-      "Esculturas de Mármore consertadas com Mármore Suspeito, ou Peças de Xadrez feitas na Roda de Oleiro a partir do Esboço",
+      "Marble Sculptures consertadas com Suspicious Marble, ou Chess Pieces feitas na Potter's Wheel a partir do Sketch",
       "Lua Nova (as esculturas tremem)",
-      "Uma picareta ou um martelo"
+      "Um Pickaxe (esculturas) ou um Hammer (Chess Pieces)"
     ],
     steps: [
-      "Conserte as Esculturas de Mármore com o Mármore Suspeito que está espalhado por perto.",
-      "Na Lua Nova, minere a escultura (ou martele a Peça de Xadrez) que estiver tremendo.",
-      "A Peça das Sombras correspondente sai. Esculturas e peças a até 15 unidades também quebram e liberam as suas.",
-      "Quando uma peça morre, as outras próximas sobem de nível. No nível 3 elas soltam o Átrio Sombrio."
+      "Conserte as Marble Sculptures com a Suspicious Marble espalhada por perto.",
+      "Na Lua Nova, minere a escultura (ou martele a Chess Piece) que estiver tremendo.",
+      "A Shadow Piece correspondente sai. Esculturas e peças a até 15 unidades também quebram e liberam as suas.",
+      "Quando uma peça morre, as outras próximas sobem de nível. No nível 3 elas soltam o Shadow Atrium."
     ],
-    respawn: "Faça novas Peças de Xadrez com os Esboços na Roda de Oleiro",
-    drops: ["Átrio Sombrio (Shadow Atrium), no nível 3", "Armadura da Noite e Espada Sombria, no nível 3", "Combustível de Pesadelo", "Esboços e Engrenagens (das esculturas)"],
-    tip: "Na Lua Cheia, minerar a escultura gera a versão Mecânica (Clockwork). Peças de Xadrez feitas de Fragmento Lunar não viram sombras."
+    respawn: "Faça novas Chess Pieces com os Sketches na Potter's Wheel",
+    drops: ["Shadow Atrium (nível 3)", "Night Armour e Dark Sword (nível 3)", "Nightmare Fuel", "Sketches e Gears (das esculturas)"],
+    tip: "Na Lua Cheia, minerar a escultura gera a versão Clockwork. Chess Pieces feitas de Moon Shard não viram sombras."
   },
   {
     id: "reanimatedskeleton",
     name: "Reanimated Skeleton",
-    ptName: "Esqueleto Reanimado",
     category: "shadow",
     icon: "bone",
     hp: "4.000",
-    where: "Superfície (à noite) ou Cavernas, onde você montar o esqueleto",
+    where: "Superfície (à noite) ou Caves, onde você montar o esqueleto",
     when: "À noite (versão da superfície)",
-    summary: "Um esqueleto antigo trazido de volta pelas sombras. É uma versão mais fraca do Fuelweaver.",
+    summary: "Um esqueleto antigo trazido de volta pelas sombras. É uma versão mais fraca do Ancient Fuelweaver.",
+    items: ["fossil", "shadowatrium"],
     requirements: [
-      "8 Fósseis (Fossil Fragments), minerados nas Cavernas",
-      "1 Átrio Sombrio (Shadow Atrium), das Peças das Sombras nível 3"
+      "8 Fossil Fragments, mineradas nas Caves",
+      "1 Shadow Atrium, das Shadow Pieces nível 3"
     ],
     steps: [
-      "Junte os 8 Fósseis e monte o Esqueleto Estranho (Odd Skeleton) até ficar na forma certa.",
-      "Use o Átrio Sombrio no esqueleto. Na superfície, isso precisa ser feito à noite.",
+      "Junte 8 Fossil Fragments e monte o Odd Skeleton até ficar na forma certa.",
+      "Use o Shadow Atrium no esqueleto. Na superfície, isso precisa ser feito à noite.",
       "O esqueleto ganha vida. Quem estiver perto perde 40 de sanidade na hora."
     ],
-    respawn: "Monte o esqueleto de novo",
-    drops: ["Fósseis x8", "Átrio Sombrio (volta para você)", "Combustível de Pesadelo (versão das Cavernas)"],
-    tip: "A versão da superfície não ataca e morre ao amanhecer. A das Cavernas luta de verdade."
+    respawn: "Monte o Odd Skeleton de novo",
+    drops: ["Fossil Fragments x8", "Shadow Atrium (volta para você)", "Nightmare Fuel (versão das Caves)"],
+    tip: "A versão da superfície não ataca e morre ao amanhecer. A das Caves luta de verdade."
   },
   {
     id: "fuelweaver",
     name: "Ancient Fuelweaver",
-    ptName: "Tecelão Ancestral",
     category: "shadow",
     icon: "atrium",
     hp: "16.000",
-    where: "Cavernas – Átrio, junto ao Portal Ancestral",
+    where: "Caves – Atrium, junto ao Ancient Gateway",
     when: "O ano todo",
     summary: "O boss mais icônico das sombras: tece armadilhas, invoca mãos e ossos e drena sua sanidade.",
+    items: ["ancientkey", "fossil", "shadowatrium"],
     requirements: [
-      "Chave Ancestral (Ancient Key), que está no baú que aparece ao matar o Guardião Ancestral",
-      "8 Fósseis",
-      "1 Átrio Sombrio (Shadow Atrium)"
+      "A Ancient Key, que fica no Large Ornate Chest do Ancient Guardian",
+      "8 Fossil Fragments",
+      "1 Shadow Atrium"
     ],
     steps: [
-      "Derrote o Guardião Ancestral e pegue a Chave Ancestral no Baú Ornamentado Grande.",
-      "Encontre o Átrio e encaixe a chave no Portal Ancestral (Ancient Gateway).",
-      "Monte o Esqueleto Estranho com os 8 Fósseis perto do portal.",
-      "Use o Átrio Sombrio no esqueleto para despertar o Fuelweaver. Quem estiver perto perde 40 de sanidade."
+      "Derrote o Ancient Guardian e pegue a Ancient Key no Large Ornate Chest.",
+      "Encontre o Atrium e encaixe a Ancient Key no Ancient Gateway.",
+      "Monte o Odd Skeleton com os 8 Fossil Fragments perto do portal.",
+      "Use o Shadow Atrium no esqueleto para despertar o Ancient Fuelweaver. Quem estiver perto perde 40 de sanidade."
     ],
-    respawn: "O portal recarrega por 20 dias antes de aceitar a chave de novo",
-    drops: ["Fósseis x8", "Combustível de Pesadelo x4–6", "Turíbulo Sombrio (Shadow Thurible)", "Elmo de Osso e Armadura de Osso", "Rosa"],
-    tip: "Ao derrotá-lo, as Ruínas se regeneram, o Guardião volta e aparece uma Mão que Acena. Dar 5 Pedras Dread a ela abre a Fenda das Sombras."
+    respawn: "O Ancient Gateway recarrega por 20 dias antes de aceitar a chave de novo",
+    drops: ["Fossil Fragments x8", "Nightmare Fuel x4–6", "Shadow Thurible", "Bone Helm e Bone Armor", "Rose"],
+    tip: "Ao derrotá-lo, as Ruins se regeneram, o Ancient Guardian volta e aparece uma Beckoning Hand. Dar 5 Dreadstones a ela abre a Shadow Rift."
   },
   {
     id: "blightedbatilisk",
     name: "Blighted Hound Batilisk",
-    ptName: "Batilisco Cão Arruinado",
     category: "shadow",
     icon: "eye",
     hp: "3.000",
-    where: "Cavernas – Caverna do Morcegão, no bioma de Estalagmites Altas",
-    when: "Depois de começar o Ritual do Átrio",
-    summary: "Versão corrompida do Batilisco Cão: mais vida, dano planar e um clone quando fica com metade da vida.",
+    where: "Caves – Big Bat Cave, no bioma Tall Stalagmite Terrain",
+    when: "Depois de começar o Atrium Ritual",
+    summary: "Versão corrompida do Hound Batilisk: mais vida, dano planar e um clone quando fica com metade da vida.",
+    items: ["possessedatrium", "fossil", "kingsstaff"],
     requirements: [
-      "Ter começado o Ritual do Átrio (entregar a Pedra-Chave na Mão que Acena)",
-      "O Batilisco Cão (Hound Batilisk), que sai da Caverna do Morcegão ao entardecer e à noite",
-      "O Ancient Fuelweaver amigável (do Átrio Sombrio Possuído) ou um Cetro do Rei corrompido"
+      "Ter começado o Atrium Ritual (entregar a Keystone à Beckoning Hand)",
+      "O Hound Batilisk, que sai da Big Bat Cave ao entardecer e à noite",
+      "O Ancient Fuelweaver amigável (do Possessed Shadow Atrium) ou um King's Staff corrompido"
     ],
     steps: [
-      "Comece o Ritual do Átrio para receber o Átrio Sombrio Possuído.",
-      "Nas Cavernas, use o Átrio Sombrio Possuído em um Esqueleto Estranho montado para chamar o Fuelweaver amigável.",
-      "Leve o Fuelweaver (ou use um Cetro do Rei corrompido) até o Batilisco Cão para corrompê-lo."
+      "Comece o Atrium Ritual para receber o Possessed Shadow Atrium.",
+      "Nas Caves, use o Possessed Shadow Atrium em um Odd Skeleton montado para chamar o Ancient Fuelweaver amigável.",
+      "Leve o Fuelweaver (ou use um King's Staff corrompido) até o Hound Batilisk para corrompê-lo."
     ],
-    respawn: "A Caverna do Morcegão cria um novo Batilisco em 10 dias",
-    drops: ["Laringe Arruinada (Blighted Larynx), item do ritual", "Esboço da Figura"],
+    respawn: "A Big Bat Cave cria um novo Hound Batilisk em 10 dias",
+    drops: ["Blighted Larynx (item do ritual)", "Sketch da figura"],
     tip: "Abaixo de 50% de vida, ele se divide em dois com a mesma vida."
   },
   {
     id: "blightedrockmaster",
     name: "Blighted Rock Master",
-    ptName: "Mestre das Rochas Arruinado",
     category: "shadow",
     icon: "ruins",
     hp: "5.000",
-    where: "Cavernas – Planícies Rochosas, com uma manada de Lagostas de Pedra",
-    when: "Depois de começar o Ritual do Átrio",
-    summary: "Versão corrompida do Mestre das Rochas, o líder das Lagostas de Pedra.",
+    where: "Caves – Rocky Plains, com uma manada de Rock Lobsters",
+    when: "Depois de começar o Atrium Ritual",
+    summary: "Versão corrompida do Rock Master, o líder das Rock Lobsters.",
+    items: ["possessedatrium", "fossil", "kingsstaff"],
     requirements: [
-      "Ter começado o Ritual do Átrio",
-      "Um Mestre das Rochas (Rock Master): uma Lagosta de Pedra grande vira Mestre a cada 10–20 dias",
-      "O Ancient Fuelweaver amigável ou um Cetro do Rei corrompido"
+      "Ter começado o Atrium Ritual",
+      "Um Rock Master: uma Rock Lobster grande vira Rock Master a cada 10–20 dias",
+      "O Ancient Fuelweaver amigável ou um King's Staff corrompido"
     ],
     steps: [
-      "Encontre o Mestre das Rochas nas Planícies Rochosas (só existe um por vez).",
-      "Traga o Fuelweaver amigável para perto dele, ou use um Cetro do Rei corrompido.",
-      "Ele vira o Mestre das Rochas Arruinado."
+      "Encontre o Rock Master nas Rocky Plains (só existe um por vez).",
+      "Traga o Ancient Fuelweaver amigável para perto dele, ou use um King's Staff corrompido.",
+      "Ele vira o Blighted Rock Master."
     ],
-    respawn: "Um novo Mestre das Rochas surge em 10–20 dias",
-    drops: ["Garra Arruinada (Blighted Claw), item do ritual", "Esboço da Figura"],
-    tip: "As Lagostas de Pedra próximas ficam agressivas, mas só assistem a luta."
+    respawn: "Um novo Rock Master surge em 10–20 dias",
+    drops: ["Blighted Claw (item do ritual)", "Sketch da figura"],
+    tip: "As Rock Lobsters próximas ficam agressivas, mas só assistem a luta."
   },
   {
     id: "blightedworm",
     name: "Blighted Great Depths Worm",
-    ptName: "Grande Verme Arruinado",
     category: "shadow",
     icon: "bone",
     hp: "6.000",
-    where: "Cavernas – em um ataque de Vermes",
-    when: "Depois de começar o Ritual do Átrio",
-    summary: "Versão corrompida do Grande Verme, com mais segmentos, dano planar e fúria quando fica com metade da vida.",
+    where: "Caves – em um Cave Worm Attack",
+    when: "Depois de começar o Atrium Ritual",
+    summary: "Versão corrompida do Great Depths Worm, com mais segmentos, dano planar e fúria quando fica com metade da vida.",
+    items: ["possessedatrium", "fossil", "kingsstaff"],
     requirements: [
-      "Ter começado o Ritual do Átrio (a partir daí os ataques de Vermes passam a ser sempre do Grande Verme)",
-      "O Ancient Fuelweaver amigável ou um Cetro do Rei corrompido"
+      "Ter começado o Atrium Ritual (a partir daí os ataques de Depths Worms passam a ser sempre do Great Depths Worm)",
+      "O Ancient Fuelweaver amigável ou um King's Staff corrompido"
     ],
     steps: [
-      "Espere um ataque de Vermes: depois do ritual, ele sempre vem como Grande Verme.",
-      "Corrompa o Grande Verme com o Fuelweaver amigável ou com o Cetro do Rei corrompido.",
-      "Ele vira o Grande Verme Arruinado."
+      "Espere um Cave Worm Attack: depois do ritual, ele sempre vem como Great Depths Worm.",
+      "Corrompa o Great Depths Worm com o Ancient Fuelweaver amigável ou com o King's Staff corrompido.",
+      "Ele vira o Blighted Great Depths Worm."
     ],
-    respawn: "O Grande Verme continua aparecendo até um Arruinado ser derrotado",
-    drops: ["Tripas Arruinadas (Blighted Guts), item do ritual", "Ácaro do Pavor (Dread Mite)", "Puro Horror x2–3", "Combustível de Pesadelo x1–3", "Esboço da Figura"],
-    tip: "Quando digere um jogador, ele solta 3 Ácaros do Pavor. Com metade da vida, fica 50% mais rápido."
+    respawn: "O Great Depths Worm continua aparecendo até um Blighted ser derrotado",
+    drops: ["Blighted Guts (item do ritual)", "Dread Mite", "Pure Horror x2–3", "Nightmare Fuel x1–3", "Sketch da figura"],
+    tip: "Quando digere um jogador, ele solta 3 Dread Mites. Com metade da vida, fica 50% mais rápido."
   },
   {
     id: "shroudedqueen",
     name: "Shrouded Queen",
-    ptName: "Rainha Encoberta (Charlie)",
     category: "shadow",
     icon: "newmoon",
     hp: "18.500",
-    where: "Cavernas – arena do Ritual, a partir do Portal Ancestral",
-    when: "Com a Fenda das Sombras ativa",
-    summary: "Charlie fundida às sombras. É o desfecho da história do Átrio.",
+    where: "Caves – arena do ritual, a partir do Ancient Gateway",
+    when: "Com a Shadow Rift ativa",
+    summary: "Charlie fundida às sombras. É o desfecho da história do Atrium.",
+    items: ["dreadstone", "keystone", "ancientkey", "possessedatrium", "larynx", "claw", "guts"],
     requirements: [
-      "Ter derrotado o Ancient Fuelweaver e aberto a Fenda das Sombras (5 Pedras Dread para a Mão que Acena)",
-      "A Pedra-Chave (Keystone), que fica no Relicário da Sala da Chave",
-      "A Chave Ancestral",
-      "Os 3 itens do ritual: Laringe, Garra e Tripas Arruinadas"
+      "Ter derrotado o Ancient Fuelweaver e aberto a Shadow Rift (5 Dreadstones para a Beckoning Hand)",
+      "A Keystone, que fica no Reliquary da Key Room",
+      "A Ancient Key",
+      "Os 3 itens do ritual: Blighted Larynx, Blighted Claw e Blighted Guts"
     ],
     steps: [
-      "Leve a Pedra-Chave ao Portal Ancestral. Uma mão aparece: entregue a Pedra-Chave e a Chave Ancestral.",
-      "Charlie aparece, marca 3 círculos em volta do portal e solta o Átrio Sombrio Possuído.",
-      "Use o Átrio Possuído para chamar o Fuelweaver amigável e corromper os 3 bosses Arruinados.",
-      "Coloque a Laringe, a Garra e as Tripas Arruinadas nos círculos.",
+      "Leve a Keystone ao Ancient Gateway. Uma mão aparece: entregue a Keystone e a Ancient Key.",
+      "A Charlie aparece, marca 3 círculos em volta do portal e solta o Possessed Shadow Atrium.",
+      "Use o Possessed Shadow Atrium para chamar o Ancient Fuelweaver amigável e corromper os 3 bosses Blighted.",
+      "Coloque a Blighted Larynx, a Blighted Claw e as Blighted Guts nos círculos.",
       "Depois de uma cena, todos são levados para a arena e a luta começa."
     ],
     respawn: "Coloque os 3 itens do ritual nos círculos de novo",
-    drops: ["Puro Horror x5–6", "Combustível de Pesadelo x2–3", "Esboço da Figura"],
-    tip: "Ela não pega fogo, não dorme e não congela. Projéteis que acertam nela viram Horrores Enxameadores."
+    drops: ["Pure Horror x5–6", "Nightmare Fuel x2–3", "Sketch da Shrouded Queen Figure"],
+    tip: "Ela não pega fogo, não dorme e não congela. Projéteis que acertam nela viram Swarming Horrors."
   },
   {
     id: "umbral",
     name: "Umbral Abomination",
-    ptName: "Abominação Umbral",
     category: "shadow",
     icon: "eye",
     hp: "16.000",
-    where: "Cavernas – centro da arena da Rainha Encoberta",
-    when: "Logo depois da Rainha Encoberta",
-    summary: "A forma física de Shrouden, a entidade das sombras que estava fundida à Rainha.",
+    where: "Caves – centro da arena da Shrouded Queen",
+    when: "Logo depois da Shrouded Queen",
+    summary: "A forma física de Shrouden, a entidade das sombras que estava fundida à Shrouded Queen.",
+    items: [],
     requirements: [
-      "Derrotar a Rainha Encoberta (Shrouded Queen)"
+      "Derrotar a Shrouded Queen"
     ],
     steps: [
-      "Vença a Rainha Encoberta.",
-      "Pouco depois, a Abominação Umbral aparece no centro da arena.",
+      "Vença a Shrouded Queen.",
+      "Pouco depois, a Umbral Abomination aparece no centro da arena.",
       "Derrote-a para encerrar o ritual."
     ],
-    respawn: "Junto com a Rainha Encoberta",
-    drops: ["Puro Horror x5–6", "Pedra Dread x4–6", "Farrapos Sombrios x4–6", "Combustível de Pesadelo x2–3", "Ao sair da arena: Cetro do Rei, Tocha da Rainha e Rosto da Rainha", "Esboço da Figura"],
-    tip: "Ela não congela, não pega fogo e não dorme. Depois da vitória, o Grande Verme volta a aparecer sempre até um Arruinado ser derrotado."
+    respawn: "Junto com a Shrouded Queen",
+    drops: ["Pure Horror x5–6", "Dreadstone x4–6", "Dark Tatters x4–6", "Nightmare Fuel x2–3", "Ao sair da arena: King's Staff, Queen's Torch e Queen's Visage", "Sketch da Umbral Abomination Figure"],
+    tip: "Ela não congela, não pega fogo e não dorme. Depois da vitória, o Great Depths Worm volta a aparecer sempre até um Blighted ser derrotado."
   },
 
   /* ================= OCEANO ================= */
   {
     id: "malbatross",
     name: "Malbatross",
-    ptName: "Malbatroz",
     category: "ocean",
     icon: "wave",
     hp: "5.000",
-    where: "Oceano – Cardumes de Robalo Fundo (Deep Bass Shoals)",
+    where: "Oceano – Shoals de Deep Bass",
     when: "O ano todo",
     summary: "Um pássaro marinho enorme que protege os cardumes e mergulha contra os barcos.",
+    items: ["boat", "seafishingrod"],
     requirements: [
-      "Um barco",
-      "Encontrar um Cardume de Robalo Fundo (tem ícone no mapa)",
-      "Opcional: Vara de Pesca Marítima"
+      "Um Boat",
+      "Encontrar um Shoal de Deep Bass (tem ícone no mapa)",
+      "Opcional: Sea Fishing Rod"
     ],
     steps: [
-      "Navegue até um cardume de Robalo Fundo.",
-      "Só 25% dos cardumes chamam o Malbatroz quando visitados. A cada 3 dias os cardumes são sorteados de novo.",
-      "Fisgar um Robalo Fundo também tem 30% de chance de chamá-lo."
+      "Navegue até um Shoal de Deep Bass.",
+      "Só 25% dos Shoals chamam o Malbatross quando visitados. A cada 3 dias eles são sorteados de novo.",
+      "Fisgar um Deep Bass também tem 30% de chance de chamá-lo."
     ],
     respawn: "5 a 15 dias depois de morrer",
-    drops: ["Carne x7", "Bico de Malbatroz", "Penas de Malbatroz (até 24)", "Gemas Azuis x2–3", "Gema Amarela (5%)", "Esboço da Figura"],
-    tip: "Leve tábuas para consertar o barco, porque ele adora mergulhar e abrir vazamentos."
+    drops: ["Meat x7", "Malbatross Bill", "Malbatross Feather (até 24)", "Blue Gem x2–3", "Yellow Gem (5%)", "Sketch da Malbatross Figure"],
+    tip: "Leve Boat Patches para consertar o barco, porque ele adora mergulhar e abrir vazamentos."
   },
   {
     id: "crabking",
     name: "Crab King",
-    ptName: "Rei Caranguejo",
     category: "ocean",
     icon: "crab",
     hp: "12.000",
-    where: "Oceano – cercado de Pilhas de Rocha Marinha",
+    where: "Oceano – cercado de Sea Stacks",
     when: "O ano todo",
-    summary: "Um caranguejo colossal cuja força depende das gemas que você coloca nele.",
+    summary: "Um caranguejo colossal cuja força depende das Gems que você coloca nele.",
+    items: ["boat", "redgem", "pearlspearl", "pinchinwinch"],
     requirements: [
-      "Um barco",
-      "9 gemas para encaixar nele (as cores definem os poderes)",
-      "Para a história lunar: a Pérola da Pérola (Pearl's Pearl), ganha ao completar 10 tarefas da Pérola"
+      "Um Boat",
+      "9 Gems para encaixar nele (as cores definem os poderes)",
+      "Para a história lunar: a Pearl's Pearl, ganha ao completar 10 tarefas da Crabby Hermit (Pearl)"
     ],
     steps: [
-      "Ache uma Mensagem na Garrafa para revelar a Ilha da Pérola e complete as tarefas dela até ganhar a Pérola da Pérola.",
-      "Encontre o Rei Caranguejo no mar (o Detector Astral ajuda).",
-      "Encaixe 9 gemas nele; a Pérola da Pérola vai no encaixe do centro.",
-      "Com a 9ª gema, ele fica agressivo e chama Garras Imponentes e Torres de Canhão."
+      "Ache uma Message in a Bottle para revelar a Hermit Island e complete as tarefas da Pearl até ganhar a Pearl's Pearl.",
+      "Encontre o Crab King no mar (o Astral Detector ajuda).",
+      "Encaixe 9 Gems nele; a Pearl's Pearl vai no encaixe do centro.",
+      "Com a 9ª gema, ele fica agressivo e chama Imposing Claws e Cannon Towers."
     ],
     respawn: "20 dias (dá para mudar nas configurações do mundo)",
-    drops: ["Gemas encaixadas", "Tributo Celestial Inativo (se a Pérola da Pérola estava encaixada)", "Pérola Rachada (no lugar da Pérola da Pérola)", "Carne x5–6", "Sinos de Concha", "Kits de Para-choque x8", "Projeto do Tridente Estridente", "Esboço da Figura"],
-    tip: "A Pérola da Pérola conta como 3 gemas de cada cor. O Tributo afunda: recupere-o com o Guincho (Pinchin' Winch)."
+    drops: ["Gems encaixadas", "Inactive Celestial Tribute (se a Pearl's Pearl estava encaixada)", "Cracked Pearl (no lugar da Pearl's Pearl)", "Meat x5–6", "Shell Bells", "Crab King Bumper Kit x8", "Blueprint do Strident Trident", "Sketch da Crab King Figure"],
+    tip: "A Pearl's Pearl conta como 3 gemas de cada cor. O Inactive Celestial Tribute afunda: puxe com o Pinchin' Winch."
   },
   {
     id: "frostjaw",
     name: "Frostjaw",
-    ptName: "Mandíbula Gélida",
     category: "ocean",
     icon: "ice",
     hp: "8.000",
-    where: "Oceano Agitado – Buraco de Pesca no Gelo, na Placa de Gelo",
+    where: "Rough Ocean – Ice Fishing Hole, no Ice Sheet",
     when: "O ano todo",
     summary: "Um tubarão de gelo que despedaça a ilha de gelo em volta dele enquanto luta.",
+    items: ["boat", "seafishingrod"],
     requirements: [
-      "Um barco",
-      "Encontrar a Placa de Gelo (Ice Sheet) no Oceano Agitado",
-      "Vara de Pesca Marítima (Sea Fishing Rod)"
+      "Um Boat",
+      "Encontrar o Ice Sheet no Rough Ocean",
+      "Uma Sea Fishing Rod"
     ],
     steps: [
-      "Navegue até a Placa de Gelo e ache o Buraco de Pesca no Gelo.",
-      "Pesque nele com a Vara de Pesca Marítima.",
-      "Ao fisgar o 3º Robalo Fundo, o Frostjaw aparece.",
+      "Navegue até o Ice Sheet e ache o Ice Fishing Hole.",
+      "Pesque nele com a Sea Fishing Rod.",
+      "Ao fisgar o 3º Deep Bass, o Frostjaw aparece.",
       "Quando derrotado ele não morre: fica passivo e passa a trocar itens."
     ],
-    respawn: "Só um Frostjaw por buraco",
-    drops: ["Trocas: até 5 peixes do oceano dão Bootleg Getaway (peixes pesados valem 2)"],
+    respawn: "Só um Frostjaw por Ice Fishing Hole",
+    drops: ["Trocas: até 5 Ocean Fishes dão Bootleg Getaway (peixes pesados valem 2)"],
     tip: "Desvie andando para os lados. Se ficar preso entre paredes de gelo, quebre-as com uma Pick/Axe."
   },
 
@@ -722,169 +726,169 @@ window.BOSSES = [
   {
     id: "celestialchampion",
     name: "Celestial Champion",
-    ptName: "Campeão Celestial",
     category: "lunar",
     icon: "fullmoon",
     hp: "10.000 + 13.000 + 14.000 (3 fases)",
-    where: "Ilha Lunar – Fissuras Celestiais",
+    where: "Lunar Island – Celestial Fissures",
     when: "O ano todo",
     summary: "O avatar da Lua e o boss final da primeira parte da história lunar. Luta em três fases.",
+    items: ["iridescentgem", "astraldetector", "altarpieces", "pearlspearl", "inactivetribute", "pinchinwinch", "sanctum", "restrainedstatic", "scrap", "moongleam", "moonshard", "celestialorb", "doodad"],
     requirements: [
-      "Detector Astral: Moon Stone e Thulecite, liberado no Arquivo Ancestral",
-      "As 3 peças do Altar Celestial (mineradas das Formações Convidativas na Ilha Lunar)",
-      "Tributo Celestial (do Rei Caranguejo com a Pérola da Pérola)",
-      "Santuário Celestial (2 partes, achadas com o Detector Astral)",
-      "Sifonador Lunar: Estática Contida, 8 Sucatas, 15 Lumilunas, 30 Fragmentos Lunares, Orbe Celestial e 2 Componentes Elétricos"
+      "Astral Detector, liberado no Ancient Archive",
+      "As 3 Celestial Altar Pieces (mineradas das Inviting Formations na Lunar Island)",
+      "Inactive Celestial Tribute (do Crab King com a Pearl's Pearl)",
+      "Celestial Sanctum (2 partes, achadas com o Astral Detector)",
+      "Para o Lunar Siphonator: 1 Restrained Static, 8 Scrap, 15 Moongleams, 30 Moon Shards, Celestial Orb e 2 Electrical Doodads"
     ],
     steps: [
-      "Ative o Arquivo Ancestral com uma Gema Iridescente e libere o Detector Astral.",
-      "Ache e junte as peças do Altar, do Tributo e do Santuário.",
-      "Na Ilha Lunar, monte cada estrutura sobre uma Fissura Celestial, em triângulo.",
-      "Aparece a Energia Misteriosa e começa a Tempestade Lunar. Encontre o Wagstaff nela para ganhar o projeto do Sifonador Lunar.",
-      "Construa o Sifonador sobre a Energia Misteriosa e melhore-o até o fim: o Campeão aparece."
+      "Ative o Ancient Archive com uma Iridescent Gem e libere o Astral Detector.",
+      "Ache e junte as peças do Celestial Altar, do Celestial Tribute e do Celestial Sanctum.",
+      "Na Lunar Island, monte cada estrutura sobre uma Celestial Fissure, em triângulo.",
+      "Aparece a Mysterious Energy e começa a Moonstorm. Encontre o Wagstaff nela para ganhar o blueprint do Lunar Siphonator.",
+      "Construa o Lunar Siphonator sobre a Mysterious Energy e melhore até o fim: o Celestial Champion aparece."
     ],
-    respawn: "Pode ser chamado de novo com o Sifonador",
-    drops: ["Fragmento Iluminado (Enlightened Shard)", "Fragmentos Lunares x13–26", "Rochas Lunares x8–14", "Fragmentos Lunares Infundidos x6–12", "Esboço da Figura"],
-    tip: "Entregar o Fragmento Iluminado ao Grainy Transmission abre as Fendas Lunares e muda o mundo para sempre."
+    respawn: "Pode ser chamado de novo com o Lunar Siphonator",
+    drops: ["Enlightened Shard", "Moon Shard x13–26", "Moon Rock x8–14", "Infused Moon Shard x6–12", "Sketch da Celestial Champion Figure"],
+    tip: "Entregar o Enlightened Shard ao Grainy Transmission abre as Lunar Rifts e muda o mundo para sempre."
   },
   {
     id: "crystaldeerclops",
     name: "Crystal Deerclops",
-    ptName: "Cervíclope de Cristal",
     category: "lunar",
     icon: "crystal",
     hp: "6.000",
     where: "Superfície – na carcaça de um Deerclops",
-    when: "Com uma Fenda Lunar ativa (no Inverno)",
-    summary: "A carcaça de um Deerclops possuída por uma Gestalt Invasora e coberta de cristais.",
+    when: "Com uma Lunar Rift ativa (no Inverno)",
+    summary: "A carcaça de um Deerclops possuída por um Incursive Gestalt e coberta de cristais.",
+    items: [],
     requirements: [
-      "Uma Fenda Lunar ativa no mundo",
+      "Uma Lunar Rift ativa no mundo",
       "Derrotar um Deerclops"
     ],
     steps: [
-      "Com uma Fenda Lunar aberta, derrote um Deerclops.",
-      "Uma Gestalt Invasora possui a carcaça.",
-      "O Deerclops volta como Cervíclope de Cristal."
+      "Com uma Lunar Rift aberta, derrote um Deerclops.",
+      "Um Incursive Gestalt possui a carcaça.",
+      "O Deerclops volta como Crystal Deerclops."
     ],
-    respawn: "A cada Deerclops morto enquanto houver uma Fenda ativa",
-    drops: ["Brilho Puro (Pure Brilliance) x1–2", "Podre x3–4", "Gelo x1–2", "Esboço da Figura"],
-    tip: "Queimar a carcaça com uma Tocha antes da possessão impede a luta. Ele é um dos 3 mutantes da missão do Wagstaff."
+    respawn: "A cada Deerclops morto enquanto houver uma Lunar Rift ativa",
+    drops: ["Pure Brilliance x1–2", "Rot x3–4", "Ice x1–2", "Sketch da Crystal Deerclops Figure"],
+    tip: "Queimar a carcaça com uma Torch antes da possessão impede a luta. Ele é um dos 3 mutantes da missão do Wagstaff."
   },
   {
     id: "armoredbearger",
     name: "Armored Bearger",
-    ptName: "Urso-Texugo Blindado",
     category: "lunar",
     icon: "crystal",
     hp: "8.000",
     where: "Superfície – na carcaça de um Bearger",
-    when: "Com uma Fenda Lunar ativa (no Outono)",
-    summary: "A carcaça de um Bearger reanimada por uma Gestalt Invasora e blindada de cristal.",
+    when: "Com uma Lunar Rift ativa (no Outono)",
+    summary: "A carcaça de um Bearger reanimada por um Incursive Gestalt e blindada de cristal.",
+    items: [],
     requirements: [
-      "Uma Fenda Lunar ativa no mundo",
+      "Uma Lunar Rift ativa no mundo",
       "Derrotar um Bearger"
     ],
     steps: [
-      "Com uma Fenda Lunar aberta, derrote um Bearger.",
-      "Uma Gestalt Invasora possui a carcaça.",
-      "Ele volta como Urso-Texugo Blindado."
+      "Com uma Lunar Rift aberta, derrote um Bearger.",
+      "Um Incursive Gestalt possui a carcaça.",
+      "Ele volta como Armored Bearger."
     ],
-    respawn: "A cada Bearger morto enquanto houver uma Fenda ativa",
-    drops: ["Brilho Puro x1–2", "Podre x3–4", "Esboço da Figura"],
-    tip: "Queime a carcaça com uma Tocha ou um Cajado de Fogo se não quiser lutar."
+    respawn: "A cada Bearger morto enquanto houver uma Lunar Rift ativa",
+    drops: ["Pure Brilliance x1–2", "Rot x3–4", "Sketch da Armored Bearger Figure"],
+    tip: "Queime a carcaça com uma Torch ou um Fire Staff se não quiser lutar."
   },
   {
     id: "possessedvarg",
     name: "Possessed Varg",
-    ptName: "Varg Possuído",
     category: "lunar",
     icon: "crystal",
     hp: "3.000",
     where: "Superfície – na carcaça de um Varg",
-    when: "Com uma Fenda Lunar ativa",
-    summary: "A carcaça de um Varg (ou Varg de Gengibre) reanimada por uma Gestalt, cuspindo chamas frias.",
+    when: "Com uma Lunar Rift ativa",
+    summary: "A carcaça de um Varg (ou Gingerbread Varg) reanimada por um Incursive Gestalt, cuspindo chamas frias.",
+    items: [],
     requirements: [
-      "Uma Fenda Lunar ativa no mundo",
+      "Uma Lunar Rift ativa no mundo",
       "Derrotar um Varg"
     ],
     steps: [
-      "Depois de abrir as Fendas, siga os Montes de Terra Suspeitos com dentes e marcas de garra.",
-      "Eles levam a um Varg e seus Cães comendo um Koalefante.",
-      "Derrote o Varg com uma Fenda ativa: a Gestalt possui a carcaça e ele volta como Varg Possuído."
+      "Depois de abrir as Rifts, siga os Suspicious Dirt Piles com dentes e marcas de garra.",
+      "Eles levam a um Varg e seus Hounds comendo um Koalefant.",
+      "Derrote o Varg com uma Lunar Rift ativa: o Gestalt possui a carcaça e ele volta como Possessed Varg."
     ],
-    respawn: "A cada Varg morto enquanto houver uma Fenda ativa",
-    drops: ["Brilho Puro x1–2", "Fragmentos Lunares x3–6", "Podre x2–3", "Esboço da Figura"],
-    tip: "Derrotar os 3 mutantes (Cervíclope, Urso-Texugo e Varg) completa a missão do Grainy Transmission e dá a Arca de Faíscas (Spark Ark)."
+    respawn: "A cada Varg morto enquanto houver uma Lunar Rift ativa",
+    drops: ["Pure Brilliance x1–2", "Moon Shard x3–6", "Rot x2–3", "Sketch da Possessed Varg Figure"],
+    tip: "Derrotar os 3 mutantes (Crystal Deerclops, Armored Bearger e Possessed Varg) completa a missão do Grainy Transmission e dá a Spark Ark."
   },
   {
     id: "celestialrevenant",
     name: "Celestial Revenant",
-    ptName: "Retornado Celestial",
     category: "lunar",
     icon: "fullmoon",
     hp: "8.000",
-    where: "Oceano – Ilha da Pérola (Hermit Island) transformada pelo Wagstaff",
+    where: "Oceano – Hermit Island transformada pelo Wagstaff",
     when: "Durante a missão do Wagstaff (Hostile Takeover)",
-    summary: "O Campeão Celestial de volta, cheio de energia lunar, com proteção planar e regeneração.",
+    summary: "O Celestial Champion de volta, cheio de energia lunar, com proteção planar e regeneração.",
+    items: ["extrapolator", "phasmo"],
     requirements: [
-      "Ter derrotado os 3 gigantes mutantes",
-      "Ter expulsado a Pérola e transformado a Ilha da Pérola em octógono com Extrapoladores de Substrato",
-      "6 Phasmo-Encapsuladores com Gestalts presas"
+      "Ter derrotado os 3 mutantes lunares",
+      "Ter tirado a Crabby Hermit da ilha e transformado a Hermit Island em octógono com Substrate Extrapolators",
+      "6 Phasmo-Encapsulators com Gestalts presos"
     ],
     steps: [
-      "Depois dos 3 mutantes, o Fabricador Nocional aparece na Ilha da Pérola e o Grainy Transmission dá as instruções.",
-      "Preencha a ilha com Extrapoladores de Substrato até surgir a Construção Não Revelada.",
-      "Capture Gestalts com Phasmo-Encapsuladores e entregue-as.",
-      "Ao colocar o 6º Phasmo-Encapsulador, o Retornado Celestial aparece."
+      "Depois dos 3 mutantes, o Notional Fabricator aparece na Hermit Island e o Grainy Transmission dá as instruções.",
+      "Preencha a ilha com Substrate Extrapolators até surgir o Undisclosed Construct.",
+      "Capture Gestalts com Phasmo-Encapsulators e entregue-os.",
+      "Ao colocar o 6º Phasmo-Encapsulator, o Celestial Revenant aparece."
     ],
-    respawn: "Depois do Celestial Scion: monte o W.A.R.B.O.T. e coloque 6 Phasmo-Encapsuladores em volta",
-    drops: ["Brilho Puro x2", "Rocha Lunar x3–5", "Fragmentos Lunares x2–5", "Fragmentos Lunares Infundidos x2–5"],
-    tip: "Os ataques são os mesmos da fase 1 do Campeão Celestial, mas ele causa 30 de dano planar e regenera vida."
+    respawn: "Depois do Celestial Scion: monte o W.A.R.B.O.T. e coloque 6 Phasmo-Encapsulators em volta",
+    drops: ["Pure Brilliance x2", "Moon Rock x3–5", "Moon Shard x2–5", "Infused Moon Shard x2–5"],
+    tip: "Os ataques são os mesmos da fase 1 do Celestial Champion, mas ele causa 30 de dano planar e regenera vida."
   },
   {
     id: "warbot",
     name: "Enlightened W.A.R.B.O.T.",
-    ptName: "W.A.R.B.O.T. Iluminado",
     category: "lunar",
     icon: "junk",
     hp: "22.500",
-    where: "Oceano – centro da Ilha da Pérola transformada",
-    when: "Depois do Retornado Celestial",
-    summary: "O robô gigante do Wagstaff, energizado pelo Retornado Celestial e acompanhado de Terramites e Warblers.",
+    where: "Oceano – centro da Hermit Island transformada",
+    when: "Depois do Celestial Revenant",
+    summary: "O robô gigante do Wagstaff, energizado pelo Celestial Revenant e acompanhado de Terramites e Warblers.",
+    items: ["phasmo", "warbotkit", "warbotparts"],
     requirements: [
-      "Derrotar o Retornado Celestial e capturá-lo em um Phasmo-Encapsulador",
-      "A Construção Não Revelada no centro da ilha"
+      "Derrotar o Celestial Revenant e capturá-lo em um Phasmo-Encapsulator",
+      "O Undisclosed Construct no centro da ilha (ou, nas próximas vezes, o W.A.R.B.O.T. Base Kit e 3 W.A.R.B.O.T. Parts)"
     ],
     steps: [
-      "Derrote o Retornado Celestial e capture-o.",
-      "Entregue o Retornado encapsulado ao Grainy Transmission: a construção vira o W.A.R.B.O.T.",
-      "Coloque o Retornado dentro do W.A.R.B.O.T. para revelar o Seletor Fulcronial.",
-      "Ative o Seletor para começar a luta."
+      "Derrote o Celestial Revenant e capture-o.",
+      "Entregue o Encapsulated Celestial Revenant ao Grainy Transmission: o Undisclosed Construct vira o W.A.R.B.O.T.",
+      "Coloque o Revenant dentro do W.A.R.B.O.T. para revelar o Fulcronial Selector.",
+      "Ative o Fulcronial Selector para começar a luta."
     ],
-    respawn: "Depois do Scion: faça o Kit Base e as 3 Peças do W.A.R.B.O.T. no Fabricador Nocional",
-    drops: ["Engrenagens (0–1)", "Componente Elétrico (0–1)", "Sucata x1–2", "Esboço da Figura"],
-    tip: "Abaixo de 17.000 de vida, ele dispara mísseis que perseguem fontes de calor. Afaste fogueiras e Pedras Térmicas quentes."
+    respawn: "Depois do Celestial Scion: faça o W.A.R.B.O.T. Base Kit e as 3 W.A.R.B.O.T. Parts no Notional Fabricator",
+    drops: ["Gears (0–1)", "Electrical Doodad (0–1)", "Scrap x1–2", "Sketch da W.A.R.B.O.T. Figure"],
+    tip: "Abaixo de 17.000 de vida, ele dispara mísseis que perseguem fontes de calor. Afaste fogueiras e Thermal Stones quentes."
   },
   {
     id: "celestialscion",
     name: "Celestial Scion",
-    ptName: "Herdeiro Celestial",
     category: "lunar",
     icon: "fullmoon",
     hp: "16.000",
-    where: "Oceano – Ilha da Pérola transformada",
-    when: "Logo depois do W.A.R.B.O.T. Iluminado",
+    where: "Oceano – Hermit Island transformada",
+    when: "Logo depois do Enlightened W.A.R.B.O.T.",
     summary: "O último boss da história lunar. Na primeira vitória, o Wagstaff é levado junto com ele.",
+    items: [],
     requirements: [
       "Derrotar o Enlightened W.A.R.B.O.T."
     ],
     steps: [
-      "Destrua o W.A.R.B.O.T. Iluminado.",
-      "O Herdeiro Celestial surge dele e a luta continua.",
-      "Na ilha, enquanto ele existir, sua Sanidade vira Iluminação."
+      "Destrua o Enlightened W.A.R.B.O.T.",
+      "O Celestial Scion surge dele e a luta continua.",
+      "Na ilha, enquanto ele existir, sua Sanity vira Enlightenment."
     ],
-    respawn: "Refaça a sequência: W.A.R.B.O.T., Retornado e Herdeiro",
-    drops: ["Joia Celestial x5", "Brilho Puro x5–7", "Fios Desgastados x2–3", "Engrenagens x1–2", "Luva e Prancheta do Wagstaff (só na 1ª vez)", "Esboço da Figura"],
+    respawn: "Refaça a sequência: W.A.R.B.O.T., Celestial Revenant e Celestial Scion",
+    drops: ["Celestial Jewel x5", "Pure Brilliance x5–7", "Frazzled Wires x2–3", "Gears x1–2", "Glove e Clipboard do Wagstaff (só na 1ª vez)", "Sketch da Celestial Scion Figure"],
     tip: "Na primeira vitória, o Wagstaff vai embora para sempre, o que muda o mundo de vez. Não dá para teleportá-lo com o Telelocator Staff."
   }
 ];

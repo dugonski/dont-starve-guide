@@ -73,8 +73,38 @@
     return html;
   }
 
+  function itemsOf(b) {
+    return (b.items || []).map(function (id) {
+      var it = window.ITEMS[id];
+      return it ? { id: id, name: it.name, desc: it.desc } : null;
+    }).filter(Boolean);
+  }
+
+  function itemIcon(it) {
+    return '<img src="assets/img/items/' + it.id + '.webp" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
+  }
+
+  // Fileira de ícones pequenos no cartão
+  function itemStrip(b) {
+    var list = itemsOf(b);
+    if (!list.length) return "";
+    return '<div class="item-strip" aria-label="Itens necessários">' + list.map(function (it) {
+      return '<span class="item-chip" title="' + esc(it.name) + '">' + itemIcon(it) + "</span>";
+    }).join("") + "</div>";
+  }
+
+  // Retratos com nome e descrição na ficha do boss
+  function itemCards(b) {
+    var list = itemsOf(b);
+    if (!list.length) return "";
+    return "<h3>Itens necessários</h3><div class=\"item-grid\">" + list.map(function (it) {
+      return '<div class="item-card"><span class="item-portrait">' + itemIcon(it) + "</span>" +
+        "<div><b>" + esc(it.name) + "</b><p>" + esc(it.desc) + "</p></div></div>";
+    }).join("") + "</div>";
+  }
+
   function haystack(b) {
-    return norm([b.name, b.ptName, b.hp, b.where, b.when, b.summary, b.requirements.join(" "), b.steps.join(" "), b.drops.join(" "), catLabel(b.category)].join(" "));
+    return norm([b.name, b.hp, itemsOf(b).map(function (it) { return it.name; }).join(" "), b.where, b.when, b.summary, b.requirements.join(" "), b.steps.join(" "), b.drops.join(" "), catLabel(b.category)].join(" "));
   }
 
   function renderTabs() {
@@ -96,10 +126,10 @@
       return (
         '<button class="card" data-id="' + b.id + '" style="--tilt:' + tilt + "deg;--delay:" + Math.min(i * 0.04, 0.6) + 's">' +
           portrait(b) +
-          "<h2>" + esc(b.name) + '</h2><p class="pt">' + esc(b.ptName) + "</p>" +
-          '<div class="tags">' + tagsHtml(b) + '<span class="tag hp-tag">♥ ' + esc((b.hp.match(/[\d.]+/) || [b.hp])[0]) + "</span></div>" +
+          "<h2>" + esc(b.name) + '</h2><p class="pt">' + esc(b.where) + "</p>" +
+          '<div class="tags">' + tagsHtml(b) + '<span class="tag hp-tag">♥ ' + esc((b.hp.match(/\d[\d.]{2,}/) || [b.hp])[0]) + "</span></div>" +
           '<p class="sum">' + esc(b.summary) + "</p>" +
-          '<div class="need"><strong>Para sumonar:</strong><ul>' + reqs + "</ul></div>" +
+          '<div class="need"><strong>Para sumonar:</strong><ul>' + reqs + "</ul>" + itemStrip(b) + "</div>" +
           '<span class="more">Ver passo a passo →</span>' +
         "</button>"
       );
@@ -114,7 +144,7 @@
     if (!b) return;
     sheetBody.innerHTML =
       '<div class="sheet-head">' + portrait(b, true) +
-        '<div><h2 id="sheet-title">' + esc(b.name) + '</h2><p class="pt">' + esc(b.ptName) + "</p>" +
+        '<div><h2 id="sheet-title">' + esc(b.name) + '</h2>' +
         '<p class="hp"><span aria-hidden="true">♥</span> ' + esc(b.hp) + " de vida</p></div>" +
       "</div>" +
       '<div class="tags">' + tagsHtml(b) + "</div>" +
@@ -124,6 +154,7 @@
         '<div class="fact"><b>Quando</b>' + esc(b.when) + "</div>" +
         '<div class="fact"><b>Reaparece</b>' + esc(b.respawn) + "</div>" +
       "</div>" +
+      itemCards(b) +
       "<h3>Requisitos</h3><ul>" + b.requirements.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" +
       "<h3>Como sumonar</h3><ol>" + b.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" +
       "<h3>Drops</h3><ul>" + b.drops.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" +

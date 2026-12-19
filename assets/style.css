@@ -470,3 +470,45 @@ main {
   .portrait.big { width: 100%; }
 }
 .footer a { color: var(--gold); }
+
+/* ---------- Itens necessários ---------- */
+.item-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.item-chip {
+  width: 38px; height: 38px;
+  display: grid; place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.45), rgba(120,80,30,.25));
+  box-shadow: 1px 2px 0 rgba(0,0,0,.35);
+}
+.item-chip img { width: 28px; height: 28px; object-fit: contain; }
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.item-card {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 4px 12px 4px 12px;
+  background: rgba(255,255,255,.22);
+  font-size: .9rem;
+  line-height: 1.35;
+}
+.item-card b { font-family: "IM Fell English SC", serif; font-size: 1rem; }
+.item-card p { margin: 2px 0 0; }
+.item-portrait {
+  flex: none;
+  width: 54px; height: 54px;
+  display: grid; place-items: center;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.55), rgba(120,80,30,.3));
+  box-shadow: 0 0 0 2px var(--paper-edge);
+}
+.item-portrait img { width: 40px; height: 40px; object-fit: contain; }
