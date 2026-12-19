@@ -509,3 +509,7 @@ main {
 
 /* Com a ficha aberta, a página de trás não rola junto */
 html:has(.sheet[open]) { overflow: hidden; }
+
+/* A ficha continua rolando, só sem a barra de rolagem visível */
+.sheet { scrollbar-width: none; -ms-overflow-style: none; }
+.sheet::-webkit-scrollbar { display: none; }
