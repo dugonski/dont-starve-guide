@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Não Morra de Fome Juntos – Guia dos Bosses</title>
+  <meta name="description" content="Guia de fã de Don't Starve Together: todos os bosses e os requisitos para sumoná-los.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Grenze+Gotisch:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23e8d6a8' stroke='%231a120b' stroke-width='5'/%3E%3Cpath d='M18 26q14-10 28 0M24 40q8 6 16 0' stroke='%231a120b' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <!-- Filtro SVG que deixa as bordas "rabiscadas", como desenhos a mão -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="rough">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="6"/>
+    </filter>
+    <filter id="rough-sm">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.5"/>
+    </filter>
+  </svg>
+
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="hero-kicker">Um guia de sobrevivência para</p>
+      <h1 class="title">
+        <span class="title-dont">Don't Starve</span>
+        <span class="title-together">Together</span>
+      </h1>
+      <div class="banner"><span>Bestiário dos Bosses</span></div>
+      <p class="hero-sub">Todos os gigantes, onde encontrá-los e o que você precisa para chamá-los.<br>
+        <em>Prepare-se... ou vire comida.</em></p>
+    </div>
+  </header>
+
+  <main>
+    <section class="controls" aria-label="Filtros">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <label class="search">
+        <span class="visually-hidden">Buscar boss</span>
+        <input id="search" type="search" placeholder="Buscar boss, item ou estação..." autocomplete="off">
+      </label>
+    </section>
+
+    <p class="count" id="count" aria-live="polite"></p>
+
+    <section class="grid" id="grid"></section>
+
+    <p class="empty" id="empty" hidden>Nada por aqui... só a escuridão. Tente outra busca.</p>
+  </main>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-paper">
+      <button class="close" id="close" aria-label="Fechar">✕</button>
+      <div id="sheet-body"></div>
+    </div>
+  </dialog>
+
+  <footer class="footer">
+    <p>Guia feito por fãs. <em>Don't Starve Together</em> é uma marca da Klei Entertainment. Este site não é oficial nem afiliado à Klei.</p>
+    <p>Mecânicas podem mudar com atualizações do jogo.</p>
+  </footer>
+
+  <script src="assets/bosses.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
