@@ -12,17 +12,6 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23e8d6a8' stroke='%231a120b' stroke-width='5'/%3E%3Cpath d='M18 26q14-10 28 0M24 40q8 6 16 0' stroke='%231a120b' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
-  <!-- Filtro SVG que deixa as bordas "rabiscadas", como desenhos a mão -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <filter id="rough">
-      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7"/>
-      <feDisplacementMap in="SourceGraphic" scale="6"/>
-    </filter>
-    <filter id="rough-sm">
-      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3"/>
-      <feDisplacementMap in="SourceGraphic" scale="2.5"/>
-    </filter>
-  </svg>
 
   <div class="vignette" aria-hidden="true"></div>
 
