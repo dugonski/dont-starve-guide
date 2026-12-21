@@ -11,16 +11,30 @@ Ferramenta de fã para acompanhar a progressão de bosses em *Don't Starve Toget
 - Progresso salvo no `localStorage` do navegador; **Exportar/Importar** em JSON para backup ou troca de dispositivo.
 
 ## Rodar localmente
-Abra `index.html` no navegador (não precisa de build).
+O site é feito em **React** com **Vite**. Precisa do Node.js 20 ou mais novo.
+
+```bash
+npm install
+npm run dev      # servidor local com recarga automática
+npm run build    # gera a versão final em dist/
+npm run preview  # testa a versão de dist/
+```
+
+## Estrutura
+- `src/App.jsx`: estado do progresso, abas, filtros e busca.
+- `src/components/`: `Panel` (mundo, estação e coleção), `BossGrid` (cards), `BossSheet` (ficha do boss), `Quests` (missões da Pearl) e `common` (barra animada, retratos, ícones).
+- `src/lib.js`: regras de progresso, armazenamento no `localStorage` e exportar/importar.
+- `src/data/`: dados dos bosses, itens, progressão e missões.
+- `public/img/`: imagens (bosses, `items/` e `quest/`).
 
 ## Editar os bosses
-Os bosses ficam em `assets/bosses.js`, os itens de invocação em `assets/items.js` a ordem de progressão/pré-requisitos em `assets/progression.js` e as missões da Pearl em `assets/quests.js` (ícones em `assets/img/quest/`). Para adicionar um boss, copie um objeto da lista, altere os campos e coloque a imagem em `assets/img/<id>.webp` (itens em `assets/img/items/<id>.webp`). Nomes de bosses, itens e lugares ficam em inglês, como no jogo.
+Os bosses ficam em `src/data/bosses.js`, os itens de invocação em `src/data/items.js`, a ordem de progressão/pré-requisitos em `src/data/progression.js` e as missões da Pearl em `src/data/quests.js` (ícones em `public/img/quest/`). Para adicionar um boss, copie um objeto da lista, altere os campos e coloque a imagem em `public/img/<id>.webp` (itens em `public/img/items/<id>.webp`). Nomes de bosses, itens e lugares ficam em inglês, como no jogo.
 
 Fonte dos dados e imagens: [Don't Starve Wiki](https://dontstarve.wiki.gg). Imagens © Klei Entertainment.
 
 ## Deploy no GitHub Pages
 1. No repositório, vá em **Settings → Pages** e em **Source** escolha **GitHub Actions**.
-2. Faça merge na branch `main`. O workflow `.github/workflows/pages.yml` publica o site automaticamente
+2. Faça merge na branch `main`. O workflow `.github/workflows/pages.yml` instala as dependências, roda `npm run build` e publica a pasta `dist/` automaticamente
    (ou rode-o manualmente na aba **Actions**).
 
 *Don't Starve Together é uma marca da Klei Entertainment. Este projeto não é oficial.*
