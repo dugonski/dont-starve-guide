@@ -168,6 +168,7 @@
   }
 
   /* ================= Painel de progresso ================= */
+  var prevDead = null; // bosses derrotados no render anterior (para animar os novos)
   function renderPanel() {
     var w = world();
     var total = ORDERED.length;
@@ -178,11 +179,22 @@
     var seasons = ['<button class="chip' + (!w.season ? " on" : "") + '" data-season="">—</button>'].concat(SEASONS.map(function (s) {
       return '<button class="chip season-' + norm(s) + (w.season === s ? " on" : "") + '" data-season="' + s + '">' + s + "</button>";
     })).join("");
+    // Coleção: um retrato por boss, agrupado por fase; acende quando derrotado
+    var nowDead = {};
     var tiers = window.TIERS.map(function (t) {
       var list = ORDERED.filter(function (b) { return PROG[b.id] && PROG[b.id].tier === t.id; });
       var d = list.filter(function (b) { return peek(b.id).defeated; }).length;
-      return '<div class="tier-mini"><span>' + esc(t.label) + "</span>" + bar(d, list.length, "sm", "tier:" + t.id) + "<b>" + d + "/" + list.length + "</b></div>";
+      var faces = list.map(function (b) {
+        var dd = peek(b.id).defeated;
+        if (dd) nowDead[b.id] = true;
+        var fresh = dd && prevDead && !prevDead[b.id];
+        return '<button class="col-face' + (dd ? " dead" : "") + (fresh ? " fresh" : "") + '" data-open="' + b.id + '" title="' + esc(b.name) + " – " + STATUS_LABEL[status(b)] + '">' +
+          '<img src="assets/img/' + b.id + '.webp" alt="' + esc(b.name) + '" loading="lazy"></button>';
+      }).join("");
+      return '<div class="col-group"><small>' + esc(t.label) + " <i>" + d + "/" + list.length + "</i></small>" +
+        '<div class="col-row">' + faces + "</div></div>";
     }).join("");
+    prevDead = nowDead;
 
     // Próximos passos: em andamento primeiro, depois disponíveis na ordem; bosses da estação atual ganham prioridade
     var next = ORDERED.filter(function (b) { var s = status(b); return s === "andamento" || s === "disponivel"; });
@@ -207,8 +219,8 @@
         '<div class="seasons"><span>Estação atual:</span>' + seasons + "</div>" +
       "</div>" +
       '<div class="panel-row big-progress">' +
-        '<div class="overall"><span class="overall-num">' + dead + "<small>/" + total + "</small></span><span>bosses derrotados</span></div>" +
-        '<div class="overall-bar">' + bar(dead, total, "lg", "all") + '<div class="tiers">' + tiers + "</div></div>" +
+        '<div class="collection"><p class="col-head"><b>' + dead + "</b> de " + total + " bosses na coleção</p>" +
+          '<div class="col-groups">' + tiers + "</div></div>" +
       "</div>" +
       '<div class="panel-row next"><span class="next-label">Próximos passos</span><div class="next-list">' + nextHtml + "</div></div>" +
       '<div class="panel-row data-actions">' +

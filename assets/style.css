@@ -626,13 +626,44 @@ html:has(.sheet[open]) { overflow: hidden; }
 .chip.season-outono.on { background: var(--autumn); color: #fff; }
 
 .big-progress { align-items: stretch; }
-.overall { display: flex; flex-direction: column; justify-content: center; min-width: 120px; font-family: "IM Fell English SC", serif; }
-.overall-num { font-family: "Grenze Gotisch", serif; font-size: 3rem; line-height: .9; color: var(--blood); }
-.overall-num small { font-size: 1.4rem; color: var(--ink); }
-.overall-bar { flex: 1 1 320px; display: grid; gap: 10px; align-content: center; }
-.tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 16px; }
-.tier-mini { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: .88rem; }
-.tier-mini span:first-child { font-family: "IM Fell English SC", serif; }
+/* coleção de retratos */
+.collection { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.col-head { margin: 0; display: flex; align-items: baseline; gap: 10px; font-family: "IM Fell English SC", serif; font-size: 1.05rem; }
+.col-head b { font-family: "Grenze Gotisch", serif; font-size: 2.6rem; line-height: .8; color: var(--blood); }
+.col-groups { display: flex; flex-wrap: wrap; gap: 12px 22px; }
+.col-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.col-group small { font-family: "IM Fell English SC", serif; font-size: .88rem; color: var(--ink-soft); }
+.col-group small i { font-style: normal; color: var(--blood); }
+.col-row {
+  display: flex; flex-wrap: wrap; gap: 2px; padding: 4px;
+  border: 2px solid var(--ink); border-radius: 10px 3px 10px 3px;
+  background: rgba(26,18,11,.12);
+}
+.col-face {
+  padding: 0; border: 0; background: none; cursor: pointer; border-radius: 6px;
+  width: 38px; height: 38px; display: grid; place-items: center;
+}
+.col-face img {
+  width: 34px; height: 34px; object-fit: contain;
+  filter: grayscale(1) brightness(.35) opacity(.55);
+  transition: filter .4s, transform .2s;
+}
+.col-face.dead img { filter: drop-shadow(1px 1px 0 rgba(0,0,0,.4)); }
+.col-face:hover img, .col-face:focus-visible img { transform: scale(1.25); }
+.col-face:hover:not(.dead) img { filter: grayscale(1) brightness(.6) opacity(.8); }
+.col-face:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.col-face.fresh img { animation: col-pop .8s ease-out; }
+@keyframes col-pop {
+  0% { transform: scale(.4); filter: grayscale(1) brightness(.35); }
+  55% { transform: scale(1.45); filter: drop-shadow(0 0 8px rgba(217,180,90,.95)); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .col-face.fresh img { animation: none; } }
+@media (max-width: 640px) {
+  .col-groups { flex-direction: column; gap: 8px; }
+  .col-face { width: 34px; height: 34px; }
+  .col-face img { width: 30px; height: 30px; }
+}
 
 .next { align-items: flex-start; }
 .next-label { font-family: "IM Fell English SC", serif; color: var(--blood); padding-top: 8px; min-width: 120px; }
