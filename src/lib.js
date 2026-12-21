@@ -2,6 +2,7 @@ import { BOSSES, CATEGORIES } from "./data/bosses.js";
 import { ITEMS } from "./data/items.js";
 import { GIANTS, PROGRESSION, SHADOW_EXTRA } from "./data/progression.js";
 import { PEARL } from "./data/quests.js";
+import { calConfig, sanitizeCal, seasonAt } from "./calendar.js";
 
 export const SEASONS = ["Outono", "Inverno", "Primavera", "Verão"];
 export const STORE_KEY = "dstguide:v1";
@@ -144,6 +145,12 @@ export function sanitizeWorld(data) {
     for (const k of Object.keys(w.pearl.done || {})) if (QUEST_BY_ID[k] && w.pearl.done[k] === true) done[k] = true;
     for (const k of Object.keys(w.pearl.trip || {})) if (/^\d+$/.test(k) && w.pearl.trip[k] === true) trip[k] = true;
     clean.pearl = { done, trip };
+  }
+  const cal = sanitizeCal(w.cal);
+  if (cal) {
+    clean.cal = cal;
+    const now = seasonAt(calConfig(cal), cal.day);
+    if (now) clean.season = now.season;
   }
   if (Array.isArray(w.goals)) clean.goals = [...new Set(w.goals.filter((id) => BY_ID[id]))].slice(0, MAX_GOALS);
   return clean;

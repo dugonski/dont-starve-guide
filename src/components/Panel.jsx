@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef } from "react";
 import { TIERS } from "../data/progression.js";
-import { ORDERED, PROG, SEASONS, STATUS_LABEL, img, norm } from "../lib.js";
+import { ORDERED, PROG, STATUS_LABEL, img } from "../lib.js";
+import Calendar from "./Calendar.jsx";
 
 /**
  * Coleção de retratos agrupada por fase; acende quando o boss é derrotado.
@@ -44,8 +45,8 @@ const Collection = memo(function Collection({ statusKey, onOpen }) {
   );
 });
 
-/** Painel do topo: mundo, estação e a coleção de retratos dos bosses. */
-function Panel({ store, world, statusKey, onSelectWorld, onSeason, onAction, onImportFile, onOpen }) {
+/** Painel do topo: mundo, calendário (dia e estação) e a coleção de retratos dos bosses. */
+function Panel({ store, world, statusKey, onSelectWorld, onSeason, onCal, onAction, onImportFile, onOpen }) {
   const fileRef = useRef(null);
   const worldIds = Object.keys(store.worlds);
 
@@ -63,13 +64,9 @@ function Panel({ store, world, statusKey, onSelectWorld, onSeason, onAction, onI
           <button className="mini-btn" data-act="rename" onClick={() => onAction("rename")}>Renomear</button>
           <button className="mini-btn" data-act="delete" disabled={worldIds.length < 2} onClick={() => onAction("delete")}>Excluir</button>
         </div>
-        <div className="seasons">
-          <span>Estação atual:</span>
-          <button className={"chip" + (!world.season ? " on" : "")} data-season="" onClick={() => onSeason("")}>—</button>
-          {SEASONS.map((s) => (
-            <button key={s} className={"chip season-" + norm(s) + (world.season === s ? " on" : "")} data-season={s} onClick={() => onSeason(s)}>{s}</button>
-          ))}
-        </div>
+      </div>
+      <div className="panel-row cal-row">
+        <Calendar world={world} onCal={onCal} onSeason={onSeason} onOpen={onOpen} />
       </div>
       <div className="panel-row big-progress">
         <Collection statusKey={statusKey} onOpen={onOpen} />

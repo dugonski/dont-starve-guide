@@ -233,7 +233,7 @@ main {
 }
 .tag.season-inverno { background: var(--winter); color: #fff; }
 .tag.season-primavera { background: var(--spring); color: #fff; }
-.tag.season-verão { background: var(--summer); color: #fff; }
+.tag.season-verão, .tag.season-verao { background: var(--summer); color: #fff; }
 .tag.season-outono { background: var(--autumn); color: #fff; }
 
 .card p.sum { margin: 0 0 12px; font-size: .98rem; }
@@ -619,6 +619,68 @@ html:has(.sheet[open]) { overflow: hidden; }
 .chip.season-verao.on { background: var(--summer); color: #fff; }
 .chip.season-outono.on { background: var(--autumn); color: #fff; }
 
+/* calendário do mundo */
+.cal-row { display: block; }
+.calendar { display: grid; gap: 10px; }
+.cal-top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.cal-day { display: flex; align-items: center; gap: 6px; font-family: "IM Fell English SC", serif; }
+.cal-day input, .cal-adjust input, .cal-adjust select {
+  font: inherit;
+  font-family: "IM Fell English", serif;
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 4px 10px 4px 10px;
+  background: rgba(255,255,255,.4);
+  color: var(--ink);
+}
+.cal-day input { width: 5.2em; text-align: center; font-size: 1.1rem; font-weight: bold; }
+.cal-day input:focus, .cal-adjust input:focus, .cal-adjust select:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
+.cal-now { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.cal-now .tag { font-size: .95rem; }
+.cal-left { color: var(--blood); font-family: "IM Fell English SC", serif; }
+.cal-toggle { margin-left: auto; }
+.cal-toggle.on, .cal-hounds .mini-btn.on { background: var(--ink); color: var(--paper); }
+.cal-hint { margin: 0; font-size: .88rem; color: var(--ink-soft); }
+
+.cal-events { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 10px; }
+.cal-ev > button, .cal-ev > div {
+  width: 100%; height: 100%;
+  display: grid; grid-template-columns: 5.6em 34px 1fr; gap: 8px; align-items: center;
+  padding: 4px 8px; text-align: left;
+  font: inherit; color: var(--ink);
+  border: 2px solid rgba(26,18,11,.55); border-radius: 10px 3px 10px 3px;
+  background: rgba(255,255,255,.22);
+}
+.cal-ev > button { cursor: pointer; }
+.cal-ev > button:hover { background: rgba(255,255,255,.5); }
+.cal-ev > button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.cal-ev img { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(1px 1px 0 rgba(0,0,0,.4)); }
+.cal-when { font-family: "IM Fell English SC", serif; font-size: .9rem; color: var(--ink-soft); line-height: 1.15; }
+.cal-when.now { color: var(--blood); font-weight: bold; }
+.cal-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.cal-text b { font-size: .95rem; }
+.cal-text small { font-size: .8rem; color: var(--ink-soft); }
+.cal-text i { font-size: .8rem; font-style: normal; color: var(--ink-soft); }
+.cal-mark { justify-self: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink); background: var(--paper-dark); }
+.cal-mark.season.season-inverno { background: var(--winter); }
+.cal-mark.season.season-primavera { background: var(--spring); }
+.cal-mark.season.season-verao { background: var(--summer); }
+.cal-mark.season.season-outono { background: var(--autumn); }
+.cal-mark.moon { background: #f4ecd2; box-shadow: 0 0 8px rgba(255,240,190,.9); }
+.cal-mark.hounds { border-radius: 4px; background: var(--blood); }
+.cal-ev.hounds > div { border-color: var(--blood); }
+
+.cal-hounds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: .9rem; }
+.cal-hounds p { margin: 0; flex: 1 1 320px; }
+
+.cal-adjust { display: grid; gap: 8px; padding: 10px 12px; border: 2px dashed rgba(26,18,11,.45); border-radius: 10px 3px 10px 3px; background: rgba(255,255,255,.18); }
+.cal-fix, .cal-lens { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: .92rem; }
+.cal-fix input { width: 4.2em; }
+.cal-lens label { display: flex; align-items: center; gap: 6px; }
+.cal-lens input { width: 4.4em; }
+.cal-len span { font-family: "IM Fell English SC", serif; }
+.cal-adjust-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
 .big-progress { align-items: stretch; }
 /* coleção de retratos */
 .collection { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -887,6 +949,7 @@ label.item-card:hover { background: rgba(255,255,255,.45); }
 @media (max-width: 700px) {
   .panel { padding: 16px 14px; }
   .seasons { margin-left: 0; }
+  .cal-toggle { margin-left: 0; }
   .data-actions { justify-content: flex-start; }
   .sheet-progress { grid-template-columns: auto 1fr auto; }
   .sheet-progress .mini-btn { grid-column: 1 / -1; justify-self: start; }

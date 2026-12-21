@@ -3,6 +3,7 @@ import { PEARL } from "./data/quests.js";
 import {
   BY_ID, EMPTY_BOSS, EMPTY_PEARL, MAX_GOALS, MISSION_OF, ORDERED, STORE_KEY, bossInfo, download, loadStore, matches, newWorld, norm, sanitizeWorld, saveStore, slug,
 } from "./lib.js";
+import { calConfig, seasonAt } from "./calendar.js";
 import Panel from "./components/Panel.jsx";
 import BossGrid from "./components/BossGrid.jsx";
 import BossSheet from "./components/BossSheet.jsx";
@@ -91,6 +92,14 @@ export default function App() {
   const toggleGoal = useCallback((id) => onSetGoals((g) => (g.includes(id) ? g.filter((x) => x !== id) : g.length >= MAX_GOALS ? g : [...g, id])), [onSetGoals]);
   const onSelectWorld = useCallback((id) => setStore((s) => ({ ...s, current: id })), []);
   const onSeason = useCallback((season) => setWorld((w) => { w.season = season; }), [setWorld]);
+  // calendário: com o dia preenchido, a estação atual é calculada a partir dele
+  const onCal = useCallback((fn) => setWorld((w) => {
+    const c = { ...(w.cal || {}) };
+    fn(c);
+    w.cal = c;
+    const now = seasonAt(calConfig(c), c.day);
+    if (now) w.season = now.season;
+  }), [setWorld]);
   const onToggleQuest = useCallback((id, on) => setPearl((p) => {
     if (on) p.done[id] = true;
     else {
@@ -204,7 +213,7 @@ export default function App() {
 
       <main className={isGoals ? "focus" : undefined}>
         {!isGoals && <Panel store={store} world={world} statusKey={statusKey} onOpen={openBoss}
-          onSelectWorld={onSelectWorld} onSeason={onSeason} onAction={panelAction} onImportFile={importFile} />}
+          onSelectWorld={onSelectWorld} onSeason={onSeason} onCal={onCal} onAction={panelAction} onImportFile={importFile} />}
 
         <section className="controls" aria-label="Filtros">
           <div className="tabs" id="views" role="tablist" aria-label="Visualização">
