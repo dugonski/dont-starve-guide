@@ -1298,3 +1298,137 @@ main.focus { padding-top: 28px; }
   .goal-head .portrait { height: 130px; }
   .page-head h2 { font-size: 1.9rem; }
 }
+
+/* ================= Filtro por missão (aba Progressão) ================= */
+:root {
+  --lunar-1: #eef8fb;
+  --lunar-2: #b9e0ee;
+  --lunar-3: #6fb2cf;
+  --lunar-ink: #173b4f;
+  --lunar-glow: rgba(150, 230, 255, .75);
+  --shadow-1: #3b2552;
+  --shadow-2: #160d20;
+  --shadow-ink: #eadcff;
+  --shadow-red: #c0243f;
+  --shadow-glow: rgba(150, 80, 255, .6);
+}
+.missions { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 8px; }
+.mission {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 16px;
+  font: inherit;
+  font-family: "IM Fell English SC", serif;
+  font-size: 1.05rem;
+  cursor: pointer;
+  color: var(--paper);
+  background: rgba(232, 214, 168, .06);
+  border: 2px solid var(--paper-edge);
+  border-radius: 14px 4px 14px 4px;
+  transition: transform .15s, box-shadow .2s, background .2s;
+}
+.mission small { font-family: "IM Fell English", serif; font-style: italic; opacity: .75; font-size: .85rem; }
+.mission:hover { transform: translateY(-2px); }
+.mission.on { background: var(--paper); color: var(--ink); border-color: var(--ink); box-shadow: 3px 3px 0 rgba(0,0,0,.5); }
+.mission-icons { display: inline-flex; }
+.mission-icons img { width: 26px; height: 26px; object-fit: contain; filter: drop-shadow(1px 2px 0 rgba(0,0,0,.45)); }
+.mission-icons img + img { margin-left: -8px; transform: rotate(12deg); }
+
+/* Missão Lunar: luar prateado e brilho de Moon Glass */
+.mission.m-lunar {
+  color: var(--lunar-ink);
+  border-color: var(--lunar-3);
+  background: radial-gradient(circle at 20% 30%, #fff, transparent 60%), linear-gradient(135deg, var(--lunar-1), var(--lunar-2));
+  box-shadow: 0 0 0 1px rgba(255,255,255,.5) inset, 0 0 12px rgba(150, 230, 255, .25);
+}
+.mission.m-lunar.on { border-color: var(--lunar-ink); box-shadow: 0 0 0 2px var(--lunar-1) inset, 0 0 22px var(--lunar-glow), 3px 3px 0 rgba(0,0,0,.5); }
+/* Missão das Sombras: violeta profundo e vermelho de Nightmare Fuel */
+.mission.m-sombras {
+  color: var(--shadow-ink);
+  border-color: #5c3a80;
+  background: radial-gradient(circle at 80% 70%, rgba(192,36,63,.35), transparent 55%), linear-gradient(135deg, var(--shadow-1), var(--shadow-2));
+  box-shadow: 0 0 12px rgba(150, 80, 255, .2);
+}
+.mission.m-sombras.on { border-color: var(--shadow-red); box-shadow: 0 0 0 2px rgba(234,220,255,.25) inset, 0 0 22px var(--shadow-glow), 3px 3px 0 rgba(0,0,0,.5); }
+
+/* Faixa do grupo escolhido */
+.mission-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 18px;
+  align-items: center;
+  margin: 8px 0 12px;
+  padding: 16px 22px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 16px 6px 16px 6px;
+  box-shadow: inset 0 0 26px rgba(110,70,25,.5), 4px 5px 0 rgba(0,0,0,.55);
+  overflow: hidden;
+}
+.mission-banner h2 { margin: 0; font-family: "Grenze Gotisch", serif; font-size: 1.9rem; line-height: 1; }
+.mission-banner p { margin: 4px 0 0; }
+.mission-banner.no-deco { grid-template-columns: 1fr auto; }
+.banner-count { margin: 0 !important; white-space: nowrap; font-family: "IM Fell English SC", serif; }
+.banner-count b { font-size: 1.6rem; }
+.banner-deco { display: flex; align-items: center; gap: 6px; }
+.banner-deco img {
+  width: 42px; height: 42px;
+  object-fit: contain;
+  transform: translateY(var(--y, 0)) rotate(var(--r, 0deg));
+  filter: drop-shadow(2px 3px 0 rgba(0,0,0,.35));
+}
+
+.mission-banner.b-lunar {
+  color: var(--lunar-ink);
+  border-color: var(--lunar-ink);
+  background:
+    radial-gradient(circle at 92% 18%, #fff 0 34px, rgba(255,255,255,.55) 36px, transparent 90px),
+    radial-gradient(ellipse at 10% 120%, rgba(111,178,207,.55), transparent 60%),
+    linear-gradient(160deg, var(--lunar-1), var(--lunar-2) 70%, var(--lunar-3));
+  box-shadow: inset 0 0 30px rgba(23,59,79,.35), 0 0 26px rgba(150,230,255,.3), 4px 5px 0 rgba(0,0,0,.55);
+}
+.mission-banner.b-lunar .banner-deco img { filter: drop-shadow(0 0 6px var(--lunar-glow)) drop-shadow(2px 3px 0 rgba(23,59,79,.35)); }
+.mission-banner.b-sombras {
+  color: var(--shadow-ink);
+  border-color: #000;
+  background:
+    radial-gradient(circle at 88% 30%, rgba(192,36,63,.45), transparent 35%),
+    radial-gradient(ellipse at 20% 110%, rgba(150,80,255,.35), transparent 60%),
+    repeating-linear-gradient(100deg, rgba(255,255,255,.03) 0 2px, transparent 2px 9px),
+    linear-gradient(160deg, var(--shadow-1), var(--shadow-2));
+  box-shadow: inset 0 0 40px rgba(0,0,0,.7), 0 0 26px rgba(150,80,255,.25), 4px 5px 0 rgba(0,0,0,.55);
+}
+.mission-banner.b-sombras h2 { color: #fff; text-shadow: 0 0 12px rgba(192,36,63,.8); }
+.mission-banner.b-sombras .banner-deco img { filter: drop-shadow(0 0 6px rgba(192,36,63,.7)) drop-shadow(2px 3px 0 #000); }
+
+/* Cards com a paleta do grupo escolhido */
+.grid.theme-lunar .card {
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255,255,255,.55), transparent 50%),
+    radial-gradient(circle at 80% 90%, rgba(111,178,207,.35), transparent 55%),
+    var(--paper);
+  box-shadow: inset 0 0 26px rgba(70,140,175,.55), 5px 7px 0 rgba(0,0,0,.6), 0 0 18px rgba(150,230,255,.28);
+}
+.grid.theme-lunar .tier-head { border-color: var(--lunar-3); }
+.grid.theme-lunar .tier-head h2 { color: var(--lunar-2); text-shadow: 2px 2px 0 #000, 0 0 14px rgba(150,230,255,.45); }
+.grid.theme-sombras .card {
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255,255,255,.18), transparent 50%),
+    radial-gradient(circle at 80% 90%, rgba(80,30,110,.35), transparent 55%),
+    var(--paper);
+  box-shadow: inset 0 0 30px rgba(60,20,80,.7), 5px 7px 0 rgba(0,0,0,.6), 0 0 18px rgba(150,80,255,.25);
+}
+.grid.theme-sombras .tier-head { border-color: #5c3a80; }
+.grid.theme-sombras .tier-head h2 { color: #d9c4ff; text-shadow: 2px 2px 0 #000, 0 0 14px rgba(192,36,63,.6); }
+
+@media (max-width: 700px) {
+  .mission { font-size: .95rem; padding: 5px 12px; }
+  .mission-banner { grid-template-columns: 1fr; gap: 10px; padding: 14px 16px; }
+  .banner-deco { flex-wrap: wrap; }
+  .banner-deco img { width: 34px; height: 34px; }
+}

@@ -1,16 +1,16 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES } from "./data/bosses.js";
 import { PEARL } from "./data/quests.js";
 import {
-  BY_ID, EMPTY_BOSS, EMPTY_PEARL, MAX_GOALS, ORDERED, STORE_KEY, bossInfo, download, loadStore, matches, newWorld, norm, sanitizeWorld, saveStore, slug,
+  BY_ID, EMPTY_BOSS, EMPTY_PEARL, MAX_GOALS, MISSION_OF, ORDERED, STORE_KEY, bossInfo, download, loadStore, matches, newWorld, norm, sanitizeWorld, saveStore, slug,
 } from "./lib.js";
 import Panel from "./components/Panel.jsx";
 import BossGrid from "./components/BossGrid.jsx";
 import BossSheet from "./components/BossSheet.jsx";
 import Quests from "./components/Quests.jsx";
 import Goals from "./components/Goals.jsx";
+import { MissionBanner, MissionFilter } from "./components/Missions.jsx";
 
-const VIEWS = [{ id: "objetivos", label: "Objetivos" }, { id: "progressao", label: "Progressão" }, { id: "categorias", label: "Categorias" }, { id: "missoes", label: "Missões da Pearl" }];
+const VIEWS = [{ id: "objetivos", label: "Objetivos" }, { id: "progressao", label: "Progressão" }, { id: "missoes", label: "Missões da Pearl" }];
 const FILTERS = [{ id: "all", label: "Todos" }, { id: "disponivel", label: "Disponíveis" }, { id: "andamento", label: "Em andamento" },
   { id: "bloqueado", label: "Bloqueados" }, { id: "derrotado", label: "Derrotados" }];
 
@@ -22,7 +22,7 @@ const setHash = (h) => history.replaceState(null, "", location.pathname + locati
 export default function App() {
   const [store, setStore] = useState(loadStore);
   const [view, setView] = useState(HASH_VIEWS.includes(initialHash) ? initialHash : "progressao");
-  const [cat, setCat] = useState("all");
+  const [mission, setMission] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState(BY_ID[initialHash] ? initialHash : null);
@@ -158,13 +158,29 @@ export default function App() {
   const deferredQuery = useDeferredValue(query);
   const q = norm(deferredQuery.trim());
   const list = useMemo(() => ORDERED.filter((b) =>
-    (view !== "categorias" || cat === "all" || b.category === cat) &&
+    (mission === "all" || MISSION_OF[b.id] === mission) &&
     (statusFilter === "all" || info[b.id].st === statusFilter) &&
-    matches(world, b, q)), [info, view, cat, statusFilter, q]); // eslint-disable-line react-hooks/exhaustive-deps
+    matches(world, b, q)), [info, mission, statusFilter, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  // contagem por situação (dentro do grupo escolhido) e derrotados por grupo
   const counts = useMemo(() => {
-    const c = { all: ORDERED.length };
-    for (const b of ORDERED) c[info[b.id].st] = (c[info[b.id].st] || 0) + 1;
+    const c = { all: 0 };
+    for (const b of ORDERED) {
+      if (mission !== "all" && MISSION_OF[b.id] !== mission) continue;
+      c.all++;
+      c[info[b.id].st] = (c[info[b.id].st] || 0) + 1;
+    }
     return c;
+  }, [info, mission]);
+  const tally = useMemo(() => {
+    const t = {};
+    for (const b of ORDERED) {
+      for (const k of ["all", MISSION_OF[b.id]]) {
+        t[k] ??= { dead: 0, total: 0 };
+        t[k].total++;
+        if (info[b.id].st === "derrotado") t[k].dead++;
+      }
+    }
+    return t;
   }, [info]);
   const isQuests = view === "missoes";
   const isGoals = view === "objetivos";
@@ -203,14 +219,6 @@ export default function App() {
           </label>}
         </section>
 
-        {view === "categorias" && (
-          <div className="tabs cats" id="tabs" role="tablist" aria-label="Categorias">
-            {CATEGORIES.map((c) => (
-              <button key={c.id} className="tab small" role="tab" data-cat={c.id} aria-selected={c.id === cat} onClick={() => setCat(c.id)}>{c.label}</button>
-            ))}
-          </div>
-        )}
-
         {isGoals ? (
           <Goals world={world} info={info} onSetGoals={onSetGoals} onCheck={onCheck} onNotes={onNotes} onOpen={openBoss} onDefeat={toggleDefeat} />
         ) : isQuests ? (
@@ -218,6 +226,8 @@ export default function App() {
             onToggle={onToggleQuest} onTrip={onTrip} onClearTrip={onClearTrip} />
         ) : (
           <>
+            <MissionFilter mission={mission} tally={tally} onChange={setMission} />
+            <MissionBanner mission={mission} tally={tally} />
             <div className="filters" id="filters" aria-label="Filtrar por situação">
               {FILTERS.map((f) => {
                 const n = counts[f.id] || 0;
@@ -228,7 +238,7 @@ export default function App() {
               })}
             </div>
             <p className="count" id="count" aria-live="polite">{list.length + (list.length === 1 ? " boss" : " bosses")} na lista</p>
-            <BossGrid info={info} list={list} view={view} goalsKey={goalsKey} onOpen={openBoss} onDefeat={toggleDefeat} onGoal={toggleGoal} />
+            <BossGrid info={info} list={list} theme={mission} goalsKey={goalsKey} onOpen={openBoss} onDefeat={toggleDefeat} onGoal={toggleGoal} />
             {list.length === 0 && <p className="empty" id="empty">Nenhum boss encontrado com essa busca.</p>}
           </>
         )}

@@ -59,3 +59,30 @@ export const PROGRESSION = [
   { id: "shroudedqueen",      tier: "endgame", prereqs: ["nightmarewerepig", "blightedbatilisk", "blightedrockmaster", "blightedworm"] },
   { id: "umbral",             tier: "endgame", prereqs: ["shroudedqueen"] }
 ];
+
+/*
+ * Grupos do filtro da aba Progressão.
+ * Lunar e Sombras seguem a categoria do boss (src/data/bosses.js), mais os extras de SHADOW_EXTRA;
+ * Gigantes é a lista abaixo; o resto vai para Outros.
+ * deco: imagens de public/img/ usadas como enfeite (itens característicos de cada história).
+ */
+// o Ancient Guardian dá a Ancient Key, que abre o caminho para o Ancient Fuelweaver
+export const SHADOW_EXTRA = ["ancientguardian"];
+export const GIANTS = ["deerclops", "moosegoose", "antlion", "bearger", "klaus", "dragonfly", "beequeen",
+  "toadstool", "miserytoadstool", "malbatross", "crabking", "frostjaw"];
+
+export const MISSIONS = [
+  { id: "all", label: "Todos" },
+  {
+    id: "lunar", label: "Missão Lunar",
+    desc: "Do Celestial Champion, chamado pelo Celestial Altar, até os bosses que saem do Lunar Rift.",
+    deco: ["deco/moonglass", "items/moonshard", "deco/purebrilliance", "deco/enlightenedcrown", "items/celestialorb", "deco/brightshadehusk", "deco/infusedmoonshard"],
+  },
+  {
+    id: "sombras", label: "Missão das Sombras",
+    desc: "Das peças de xadrez do Maxwell ao Ancient Guardian e ao Ancient Fuelweaver, e os horrores do Shadow Rift.",
+    deco: ["items/nightmarefuel", "deco/thulecite", "items/dreadstone", "deco/purehorror", "deco/voidcowl", "items/shadowatrium"],
+  },
+  { id: "gigantes", label: "Gigantes", desc: "Os gigantes das estações e os grandes bosses do mundo e do mar." },
+  { id: "outros", label: "Outros", desc: "Bosses que não fazem parte das missões nem dos gigantes." },
+];

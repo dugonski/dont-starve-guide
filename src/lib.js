@@ -1,6 +1,6 @@
 import { BOSSES, CATEGORIES } from "./data/bosses.js";
 import { ITEMS } from "./data/items.js";
-import { PROGRESSION } from "./data/progression.js";
+import { GIANTS, PROGRESSION, SHADOW_EXTRA } from "./data/progression.js";
 import { PEARL } from "./data/quests.js";
 
 export const SEASONS = ["Outono", "Inverno", "Primavera", "Verão"];
@@ -68,6 +68,13 @@ export function status(w, b) {
   if (missingPrereqs(w, b).length) return "bloqueado";
   return progress(w, b).done > 0 ? "andamento" : "disponivel";
 }
+/** Grupo do filtro da Progressão: lunar, sombras, gigantes ou outros. */
+export function missionOf(b) {
+  if (b.category === "lunar") return "lunar";
+  if (b.category === "shadow" || SHADOW_EXTRA.includes(b.id)) return "sombras";
+  return GIANTS.includes(b.id) ? "gigantes" : "outros";
+}
+export const MISSION_OF = Object.fromEntries(BOSSES.map((b) => [b.id, missionOf(b)]));
 export const seasonOf = (b) => PROG[b.id]?.season || "";
 export const inSeason = (w, b) => !!w.season && seasonOf(b) === w.season;
 export const namesOf = (ids) => ids.map((id) => BY_ID[id]?.name ?? id);

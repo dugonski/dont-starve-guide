@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from "react";
 import { TIERS } from "../data/progression.js";
-import { MAX_GOALS, ORDERED, PROG, STATUS_LABEL, catLabel, itemsOf, norm, seasonOf } from "../lib.js";
+import { MAX_GOALS, MISSION_OF, ORDERED, PROG, STATUS_LABEL, catLabel, itemsOf, norm, seasonOf } from "../lib.js";
 import { Bar, ItemIcon, Portrait } from "./common.jsx";
 
 export function Tags({ boss, now }) {
@@ -74,8 +74,8 @@ const BossCard = memo(function BossCard({ boss: b, i, p, st, done, total, miss, 
   );
 });
 
-/** Lista de bosses: por fase (progressão) ou em grade única (categorias). */
-function BossGrid({ info, list, view, goalsKey, onOpen, onDefeat, onGoal }) {
+/** Lista de bosses agrupada por fase; theme = grupo escolhido no filtro (muda a paleta e as barras de fase). */
+function BossGrid({ info, list, theme = "all", goalsKey, onOpen, onDefeat, onGoal }) {
   const goals = goalsKey ? goalsKey.split(",") : [];
   const full = goals.length >= MAX_GOALS;
   // as cartas só fazem a animação de entrada na primeira renderização
@@ -88,25 +88,23 @@ function BossGrid({ info, list, view, goalsKey, onOpen, onDefeat, onGoal }) {
     onOpen={onOpen} onDefeat={onDefeat} onGoal={onGoal} />;
 
   return (
-    <section className={"grid" + (noAnim ? " no-anim" : "")} id="grid">
-      {view === "progressao"
-        ? TIERS.map((t) => {
-          const shown = list.filter((b) => PROG[b.id]?.tier === t.id);
-          if (!shown.length) return null;
-          const all = ORDERED.filter((b) => PROG[b.id]?.tier === t.id);
-          const d = all.filter((b) => info[b.id].p.defeated).length;
-          return (
-            <section className="tier" key={t.id}>
-              <header className="tier-head">
-                <h2>{t.label}</h2>
-                <p>{t.desc}</p>
-                <div className="tier-progress"><Bar done={d} total={all.length} k={"sec:" + t.id} /><b>{d}/{all.length}</b></div>
-              </header>
-              <div className="grid-cards">{shown.map(card)}</div>
-            </section>
-          );
-        })
-        : <div className="grid-cards">{list.map(card)}</div>}
+    <section className={"grid theme-" + theme + (noAnim ? " no-anim" : "")} id="grid">
+      {TIERS.map((t) => {
+        const shown = list.filter((b) => PROG[b.id]?.tier === t.id);
+        if (!shown.length) return null;
+        const all = ORDERED.filter((b) => PROG[b.id]?.tier === t.id && (theme === "all" || MISSION_OF[b.id] === theme));
+        const d = all.filter((b) => info[b.id].p.defeated).length;
+        return (
+          <section className="tier" key={t.id}>
+            <header className="tier-head">
+              <h2>{t.label}</h2>
+              <p>{t.desc}</p>
+              <div className="tier-progress"><Bar done={d} total={all.length} k={"sec:" + t.id} /><b>{d}/{all.length}</b></div>
+            </header>
+            <div className="grid-cards">{shown.map(card)}</div>
+          </section>
+        );
+      })}
     </section>
   );
 }
