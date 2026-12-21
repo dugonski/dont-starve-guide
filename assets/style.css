@@ -49,12 +49,6 @@ body {
   text-align: center;
   padding: 64px 16px 24px;
 }
-.hero-kicker {
-  margin: 0;
-  font-style: italic;
-  color: var(--paper-dark);
-  letter-spacing: .08em;
-}
 .title {
   margin: 4px 0 0;
   font-family: "Grenze Gotisch", "IM Fell English SC", serif;
@@ -819,7 +813,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   background: rgba(140, 28, 19, .12);
   color: var(--blood);
 }
-.prereq.ok { border-color: #3f5a2a; color: #3f5a2a; background: rgba(63, 90, 42, .12); }
+.prereq.ok { border-color: #3f5a2a; color: #3f5a2a; background: rgba(63, 90, 42, .12); text-decoration: line-through; text-decoration-color: rgba(63, 90, 42, .7); }
 
 .sheet-progress {
   display: grid;

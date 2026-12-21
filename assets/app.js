@@ -158,7 +158,7 @@
     var html = '<span class="tag">' + esc(catLabel(b.category)) + "</span>";
     var s = seasonOf(b);
     if (s) html += '<span class="tag season-' + norm(s) + '">' + s + "</span>";
-    if (inSeason(b) && status(b) !== "derrotado") html += '<span class="tag now-tag">Nesta estação!</span>';
+    if (inSeason(b) && status(b) !== "derrotado") html += '<span class="tag now-tag">Estação atual</span>';
     return html;
   }
   function namesOf(ids) { return ids.map(function (id) { return BY_ID[id] ? BY_ID[id].name : id; }); }
@@ -257,13 +257,13 @@
         portrait(b) +
         "<h2>" + esc(b.name) + '</h2><p class="pt">' + esc(b.where) + "</p>" +
         '<div class="tags">' + tagsHtml(b) + '<span class="tag hp-tag">♥ ' + esc((b.hp.match(/\d[\d.]{2,}/) || [b.hp])[0]) + "</span></div>" +
-        (miss.length ? '<p class="lock-note">🔒 Derrote antes: ' + esc(namesOf(miss).join(", ")) + "</p>" : '<p class="sum">' + esc(b.summary) + "</p>") +
+        (miss.length ? '<p class="lock-note"><b>Derrote antes:</b> ' + esc(namesOf(miss).join(", ")) + "</p>" : '<p class="sum">' + esc(b.summary) + "</p>") +
         '<div class="card-progress">' + bar(p.done, p.total, "", "card:" + b.id) + "<small>" + p.done + "/" + p.total + " do checklist</small></div>" +
         (items ? '<div class="item-strip">' + items + "</div>" : "") +
         '<div class="card-foot">' +
           '<button class="defeat-btn' + (bpd.defeated ? " on" : "") + '" data-defeat="' + b.id + '" aria-pressed="' + bpd.defeated + '">' +
-            (bpd.defeated ? "✔ Derrotado" : "☐ Derrotei") + "</button>" +
-          '<span class="more">Abrir →</span>' +
+            (bpd.defeated ? "Derrotado" : "Derrotei") + "</button>" +
+          '<span class="more">Abrir</span>' +
         "</div>" +
       "</article>"
     );
@@ -348,17 +348,17 @@
         "<div><h3>" + esc(t.title) + "</h3>" +
         '<div class="tags"><span class="tag">' + (t.once ? "Uma vez" : "Repetível") + "</span>" +
           (t.season ? '<span class="tag season-' + t.season.toLowerCase() + '">' + esc(t.season) + "</span>" : "") +
-          (now ? '<span class="tag now-tag">Nesta estação!</span>' : "") + "</div></div>" +
+          (now ? '<span class="tag now-tag">Estação atual</span>' : "") + "</div></div>" +
         '<label class="q-check" title="' + (locked ? "Faça a etapa anterior antes" : "Marcar como feita") + '">' +
           '<input type="checkbox" data-quest="' + t.id + '"' + (done ? " checked" : "") + (locked ? " disabled" : "") + ">" +
           '<span class="box" aria-hidden="true"></span><span class="visually-hidden">Feita</span></label>' +
       "</header>" +
-      (locked ? '<p class="lock-note">🔒 Faça antes: ' + esc(QUEST_BY_ID[t.after].title) + "</p>" : "") +
+      (locked ? '<p class="lock-note"><b>Faça antes:</b> ' + esc(QUEST_BY_ID[t.after].title) + "</p>" : "") +
       '<p class="q-mode">' + (onlyAlts ? "Qualquer uma destas opções:" : (t.needs.length > 1 ? "Precisa de tudo:" : "Precisa de:")) + "</p>" +
       '<div class="q-opts">' + needs + "</div>" + tools +
       '<p class="q-how">' + esc(t.how) + "</p>" +
-      (t.repeat ? '<p class="q-note">↻ ' + esc(t.repeat) + "</p>" : "") +
-      (t.tip ? '<p class="q-tip">💡 ' + esc(t.tip) + "</p>" : "") +
+      (t.repeat ? '<p class="q-note"><b>Repetir:</b> ' + esc(t.repeat) + "</p>" : "") +
+      (t.tip ? '<p class="q-tip"><b>Dica:</b> ' + esc(t.tip) + "</p>" : "") +
       "</article>";
   }
 
@@ -368,10 +368,10 @@
     var left = Math.max(0, 10 - st.count);
     var goal;
     if (st.ready) {
-      goal = '<p class="q-goal ok">' + qIcon("pearlspearl") + "<span><b>Pearl's Pearl conquistada!</b> Agora dá para enfrentar o Crab King. " +
-        '<button class="mini-btn" data-open="crabking">Ver Crab King →</button></span></p>';
+      goal = '<p class="q-goal ok">' + qIcon("pearlspearl") + "<span><b>Pearl's Pearl recebida.</b> O Crab King já pode ser enfrentado. " +
+        '<button class="mini-btn" data-open="crabking">Ver Crab King</button></span></p>';
     } else if (st.count >= 10) {
-      goal = '<p class="q-goal warn">' + qIcon("hermithome") + "<span>Amizade no máximo! Termine as reformas da <b>Hermit Home</b> para receber a Pearl's Pearl.</span></p>";
+      goal = '<p class="q-goal warn">' + qIcon("hermithome") + "<span>Amizade no nível 10. Falta terminar as reformas da <b>Hermit Home</b> para receber a Pearl's Pearl.</span></p>";
     } else {
       goal = '<p class="q-goal">' + qIcon("pearlspearl") + "<span>Falta" + (left === 1 ? "" : "m") + " <b>" + left + "</b> tarefa" + (left === 1 ? "" : "s") +
         " para a Pearl's Pearl" + (st.house ? "." : " (incluindo as reformas da Hermit Home).") + "</span></p>";
@@ -408,7 +408,7 @@
       '<h3>Principais fontes de pontos</h3><ul class="q-list">' + dec.sources.map(function (r) {
         return "<li>" + qIcon(r.icon) + '<span>' + esc(r.text) + '</span><b class="pts">+' + esc(r.pts) + "</b></li>";
       }).join("") + "</ul>" +
-      '<p class="q-note">⚠ ' + esc(dec.penalties) + "</p></details>";
+      '<p class="q-note"><b>Atenção:</b> ' + esc(dec.penalties) + "</p></details>";
 
     quests.innerHTML =
       '<section class="pearl-hero">' +
@@ -417,7 +417,7 @@
           "<p>" + esc(P.intro) + "</p>" +
           '<div class="pearl-meter"><span>Amizade</span>' + bar(st.level, 10, "lg", "pearl") + "<b>Nível " + st.level + "/10</b></div>" +
           goal +
-          '<p class="q-note">📍 ' + esc(P.where) + "</p>" +
+          '<p class="q-note"><b>Onde:</b> ' + esc(P.where) + "</p>" +
         "</div>" +
       "</section>" +
       '<section class="tier"><header class="tier-head"><h2>Recompensas por nível</h2><p>' + esc(P.levelNote) + "</p></header>" +
@@ -476,7 +476,7 @@
           '<p class="status-line st-' + st + '">' + STATUS_LABEL[st] + "</p>" +
           '<div class="defeat-row">' +
             '<button class="defeat-btn big' + (p.defeated ? " on" : "") + '" data-defeat="' + id + '" aria-pressed="' + p.defeated + '">' +
-              (p.defeated ? "✔ Derrotado" : "Marcar como derrotado") + "</button>" +
+              (p.defeated ? "Derrotado" : "Marcar como derrotado") + "</button>" +
             '<span class="kills" aria-label="Vitórias">' +
               '<button class="kill-btn" data-kill="-1" aria-label="Diminuir vitórias">−</button>' +
               "<b>" + (p.kills || 0) + "</b><small>vitória" + (p.kills === 1 ? "" : "s") + "</small>" +
@@ -489,7 +489,7 @@
       "<p>" + esc(b.summary) + "</p>" +
       (prereqs.length ? '<div class="prereqs' + (miss.length ? " missing" : "") + '"><b>Pré-requisitos:</b> ' + prereqs.map(function (pid) {
         var ok = peek(pid).defeated;
-        return '<button class="prereq' + (ok ? " ok" : "") + '" data-open="' + pid + '">' + (ok ? "✔ " : "✖ ") + esc(BY_ID[pid].name) + "</button>";
+        return '<button class="prereq' + (ok ? " ok" : "") + '" data-open="' + pid + '">' + esc(BY_ID[pid].name) + "</button>";
       }).join("") + "</div>" : "") +
       '<div class="facts">' +
         '<div class="fact"><b>Onde</b>' + esc(b.where) + "</div>" +
