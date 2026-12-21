@@ -2,23 +2,26 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { CATEGORIES } from "./data/bosses.js";
 import { PEARL } from "./data/quests.js";
 import {
-  BY_ID, EMPTY_BOSS, EMPTY_PEARL, ORDERED, STORE_KEY, bossInfo, download, loadStore, matches, newWorld, norm, sanitizeWorld, saveStore, slug,
+  BY_ID, EMPTY_BOSS, EMPTY_PEARL, MAX_GOALS, ORDERED, STORE_KEY, bossInfo, download, loadStore, matches, newWorld, norm, sanitizeWorld, saveStore, slug,
 } from "./lib.js";
 import Panel from "./components/Panel.jsx";
 import BossGrid from "./components/BossGrid.jsx";
 import BossSheet from "./components/BossSheet.jsx";
 import Quests from "./components/Quests.jsx";
+import Goals from "./components/Goals.jsx";
 
-const VIEWS = [{ id: "progressao", label: "Progressão" }, { id: "categorias", label: "Categorias" }, { id: "missoes", label: "Missões da Pearl" }];
+const VIEWS = [{ id: "objetivos", label: "★ Objetivos" }, { id: "progressao", label: "Progressão" }, { id: "categorias", label: "Categorias" }, { id: "missoes", label: "Missões da Pearl" }];
 const FILTERS = [{ id: "all", label: "Todos" }, { id: "disponivel", label: "Disponíveis" }, { id: "andamento", label: "Em andamento" },
   { id: "bloqueado", label: "Bloqueados" }, { id: "derrotado", label: "Derrotados" }];
 
 const initialHash = typeof location !== "undefined" ? location.hash.slice(1) : "";
+// abas que têm endereço próprio (#objetivos, #missoes)
+const HASH_VIEWS = ["objetivos", "missoes"];
 const setHash = (h) => history.replaceState(null, "", location.pathname + location.search + (h ? "#" + h : ""));
 
 export default function App() {
   const [store, setStore] = useState(loadStore);
-  const [view, setView] = useState(initialHash === "missoes" ? "missoes" : "progressao");
+  const [view, setView] = useState(HASH_VIEWS.includes(initialHash) ? initialHash : "progressao");
   const [cat, setCat] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [query, setQuery] = useState("");
@@ -74,7 +77,7 @@ export default function App() {
   }, []);
   const viewRef = useRef(view);
   viewRef.current = view;
-  const closeBoss = useCallback(() => { setOpenId(null); setHash(viewRef.current === "missoes" ? "missoes" : ""); }, []);
+  const closeBoss = useCallback(() => { setOpenId(null); setHash(HASH_VIEWS.includes(viewRef.current) ? viewRef.current : ""); }, []);
 
   const toggleDefeat = useCallback((id) => setBoss(id, (p) => {
     p.defeated = !p.defeated;
@@ -84,6 +87,8 @@ export default function App() {
   const onKill = useCallback((id, d) => setBoss(id, (p) => { p.kills = Math.max(0, (p.kills || 0) + d); if (p.kills > 0) p.defeated = true; }), [setBoss]);
   const onClearChecks = useCallback((id) => setBoss(id, (p) => { p.checks = {}; }), [setBoss]);
   const onNotes = useCallback((id, text) => setBoss(id, (p) => { p.notes = text; }), [setBoss]);
+  const onSetGoals = useCallback((fn) => setWorld((w) => { w.goals = fn(w.goals || []); }), [setWorld]);
+  const toggleGoal = useCallback((id) => onSetGoals((g) => (g.includes(id) ? g.filter((x) => x !== id) : g.length >= MAX_GOALS ? g : [...g, id])), [onSetGoals]);
   const onSelectWorld = useCallback((id) => setStore((s) => ({ ...s, current: id })), []);
   const onSeason = useCallback((season) => setWorld((w) => { w.season = season; }), [setWorld]);
   const onToggleQuest = useCallback((id, on) => setPearl((p) => {
@@ -120,7 +125,7 @@ export default function App() {
       });
     } else if (act === "reset") {
       if (!confirm('Zerar todo o progresso do mundo "' + w.name + '"?')) return;
-      setWorld((ww) => { ww.bosses = {}; ww.pearl = { done: {}, trip: {} }; });
+      setWorld((ww) => { ww.bosses = {}; ww.pearl = { done: {}, trip: {} }; ww.goals = []; });
     } else if (act === "export") {
       download("dst-progresso-" + slug(w.name) + ".json", { app: "dst-boss-checklist", version: 1, world: w });
     }
@@ -142,7 +147,7 @@ export default function App() {
 
   function changeView(id) {
     setView(id);
-    setHash(id === "missoes" ? "missoes" : "");
+    setHash(HASH_VIEWS.includes(id) ? id : "");
   }
 
   /* ---------- Lista filtrada ---------- */
@@ -162,12 +167,15 @@ export default function App() {
     return c;
   }, [info]);
   const isQuests = view === "missoes";
+  const isGoals = view === "objetivos";
+  const goals = world.goals || [];
+  const goalsKey = goals.join(",");
 
   return (
     <>
       <div className="vignette" aria-hidden="true" />
 
-      <header className="hero">
+      {!isGoals && <header className="hero">
         <div className="hero-inner">
           <p className="hero-kicker">Seu diário de sobrevivência em</p>
           <h1 className="title">
@@ -178,11 +186,11 @@ export default function App() {
           <p className="hero-sub">Marque cada item, cada passo e cada boss derrotado. Seu progresso fica salvo neste navegador.<br />
             <em>Prepare-se... ou vire comida.</em></p>
         </div>
-      </header>
+      </header>}
 
-      <main>
-        <Panel store={store} world={world} statusKey={statusKey} onOpen={openBoss}
-          onSelectWorld={onSelectWorld} onSeason={onSeason} onAction={panelAction} onImportFile={importFile} />
+      <main className={isGoals ? "focus" : undefined}>
+        {!isGoals && <Panel store={store} world={world} statusKey={statusKey} onOpen={openBoss}
+          onSelectWorld={onSelectWorld} onSeason={onSeason} onAction={panelAction} onImportFile={importFile} />}
 
         <section className="controls" aria-label="Filtros">
           <div className="tabs" id="views" role="tablist" aria-label="Visualização">
@@ -190,11 +198,11 @@ export default function App() {
               <button key={v.id} className="tab" role="tab" data-view={v.id} aria-selected={v.id === view} onClick={() => changeView(v.id)}>{v.label}</button>
             ))}
           </div>
-          <label className="search">
+          {!isGoals && <label className="search">
             <span className="visually-hidden">Buscar boss</span>
             <input id="search" type="search" autoComplete="off" value={query} onChange={(e) => setQuery(e.target.value)}
               placeholder={isQuests ? "Buscar missão ou item..." : "Buscar boss, item, lugar ou anotação..."} />
-          </label>
+          </label>}
         </section>
 
         {view === "categorias" && (
@@ -205,7 +213,9 @@ export default function App() {
           </div>
         )}
 
-        {isQuests ? (
+        {isGoals ? (
+          <Goals world={world} info={info} onSetGoals={onSetGoals} onCheck={onCheck} onNotes={onNotes} onOpen={openBoss} onDefeat={toggleDefeat} />
+        ) : isQuests ? (
           <Quests world={world} query={deferredQuery} onOpen={openBoss}
             onToggle={onToggleQuest} onTrip={onTrip} onClearTrip={onClearTrip} />
         ) : (
@@ -220,13 +230,13 @@ export default function App() {
               })}
             </div>
             <p className="count" id="count" aria-live="polite">{list.length + (list.length === 1 ? " boss" : " bosses")} na lista</p>
-            <BossGrid info={info} list={list} view={view} onOpen={openBoss} onDefeat={toggleDefeat} />
+            <BossGrid info={info} list={list} view={view} goalsKey={goalsKey} onOpen={openBoss} onDefeat={toggleDefeat} onGoal={toggleGoal} />
             {list.length === 0 && <p className="empty" id="empty">Nada por aqui... só a escuridão. Tente outra busca.</p>}
           </>
         )}
       </main>
 
-      <BossSheet world={world} openId={openId} onClose={closeBoss} onOpen={openBoss} onDefeat={toggleDefeat}
+      <BossSheet world={world} openId={openId} goalsKey={goalsKey} onGoal={toggleGoal} onClose={closeBoss} onOpen={openBoss} onDefeat={toggleDefeat}
         onCheck={onCheck} onKill={onKill} onClearChecks={onClearChecks} onNotes={onNotes} />
 
       <footer className="footer">

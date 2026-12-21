@@ -5,6 +5,7 @@ import { PEARL } from "./data/quests.js";
 
 export const SEASONS = ["Outono", "Inverno", "Primavera", "Verão"];
 export const STORE_KEY = "dstguide:v1";
+export const MAX_GOALS = 3;
 export const STATUS_LABEL = { derrotado: "Derrotado", bloqueado: "Bloqueado", andamento: "Em andamento", disponivel: "Disponível" };
 
 /** Caminho de uma imagem da pasta public/img (respeita o base do Vite). */
@@ -137,5 +138,6 @@ export function sanitizeWorld(data) {
     for (const k of Object.keys(w.pearl.trip || {})) if (/^\d+$/.test(k) && w.pearl.trip[k] === true) trip[k] = true;
     clean.pearl = { done, trip };
   }
+  if (Array.isArray(w.goals)) clean.goals = [...new Set(w.goals.filter((id) => BY_ID[id]))].slice(0, MAX_GOALS);
   return clean;
 }

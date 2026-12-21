@@ -1,10 +1,10 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { BY_ID, PROG, STATUS_LABEL, inSeason, itemsOf, missingPrereqs, peek, progress, status } from "../lib.js";
-import { Tags } from "./BossGrid.jsx";
+import { BY_ID, MAX_GOALS, PROG, STATUS_LABEL, inSeason, itemsOf, missingPrereqs, peek, progress, status } from "../lib.js";
+import { GoalButton, Tags } from "./BossGrid.jsx";
 import { Bar, CheckRow, ItemIcon, Portrait } from "./common.jsx";
 
 /** Ficha do boss em um <dialog> modal, com o checklist completo. */
-function BossSheet({ world, openId, onClose, onOpen, onDefeat, onCheck, onKill, onClearChecks, onNotes }) {
+function BossSheet({ world, openId, goalsKey, onGoal, onClose, onOpen, onDefeat, onCheck, onKill, onClearChecks, onNotes }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -21,13 +21,14 @@ function BossSheet({ world, openId, onClose, onOpen, onDefeat, onCheck, onKill, 
       onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
       <div className="sheet-paper">
         <button className="close" id="close" aria-label="Fechar" onClick={() => ref.current.close()}>✕</button>
-        <div id="sheet-body">{b && <SheetBody key={b.id} {...{ world, b, onOpen, onDefeat, onCheck, onKill, onClearChecks, onNotes }} />}</div>
+        <div id="sheet-body">{b && <SheetBody key={b.id} {...{ world, b, goalsKey, onGoal, onOpen, onDefeat, onCheck, onKill, onClearChecks, onNotes }} />}</div>
       </div>
     </dialog>
   );
 }
 
-function SheetBody({ world, b, onOpen, onDefeat, onCheck, onKill, onClearChecks, onNotes }) {
+function SheetBody({ world, b, goalsKey, onGoal, onOpen, onDefeat, onCheck, onKill, onClearChecks, onNotes }) {
+  const goals = goalsKey ? goalsKey.split(",") : [];
   const p = peek(world, b.id), pr = progress(world, b), st = status(world, b), miss = missingPrereqs(world, b);
   const prereqs = PROG[b.id]?.prereqs || [];
   const items = itemsOf(b);
@@ -52,6 +53,7 @@ function SheetBody({ world, b, onOpen, onDefeat, onCheck, onKill, onClearChecks,
               <b>{p.kills || 0}</b><small>vitória{p.kills === 1 ? "" : "s"}</small>
               <button className="kill-btn" data-kill="1" aria-label="Somar vitória" onClick={() => onKill(b.id, 1)}>+</button>
             </span>
+            <GoalButton label goal={goals.includes(b.id)} full={goals.length >= MAX_GOALS} onClick={() => onGoal(b.id)} />
           </div>
         </div>
       </div>
@@ -106,15 +108,20 @@ function SheetBody({ world, b, onOpen, onDefeat, onCheck, onKill, onClearChecks,
       <ul>{b.drops.map((d, i) => <li key={i}>{d}</li>)}</ul>
       {b.tip && <p className="tip">{b.tip}</p>}
       <h3>Minhas anotações</h3>
-      <Notes id={b.id} initial={p.notes || ""} onNotes={onNotes} />
+      <Notes id={b.id} initial={p.notes || ""} onNotes={onNotes} inSheet />
     </>
   );
 }
 
 /** Anotações: o texto fica local enquanto digita e vai para o progresso após uma pausa (ou ao fechar). */
-function Notes({ id, initial, onNotes }) {
+export function Notes({ id, initial, onNotes, inSheet }) {
   const [text, setText] = useState(initial);
   const pending = useRef(null);
+  const ref = useRef(null);
+  // se a anotação mudar em outro lugar (ficha, outra aba), atualiza quando não estiver digitando aqui
+  useEffect(() => {
+    if (document.activeElement !== ref.current && pending.current === null) setText(initial);
+  }, [initial]);
   const flush = useRef(() => {});
   flush.current = () => {
     if (pending.current === null) return;
@@ -124,7 +131,7 @@ function Notes({ id, initial, onNotes }) {
   };
   useEffect(() => () => flush.current(), []);
   return (
-    <textarea id="notes" rows={3} placeholder="Ex.: Loot Stash perto da base, ao norte do pântano..." value={text}
+    <textarea ref={ref} id={inSheet ? "notes" : undefined} className="notes" rows={3} placeholder="Ex.: Loot Stash perto da base, ao norte do pântano..." value={text}
       onBlur={() => flush.current()}
       onChange={(e) => {
         setText(e.target.value.slice(0, 2000));

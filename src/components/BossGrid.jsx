@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from "react";
 import { TIERS } from "../data/progression.js";
-import { ORDERED, PROG, STATUS_LABEL, catLabel, itemsOf, norm, seasonOf } from "../lib.js";
+import { MAX_GOALS, ORDERED, PROG, STATUS_LABEL, catLabel, itemsOf, norm, seasonOf } from "../lib.js";
 import { Bar, ItemIcon, Portrait } from "./common.jsx";
 
 export function Tags({ boss, now }) {
@@ -17,8 +17,19 @@ export function Tags({ boss, now }) {
 const HP = {};
 const hpShort = (b) => (HP[b.id] ??= (b.hp.match(/\d[\d.]{2,}/) || [b.hp])[0]);
 
+/** Estrela para marcar/desmarcar um boss como objetivo (até MAX_GOALS). */
+export function GoalButton({ goal, full, onClick, label }) {
+  const off = !goal && full;
+  return (
+    <button className={"goal-btn" + (goal ? " on" : "")} aria-pressed={goal} disabled={off} onClick={onClick}
+      title={goal ? "Tirar dos objetivos" : off ? `Você já tem ${MAX_GOALS} objetivos` : "Marcar como objetivo"}>
+      {goal ? "★" : "☆"}{label && <span> {goal ? "Objetivo" : "Virar objetivo"}</span>}
+    </button>
+  );
+}
+
 // Só redesenha quando os dados deste boss mudam (props comparadas uma a uma).
-const BossCard = memo(function BossCard({ boss: b, i, p, st, done, total, miss, now, onOpen, onDefeat }) {
+const BossCard = memo(function BossCard({ boss: b, i, p, st, done, total, miss, now, goal, goalFull, onOpen, onDefeat, onGoal }) {
   const tilt = (((i * 37) % 7) - 3) * 0.4;
   const items = itemsOf(b);
   const open = () => onOpen(b.id);
@@ -55,6 +66,7 @@ const BossCard = memo(function BossCard({ boss: b, i, p, st, done, total, miss, 
           onClick={(e) => { e.stopPropagation(); onDefeat(b.id); }}>
           {p.defeated ? "✔ Derrotado" : "☐ Derrotei"}
         </button>
+        <GoalButton goal={goal} full={goalFull} onClick={(e) => { e.stopPropagation(); onGoal(b.id); }} />
         <span className="more">Abrir →</span>
       </div>
     </article>
@@ -62,14 +74,17 @@ const BossCard = memo(function BossCard({ boss: b, i, p, st, done, total, miss, 
 });
 
 /** Lista de bosses: por fase (progressão) ou em grade única (categorias). */
-function BossGrid({ info, list, view, onOpen, onDefeat }) {
+function BossGrid({ info, list, view, goalsKey, onOpen, onDefeat, onGoal }) {
+  const goals = goalsKey ? goalsKey.split(",") : [];
+  const full = goals.length >= MAX_GOALS;
   // as cartas só fazem a animação de entrada na primeira renderização
   const first = useRef(true);
   const noAnim = !first.current;
   useEffect(() => { first.current = false; }, []);
 
   let i = 0;
-  const card = (b) => <BossCard key={b.id} boss={b} i={i++} {...info[b.id]} onOpen={onOpen} onDefeat={onDefeat} />;
+  const card = (b) => <BossCard key={b.id} boss={b} i={i++} {...info[b.id]} goal={goals.includes(b.id)} goalFull={full}
+    onOpen={onOpen} onDefeat={onDefeat} onGoal={onGoal} />;
 
   return (
     <section className={"grid" + (noAnim ? " no-anim" : "")} id="grid">
