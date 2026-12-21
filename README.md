@@ -8,13 +8,14 @@ Ferramenta de fã para acompanhar a progressão de bosses em *Don't Starve Toget
 - **Progressão por fases** (Começo → Endgame) com pré-requisitos: bosses que dependem de outros ficam bloqueados até você derrotá-los.
 - **Checklist por boss**: itens, requisitos e passos marcáveis, contador de kills e anotações.
 - **Próximos passos**: sugere o que fazer agora.
+- **Missões da Pearl**: as 17 tarefas de amizade da Crabby Hermit, com as opções de itens para completar cada uma, nível de amizade, recompensas por nível, lista de itens para uma viagem e a Decoração pós-Lunar Rift.
 - Progresso salvo no `localStorage` do navegador; **Exportar/Importar** em JSON para backup ou troca de dispositivo.
 
 ## Rodar localmente
 Abra `index.html` no navegador (não precisa de build).
 
 ## Editar os bosses
-Os bosses ficam em `assets/bosses.js`, os itens de invocação em `assets/items.js` e a ordem de progressão/pré-requisitos em `assets/progression.js`. Para adicionar um boss, copie um objeto da lista, altere os campos e coloque a imagem em `assets/img/<id>.webp` (itens em `assets/img/items/<id>.webp`). Nomes de bosses, itens e lugares ficam em inglês, como no jogo.
+Os bosses ficam em `assets/bosses.js`, os itens de invocação em `assets/items.js` a ordem de progressão/pré-requisitos em `assets/progression.js` e as missões da Pearl em `assets/quests.js` (ícones em `assets/img/quest/`). Para adicionar um boss, copie um objeto da lista, altere os campos e coloque a imagem em `assets/img/<id>.webp` (itens em `assets/img/items/<id>.webp`). Nomes de bosses, itens e lugares ficam em inglês, como no jogo.
 
 Fonte dos dados e imagens: [Don't Starve Wiki](https://dontstarve.wiki.gg). Imagens © Klei Entertainment.
 
