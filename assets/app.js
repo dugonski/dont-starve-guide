@@ -119,10 +119,33 @@
   function itemIcon(it) {
     return '<img src="assets/img/items/' + it.id + '.webp" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
   }
-  function bar(done, total, cls) {
+  // Lembra a largura anterior de cada barra para animar a mudança após re-renderizar.
+  var lastPct = {};
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function bar(done, total, cls, key) {
     var pct = total ? Math.round(done / total * 100) : 0;
+    var from = key && !reduceMotion ? (key in lastPct ? lastPct[key] : 0) : pct;
+    if (key) lastPct[key] = pct;
     return '<span class="bar ' + (cls || "") + '" role="progressbar" aria-valuemin="0" aria-valuemax="' + total +
-      '" aria-valuenow="' + done + '"><span style="width:' + pct + '%"></span></span>';
+      '" aria-valuenow="' + done + '"><span style="width:' + from + '%"' +
+      (from !== pct ? ' data-to="' + pct + '"' : "") + "></span></span>";
+  }
+  function animateBars(root) {
+    var fills = root.querySelectorAll("[data-to]");
+    if (!fills.length) return;
+    void root.offsetWidth; // aplica a largura antiga antes de trocar
+    requestAnimationFrame(function () {
+      Array.prototype.forEach.call(fills, function (el) {
+        var to = +el.dataset.to;
+        var up = to > parseFloat(el.style.width);
+        el.removeAttribute("data-to");
+        el.style.width = to + "%";
+        var b = el.parentNode;
+        b.classList.remove("grow", "shrink");
+        void b.offsetWidth;
+        b.classList.add(up ? "grow" : "shrink");
+      });
+    });
   }
   function tagsHtml(b) {
     var html = '<span class="tag">' + esc(catLabel(b.category)) + "</span>";
@@ -151,7 +174,7 @@
     var tiers = window.TIERS.map(function (t) {
       var list = ORDERED.filter(function (b) { return PROG[b.id] && PROG[b.id].tier === t.id; });
       var d = list.filter(function (b) { return peek(b.id).defeated; }).length;
-      return '<div class="tier-mini"><span>' + esc(t.label) + "</span>" + bar(d, list.length, "sm") + "<b>" + d + "/" + list.length + "</b></div>";
+      return '<div class="tier-mini"><span>' + esc(t.label) + "</span>" + bar(d, list.length, "sm", "tier:" + t.id) + "<b>" + d + "/" + list.length + "</b></div>";
     }).join("");
 
     // Próximos passos: em andamento primeiro, depois disponíveis na ordem; bosses da estação atual ganham prioridade
@@ -178,7 +201,7 @@
       "</div>" +
       '<div class="panel-row big-progress">' +
         '<div class="overall"><span class="overall-num">' + dead + "<small>/" + total + "</small></span><span>bosses derrotados</span></div>" +
-        '<div class="overall-bar">' + bar(dead, total, "lg") + '<div class="tiers">' + tiers + "</div></div>" +
+        '<div class="overall-bar">' + bar(dead, total, "lg", "all") + '<div class="tiers">' + tiers + "</div></div>" +
       "</div>" +
       '<div class="panel-row next"><span class="next-label">Próximos passos</span><div class="next-list">' + nextHtml + "</div></div>" +
       '<div class="panel-row data-actions">' +
@@ -187,6 +210,7 @@
         '<button class="mini-btn danger" data-act="reset">Zerar este mundo</button>' +
         '<input type="file" id="import-file" accept="application/json,.json" hidden>' +
       "</div>";
+    animateBars(panel);
   }
 
   /* ================= Abas e filtros ================= */
@@ -223,7 +247,7 @@
         "<h2>" + esc(b.name) + '</h2><p class="pt">' + esc(b.where) + "</p>" +
         '<div class="tags">' + tagsHtml(b) + '<span class="tag hp-tag">♥ ' + esc((b.hp.match(/\d[\d.]{2,}/) || [b.hp])[0]) + "</span></div>" +
         (miss.length ? '<p class="lock-note">🔒 Derrote antes: ' + esc(namesOf(miss).join(", ")) + "</p>" : '<p class="sum">' + esc(b.summary) + "</p>") +
-        '<div class="card-progress">' + bar(p.done, p.total) + "<small>" + p.done + "/" + p.total + " do checklist</small></div>" +
+        '<div class="card-progress">' + bar(p.done, p.total, "", "card:" + b.id) + "<small>" + p.done + "/" + p.total + " do checklist</small></div>" +
         (items ? '<div class="item-strip">' + items + "</div>" : "") +
         '<div class="card-foot">' +
           '<button class="defeat-btn' + (bpd.defeated ? " on" : "") + '" data-defeat="' + b.id + '" aria-pressed="' + bpd.defeated + '">' +
@@ -250,13 +274,14 @@
         if (!shown.length) return;
         var d = all.filter(function (b) { return peek(b.id).defeated; }).length;
         html += '<section class="tier"><header class="tier-head"><h2>' + esc(t.label) + "</h2><p>" + esc(t.desc) + "</p>" +
-          '<div class="tier-progress">' + bar(d, all.length) + "<b>" + d + "/" + all.length + "</b></div></header>" +
+          '<div class="tier-progress">' + bar(d, all.length, "", "sec:" + t.id) + "<b>" + d + "/" + all.length + "</b></div></header>" +
           '<div class="grid-cards">' + shown.map(function (b) { return cardHtml(b, i++); }).join("") + "</div></section>";
       });
     } else {
       html = '<div class="grid-cards">' + list.map(function (b) { return cardHtml(b, i++); }).join("") + "</div>";
     }
     grid.innerHTML = html;
+    animateBars(grid);
     grid.classList.toggle("no-anim", ui.animated);
     ui.animated = true;
     count.textContent = list.length + (list.length === 1 ? " boss" : " bosses") + " na lista";
@@ -313,7 +338,7 @@
         '<div class="fact"><b>Quando</b>' + esc(b.when) + "</div>" +
         '<div class="fact"><b>Reaparece</b>' + esc(b.respawn) + "</div>" +
       "</div>" +
-      '<div class="sheet-progress"><span>Checklist</span>' + bar(pr.done, pr.total, "lg") + "<b>" + pr.done + "/" + pr.total + "</b>" +
+      '<div class="sheet-progress"><span>Checklist</span>' + bar(pr.done, pr.total, "lg", "sheet:" + b.id) + "<b>" + pr.done + "/" + pr.total + "</b>" +
         '<button class="mini-btn" data-act="clear-boss">Desmarcar tudo</button></div>' +
       (items.length ? "<h3>Itens necessários</h3><div class=\"item-grid\">" + items.map(function (it) {
         var on = !!p.checks["i:" + it.id];
@@ -328,6 +353,7 @@
       '<h3>Minhas anotações</h3><textarea id="notes" rows="3" placeholder="Ex.: Loot Stash perto da base, ao norte do pântano...">' + esc(p.notes || "") + "</textarea>";
 
     if (keepScroll) sheet.scrollTop = scroll;
+    animateBars(sheetBody);
   }
 
   function openBoss(id) {

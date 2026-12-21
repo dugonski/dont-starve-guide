@@ -534,7 +534,32 @@ html:has(.sheet[open]) { overflow: hidden; }
   display: block;
   height: 100%;
   background: repeating-linear-gradient(135deg, var(--blood) 0 8px, #a52a1c 8px 14px);
-  transition: width .35s ease;
+  position: relative;
+  transition: width .9s cubic-bezier(.34, 1.36, .64, 1);
+}
+/* brilho que percorre a barra quando ela cresce */
+.bar > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255,236,190,.75) 50%, transparent 80%);
+  transform: translateX(-120%);
+  opacity: 0;
+}
+.bar.grow > span::after { animation: bar-shine 1s .25s ease-out; }
+.bar.grow { animation: bar-pop .5s .55s ease-out; }
+.bar.shrink > span { transition-timing-function: ease-in-out; }
+@keyframes bar-shine {
+  0% { transform: translateX(-120%); opacity: 1; }
+  100% { transform: translateX(120%); opacity: 0; }
+}
+@keyframes bar-pop {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232,180,80,0); }
+  40% { box-shadow: 0 0 0 3px rgba(232,180,80,.55), 0 0 12px rgba(232,180,80,.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar > span { transition: none; }
+  .bar.grow, .bar.grow > span::after { animation: none; }
 }
 .bar.sm { height: 8px; }
 .bar.lg { height: 16px; }
