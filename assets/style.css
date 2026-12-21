@@ -415,6 +415,7 @@ main {
   margin: -6px -4px 12px;
   height: 190px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   background:
     radial-gradient(ellipse at 50% 85%, rgba(0,0,0,.35), transparent 55%),
@@ -448,7 +449,7 @@ main {
     radial-gradient(circle at 50% 40%, rgba(255,255,255,.4), transparent 70%),
     rgba(120, 80, 30, .2);
 }
-.portrait.big img { max-height: 185px; }
+.portrait.big img { max-height: 185px; max-width: 92%; }
 .sheet .hp {
   margin: 10px 0 0;
   display: inline-block;
