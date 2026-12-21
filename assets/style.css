@@ -1298,3 +1298,27 @@ main.focus { padding-top: 28px; }
   .goal-head .portrait { height: 130px; }
   .page-head h2 { font-size: 1.9rem; }
 }
+
+/* ================= Party ================= */
+.party { border-top: 2px dashed rgba(26,18,11,.35); padding-top: 10px; }
+.party-label { font-family: "IM Fell English SC", serif; }
+.party-hint { font-style: italic; color: var(--ink-soft); }
+.party-code {
+  font-family: "IM Fell English SC", serif;
+  font-size: 1.15rem;
+  letter-spacing: .18em;
+  padding: 1px 10px;
+  border: 2px dashed var(--ink);
+  border-radius: 4px;
+  background: rgba(255,255,255,.35);
+  user-select: all;
+}
+.party-status { font-style: italic; font-size: .92rem; }
+.party-status::before { content: "●"; margin-right: 5px; font-style: normal; }
+.party-status.st-online::before { color: #4f6b2a; }
+.party-status.st-saving::before, .party-status.st-connecting::before { color: #a8741a; }
+.party-status.st-offline::before, .party-status.st-missing::before, .party-status.st-denied::before { color: var(--blood); }
+.members { display: flex; flex-wrap: wrap; gap: 6px; }
+.member { font-size: .9rem; padding: 0 8px; border-radius: 10px; background: rgba(26,18,11,.08); color: var(--ink-soft); }
+.member.on { background: rgba(79,107,42,.18); color: var(--ink); }
+.party .world-actions { margin-left: auto; }

@@ -58,9 +58,10 @@
   }
   var store = loadStore();
 
-  function save() {
+  function persist() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* modo privado etc. */ }
   }
+  function save() { persist(); if (world().party) schedulePush(); }
   function world() { return store.worlds[store.current]; }
   function bp(id) {
     var w = world();
@@ -74,6 +75,296 @@
     return w.pearl;
   }
   function pearlPeek() { return world().pearl || { done: {}, trip: {} }; }
+
+  /* ================= Party (mundo compartilhado em tempo real) ================= */
+  // Firebase Realtime Database pela API REST e streaming (sem SDK).
+  // O endereço do banco fica em assets/party-config.js; vazio esconde a party.
+  var PARTY_DB = String(window.PARTY_DB || "").trim().replace(/\/+$/, "");
+  var CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sem I, O, 0 e 1 para não confundir
+  var CODE_RE = /^[A-Z2-9]{6}$/;
+  var KEY_OK = /^[^.#$\[\]\/]+$/;
+  var ME_KEY = "dstguide:me";
+  var party = { code: null, es: null, remote: null, status: "off", timer: null, beat: null, sending: false, skew: 0 };
+
+  var me = (function () {
+    try { var m = JSON.parse(localStorage.getItem(ME_KEY)); if (m && m.id) return m; } catch (e) { /* ignora */ }
+    return { id: "m" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36), name: "" };
+  })();
+  function askName() {
+    var n = prompt("Seu nome na party:", me.name || "");
+    if (!n || !n.trim()) return false;
+    me.name = n.trim().slice(0, 24);
+    try { localStorage.setItem(ME_KEY, JSON.stringify(me)); } catch (e) { /* ignora */ }
+    return true;
+  }
+
+  function partyUrl(code, sub) { return PARTY_DB + "/parties/" + code + (sub || "") + ".json"; }
+  function send(method, url, body) {
+    return fetch(url, { method: method, body: body === undefined ? undefined : JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  }
+  function newCode() {
+    var c = "", r = new Uint32Array(6);
+    crypto.getRandomValues(r);
+    for (var i = 0; i < 6; i++) c += CODE_CHARS[r[i] % CODE_CHARS.length];
+    return c;
+  }
+
+  // O mundo vira uma lista plana de caminhos ("bosses/klaus/checks/r0": true) para mandar só o que mudou
+  function flatWorld(w) {
+    var f = {};
+    if (w.name) f.name = String(w.name);
+    if (w.season) f.season = w.season;
+    var g = (w.goals || []).filter(function (id) { return BY_ID[id]; });
+    if (g.length) f.goals = g.join(",");
+    Object.keys(w.bosses || {}).forEach(function (id) {
+      if (!KEY_OK.test(id)) return;
+      var b = w.bosses[id] || {}, base = "bosses/" + id + "/";
+      if (b.defeated) f[base + "defeated"] = true;
+      if (b.kills > 0) f[base + "kills"] = b.kills;
+      if (b.notes) f[base + "notes"] = String(b.notes);
+      Object.keys(b.checks || {}).forEach(function (k) { if (b.checks[k] && KEY_OK.test(k)) f[base + "checks/" + k] = true; });
+    });
+    var pl = w.pearl || {};
+    ["done", "trip"].forEach(function (s) {
+      Object.keys(pl[s] || {}).forEach(function (k) { if (pl[s][k] && KEY_OK.test(k)) f["pearl/" + s + "/" + k] = true; });
+    });
+    return f;
+  }
+  function flatTree(o, prefix, out) {
+    out = out || {};
+    if (!o || typeof o !== "object") return out;
+    Object.keys(o).forEach(function (k) {
+      var v = o[k], path = prefix ? prefix + "/" + k : k;
+      if (v && typeof v === "object") flatTree(v, path, out); else if (v !== null && v !== undefined) out[path] = v;
+    });
+    return out;
+  }
+  function setPath(root, path, data) {
+    var s = String(path).split("/").filter(Boolean);
+    if (!s.length) return data === undefined ? null : data;
+    if (!root || typeof root !== "object") root = {};
+    var o = root;
+    for (var i = 0; i < s.length - 1; i++) {
+      if (!o[s[i]] || typeof o[s[i]] !== "object") o[s[i]] = {};
+      o = o[s[i]];
+    }
+    if (data === null) delete o[s[s.length - 1]]; else o[s[s.length - 1]] = data;
+    return root;
+  }
+  function unflat(f) {
+    var t = {};
+    Object.keys(f).forEach(function (k) { setPath(t, k, f[k]); });
+    return t;
+  }
+  function diffFlat(a, b) {
+    var d = {}, n = 0;
+    Object.keys(b).forEach(function (k) { if (a[k] !== b[k]) { d[k] = b[k]; n++; } });
+    Object.keys(a).forEach(function (k) { if (!(k in b)) { d[k] = null; n++; } });
+    return n ? d : null;
+  }
+  // Remonta o mundo a partir dos caminhos, aceitando só o que o site conhece
+  function applyFlat(w, f) {
+    var bosses = {}, pearlS = { done: {}, trip: {} }, goals = [], season = "";
+    Object.keys(f).forEach(function (path) {
+      var v = f[path], s = path.split("/");
+      if (path === "name") { if (String(v).trim()) w.name = String(v).slice(0, 40); }
+      else if (path === "season") { if (SEASONS.indexOf(v) >= 0) season = v; }
+      else if (path === "goals") {
+        goals = String(v).split(",").filter(function (id, i, a) { return BY_ID[id] && a.indexOf(id) === i; }).slice(0, MAX_GOALS);
+      } else if (s[0] === "bosses" && BY_ID[s[1]]) {
+        var b = bosses[s[1]] || (bosses[s[1]] = { defeated: false, kills: 0, checks: {}, notes: "" });
+        if (s[2] === "defeated") b.defeated = v === true;
+        else if (s[2] === "kills") b.kills = Math.max(0, parseInt(v, 10) || 0);
+        else if (s[2] === "notes") b.notes = String(v).slice(0, 2000);
+        else if (s[2] === "checks" && s[3] && v === true) b.checks[s[3]] = true;
+      } else if (s[0] === "pearl" && (s[1] === "done" || s[1] === "trip") && s[2] && v === true) pearlS[s[1]][s[2]] = true;
+    });
+    w.season = season; w.bosses = bosses; w.pearl = pearlS; w.goals = goals;
+  }
+
+  function partyWorld() { var w = world(); return w && w.party && w.party === party.code ? w : null; }
+
+  // Chegou mudança do servidor: junta com o que ainda não foi enviado daqui
+  function onRemote() {
+    var w = partyWorld();
+    if (!w) return;
+    var before = w.partyBase || {};
+    var pending = diffFlat(before, flatWorld(w));
+    var now = flatTree(party.remote && party.remote.world, "");
+    var changed = !!diffFlat(before, now);
+    w.partyBase = Object.assign({}, now);
+    if (pending) Object.keys(pending).forEach(function (k) { if (pending[k] === null) delete now[k]; else now[k] = pending[k]; });
+    if (changed || pending) {
+      applyFlat(w, now);
+      persist();
+      if (pending) schedulePush();
+      renderRemote();
+    } else renderPartyBox();
+  }
+  function renderRemote() {
+    var typing = document.activeElement && document.activeElement.id === "notes";
+    renderPanel();
+    renderGrid();
+    if (ui.openId && sheet.open && !typing) renderSheet(ui.openId, true);
+  }
+
+  function schedulePush() { clearTimeout(party.timer); party.timer = setTimeout(pushNow, 350); }
+  function pushNow() {
+    var w = partyWorld();
+    if (!w || party.sending || !party.remote) return;
+    var d = diffFlat(w.partyBase || {}, flatWorld(w));
+    if (!d) { renderPartyBox(); return; }
+    var body = {};
+    Object.keys(d).forEach(function (k) { body["world/" + k] = d[k]; });
+    party.sending = true;
+    renderPartyBox();
+    send("PATCH", partyUrl(party.code), body).then(function () {
+      party.sending = false;
+      Object.keys(d).forEach(function (k) { party.remote = setPath(party.remote, "world/" + k, d[k]); });
+      var ww = partyWorld();
+      if (ww) { ww.partyBase = flatTree(party.remote && party.remote.world, ""); persist(); }
+      if (party.status === "offline") party.status = "online";
+      pushNow();
+    }).catch(function () {
+      party.sending = false;
+      party.status = "offline";
+      renderPartyBox();
+      clearTimeout(party.timer);
+      party.timer = setTimeout(pushNow, 5000);
+    });
+  }
+
+  function beat() {
+    if (!party.code || !party.remote || document.hidden) return;
+    party.beatAt = Date.now();
+    send("PUT", partyUrl(party.code, "/members/" + me.id), { name: me.name || "Sem nome", seen: { ".sv": "timestamp" } }).catch(function () { /* tenta no próximo */ });
+  }
+  function leaveMember(code) {
+    if (PARTY_DB) send("DELETE", partyUrl(code, "/members/" + me.id)).catch(function () { /* ignora */ });
+  }
+
+  function disconnectParty() {
+    if (party.es) party.es.close();
+    clearInterval(party.beat);
+    clearTimeout(party.timer);
+    party.es = null; party.code = null; party.remote = null; party.status = "off"; party.sending = false;
+  }
+  function connectParty() {
+    var w = world(), code = w && w.party;
+    if (code && code === party.code && party.es) return;
+    disconnectParty();
+    if (!code || !PARTY_DB || !window.EventSource) return;
+    party.code = code;
+    party.status = "connecting";
+    var es = party.es = new EventSource(partyUrl(code));
+    function handle(kind) {
+      return function (e) {
+        if (party.es !== es) return;
+        var msg;
+        try { msg = JSON.parse(e.data); } catch (x) { return; }
+        if (!msg || typeof msg.path !== "string") return;
+        var first = !party.remote;
+        if (kind === "put") party.remote = setPath(party.remote, msg.path, msg.data);
+        else Object.keys(msg.data || {}).forEach(function (k) { party.remote = setPath(party.remote, msg.path + "/" + k, msg.data[k]); });
+        if (!party.remote) { party.status = "missing"; renderPartyBox(); return; }
+        party.status = "online";
+        var mine = party.remote.members && party.remote.members[me.id];
+        if (mine && typeof mine.seen === "number" && party.beatAt) { party.skew = mine.seen - party.beatAt; party.beatAt = 0; }
+        if (first) { beat(); clearInterval(party.beat); party.beat = setInterval(beat, 60000); }
+        onRemote();
+      };
+    }
+    es.addEventListener("put", handle("put"));
+    es.addEventListener("patch", handle("patch"));
+    es.addEventListener("cancel", function () { party.status = "denied"; renderPartyBox(); });
+    es.onerror = function () {
+      if (party.es !== es || party.status === "missing" || party.status === "denied") return;
+      party.status = "offline"; renderPartyBox();
+    };
+  }
+
+  function createParty() {
+    if (!askName()) return;
+    var w = world(), tries = 5;
+    (function attempt() {
+      var code = newCode();
+      send("GET", partyUrl(code) + "?shallow=true").then(function (v) {
+        if (v !== null) { if (--tries > 0) return attempt(); throw new Error("ocupado"); }
+        var flat = flatWorld(w);
+        return send("PUT", partyUrl(code), { created: { ".sv": "timestamp" }, world: unflat(flat) }).then(function () {
+          w.party = code;
+          w.partyBase = flat;
+          persist(); renderAll();
+        });
+      }).catch(function () { alert("Não consegui criar a party. Confira a internet e tente de novo."); });
+    })();
+  }
+  function joinParty(raw) {
+    var code = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!CODE_RE.test(code)) { alert("Código inválido. Ele tem 6 letras e números, como K7PX2M."); return; }
+    var have = Object.keys(store.worlds).filter(function (id) { return store.worlds[id].party === code; })[0];
+    if (have) { store.current = have; persist(); renderAll(); return; }
+    if (!askName()) return;
+    send("GET", partyUrl(code) + "?shallow=true").then(function (v) {
+      if (!v || !v.world) { alert("Não achei nenhuma party com o código " + code + "."); return; }
+      var id = "w" + Date.now(), w = newWorld("Party " + code);
+      w.party = code;
+      w.partyBase = flatWorld(w);
+      store.worlds[id] = w;
+      store.current = id;
+      persist(); renderAll();
+    }).catch(function () { alert("Não consegui entrar na party. Confira a internet e tente de novo."); });
+  }
+  function partyAction(act) {
+    var w = world();
+    if (act === "party-create") createParty();
+    else if (act === "party-join") { var c = prompt("Código da party:"); if (c) joinParty(c); }
+    else if (act === "party-copy") copyInvite();
+    else if (act === "party-leave") {
+      if (!confirm("Sair da party? O progresso continua neste navegador, mas para de sincronizar.")) return;
+      leaveMember(w.party);
+      delete w.party; delete w.partyBase;
+      persist(); renderAll();
+    }
+  }
+  function copyInvite() {
+    var code = world().party, link = location.origin + location.pathname + "?party=" + code;
+    var text = "Entra na minha party do checklist de DST: " + link + " (código " + code + ")";
+    var btn = document.querySelector('[data-act="party-copy"]');
+    var done = function () { if (btn) { btn.textContent = "Convite copiado!"; setTimeout(function () { btn.textContent = "Copiar convite"; }, 1800); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { prompt("Copie o convite:", link); });
+    else prompt("Copie o convite:", link);
+  }
+
+  var PARTY_STATUS = { connecting: "conectando…", online: "sincronizado", offline: "sem conexão, tentando de novo",
+    missing: "essa party não existe mais", denied: "o servidor recusou o acesso", saving: "salvando…" };
+  function partyHtml() {
+    var w = world();
+    if (!w.party) {
+      return '<span class="party-label">Party</span>' +
+        '<span class="party-hint">Jogue com amigos: todos marcam o mesmo progresso.</span>' +
+        '<div class="world-actions"><button class="mini-btn" data-act="party-create">Criar party</button>' +
+        '<button class="mini-btn" data-act="party-join">Entrar com código</button></div>';
+    }
+    var st = party.sending || (party.status === "online" && w.partyBase && diffFlat(w.partyBase, flatWorld(w))) ? "saving" : party.status;
+    var now = Date.now() + party.skew;
+    var members = party.remote && party.remote.members ? Object.keys(party.remote.members).map(function (id) {
+      var m = party.remote.members[id] || {};
+      var on = id === me.id || (typeof m.seen === "number" && now - m.seen < 150000);
+      return '<span class="member' + (on ? " on" : "") + '" title="' + (on ? "Online" : "Offline") + '">' + esc(String(m.name || "Sem nome").slice(0, 24)) + (id === me.id ? " (você)" : "") + "</span>";
+    }).join("") : "";
+    return '<span class="party-label">Party</span>' +
+      '<b class="party-code" title="Código da party">' + esc(w.party) + "</b>" +
+      '<span class="party-status st-' + (st || "off") + '">' + (PARTY_STATUS[st] || "") + "</span>" +
+      (members ? '<span class="members">' + members + "</span>" : "") +
+      '<div class="world-actions"><button class="mini-btn" data-act="party-copy">Copiar convite</button>' +
+      '<button class="mini-btn" data-act="party-leave">Sair da party</button></div>';
+  }
+  function renderPartyBox() {
+    var box = $("party-box");
+    if (box) box.innerHTML = partyHtml();
+  }
 
   /* ================= Objetivos (até 3 bosses por mundo) ================= */
   var MAX_GOALS = 3;
@@ -228,6 +519,7 @@
         "</div>" +
         '<div class="seasons"><span>Estação atual:</span>' + seasons + "</div>" +
       "</div>" +
+      (PARTY_DB ? '<div class="panel-row party" id="party-box">' + partyHtml() + "</div>" : "") +
       '<div class="panel-row big-progress">' +
         '<div class="collection"><p class="col-head"><b>' + dead + "</b> de " + total + " bosses na coleção</p>" +
           '<div class="col-groups">' + tiers + "</div></div>" +
@@ -330,6 +622,7 @@
   }
 
   function renderAll() {
+    connectParty();
     renderPanel();
     renderControls();
     renderGrid();
@@ -724,6 +1017,7 @@
 
   function panelAction(act) {
     var w = world();
+    if (act.indexOf("party-") === 0) return partyAction(act);
     if (act === "new") {
       var name = prompt("Nome do novo mundo:", "Mundo " + (Object.keys(store.worlds).length + 1));
       if (!name) return;
@@ -736,11 +1030,12 @@
       w.name = nn.trim().slice(0, 40);
     } else if (act === "delete") {
       if (Object.keys(store.worlds).length < 2) return;
-      if (!confirm('Excluir o mundo "' + w.name + '" e todo o progresso dele?')) return;
+      if (!confirm('Excluir o mundo "' + w.name + '" e todo o progresso dele?' + (w.party ? " Você sai da party, mas ela continua para os outros." : ""))) return;
+      if (w.party) leaveMember(w.party);
       delete store.worlds[store.current];
       store.current = Object.keys(store.worlds)[0];
     } else if (act === "reset") {
-      if (!confirm('Zerar todo o progresso do mundo "' + w.name + '"?')) return;
+      if (!confirm('Zerar todo o progresso do mundo "' + w.name + '"?' + (w.party ? " Isso zera para todos da party." : ""))) return;
       w.bosses = {};
       w.pearl = { done: {}, trip: {} };
       w.goals = [];
@@ -874,7 +1169,15 @@
     store = loadStore(); renderAll();
   });
 
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) beat(); });
+  window.addEventListener("online", function () { if (party.code) schedulePush(); });
+
   renderAll();
+  var invite = new URLSearchParams(location.search).get("party");
+  if (invite) {
+    history.replaceState(null, "", location.pathname + location.hash);
+    if (PARTY_DB) setTimeout(function () { joinParty(invite); }, 300);
+  }
   if (HASH_VIEWS.indexOf(location.hash.slice(1)) >= 0) { ui.view = location.hash.slice(1); renderControls(); renderGrid(); }
   else if (location.hash) openBoss(location.hash.slice(1));
 })();
