@@ -665,26 +665,6 @@ html:has(.sheet[open]) { overflow: hidden; }
   .col-face img { width: 30px; height: 30px; }
 }
 
-.next { align-items: flex-start; }
-.next-label { font-family: "IM Fell English SC", serif; color: var(--blood); padding-top: 8px; min-width: 120px; }
-.next-list { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
-.next-chip {
-  font: inherit;
-  cursor: pointer;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 4px 12px 4px 4px;
-  border: 2px solid var(--ink);
-  border-radius: 24px 8px 24px 8px;
-  background: rgba(255,255,255,.35);
-  color: var(--ink);
-  text-align: left;
-}
-.next-chip:hover { background: rgba(255,255,255,.65); }
-.next-chip img { width: 40px; height: 40px; object-fit: contain; }
-.next-chip b { display: block; font-family: "IM Fell English SC", serif; line-height: 1.1; }
-.next-chip small { font-style: italic; color: var(--ink-soft); }
 
 /* ---------- Abas e filtros ---------- */
 .tabs.cats { margin: 0 0 10px; }

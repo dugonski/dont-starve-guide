@@ -196,18 +196,6 @@
     }).join("");
     prevDead = nowDead;
 
-    // Próximos passos: em andamento primeiro, depois disponíveis na ordem; bosses da estação atual ganham prioridade
-    var next = ORDERED.filter(function (b) { var s = status(b); return s === "andamento" || s === "disponivel"; });
-    next.sort(function (a, b) {
-      var rank = function (x) { return (status(x) === "andamento" ? 0 : 2) + (inSeason(x) ? 0 : 1); };
-      return rank(a) - rank(b) || PROG[a.id].order - PROG[b.id].order;
-    });
-    var nextHtml = next.slice(0, 5).map(function (b) {
-      var p = progress(b);
-      return '<button class="next-chip" data-open="' + b.id + '"><img src="assets/img/' + b.id + '.webp" alt="" loading="lazy">' +
-        "<span><b>" + esc(b.name) + "</b><small>" + (status(b) === "andamento" ? p.done + "/" + p.total + " marcados" : (inSeason(b) ? "Nesta estação" : "Disponível")) + "</small></span></button>";
-    }).join("") || '<p class="muted">Tudo derrotado. Charlie está orgulhosa... ou não.</p>';
-
     panel.innerHTML =
       '<div class="panel-row">' +
         '<label class="world"><span>Mundo</span><select id="world-select">' + worldOpts + "</select></label>" +
@@ -222,7 +210,6 @@
         '<div class="collection"><p class="col-head"><b>' + dead + "</b> de " + total + " bosses na coleção</p>" +
           '<div class="col-groups">' + tiers + "</div></div>" +
       "</div>" +
-      '<div class="panel-row next"><span class="next-label">Próximos passos</span><div class="next-list">' + nextHtml + "</div></div>" +
       '<div class="panel-row data-actions">' +
         '<button class="mini-btn" data-act="export">Exportar progresso</button>' +
         '<button class="mini-btn" data-act="import">Importar</button>' +
