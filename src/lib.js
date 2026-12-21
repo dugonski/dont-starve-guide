@@ -39,20 +39,11 @@ export function loadStore() {
 export function saveStore(store) {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch { /* modo privado etc. */ }
 }
-const EMPTY_BOSS = { defeated: false, kills: 0, checks: {}, notes: "" };
-const EMPTY_PEARL = { done: {}, trip: {} };
+export const EMPTY_BOSS = { defeated: false, kills: 0, checks: {}, notes: "" };
+export const EMPTY_PEARL = { done: {}, trip: {} };
 /** Progresso de um boss (somente leitura). */
 export const peek = (w, id) => w.bosses[id] || EMPTY_BOSS;
-/** Progresso de um boss para alterar (cria se não existir). */
-export function bp(w, id) {
-  if (!w.bosses[id]) w.bosses[id] = { defeated: false, kills: 0, checks: {}, notes: "" };
-  return w.bosses[id];
-}
 export const pearlPeek = (w) => w.pearl || EMPTY_PEARL;
-export function pearl(w) {
-  if (!w.pearl) w.pearl = { done: {}, trip: {} };
-  return w.pearl;
-}
 
 /* ================= Regras de progresso ================= */
 export function itemsOf(b) {
@@ -79,9 +70,27 @@ export function status(w, b) {
 export const seasonOf = (b) => PROG[b.id]?.season || "";
 export const inSeason = (w, b) => !!w.season && seasonOf(b) === w.season;
 export const namesOf = (ids) => ids.map((id) => BY_ID[id]?.name ?? id);
-export function haystack(w, b) {
-  return norm([b.name, b.hp, itemsOf(b).map((it) => it.name).join(" "), b.where, b.when, b.summary,
-    b.requirements.join(" "), b.steps.join(" "), b.drops.join(" "), catLabel(b.category), peek(w, b.id).notes].join(" "));
+// Texto de busca fixo de cada boss (calculado uma vez); só as anotações mudam.
+const STATIC_HAY = Object.fromEntries(BOSSES.map((b) => [b.id, norm([b.name, b.hp, itemsOf(b).map((it) => it.name).join(" "), b.where, b.when,
+  b.summary, b.requirements.join(" "), b.steps.join(" "), b.drops.join(" "), catLabel(b.category)].join(" "))]));
+export function matches(w, b, q) {
+  if (!q) return true;
+  if (STATIC_HAY[b.id].includes(q)) return true;
+  const notes = peek(w, b.id).notes;
+  return !!notes && norm(notes).includes(q);
+}
+
+/** Situação de todos os bosses do mundo, calculada uma vez por mudança. */
+export function bossInfo(w) {
+  const out = {};
+  for (const b of ORDERED) {
+    const p = peek(w, b.id);
+    const pr = progress(w, b);
+    const miss = missingPrereqs(w, b);
+    const st = p.defeated ? "derrotado" : miss.length ? "bloqueado" : pr.done > 0 ? "andamento" : "disponivel";
+    out[b.id] = { p, st, done: pr.done, total: pr.total, miss: namesOf(miss).join(", "), now: inSeason(w, b) && st !== "derrotado" };
+  }
+  return out;
 }
 
 /* ================= Pearl ================= */

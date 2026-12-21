@@ -1,38 +1,53 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import { TIERS } from "../data/progression.js";
-import { ORDERED, PROG, SEASONS, STATUS_LABEL, img, norm, peek, status } from "../lib.js";
+import { ORDERED, PROG, SEASONS, STATUS_LABEL, img, norm } from "../lib.js";
+
+/**
+ * Coleção de retratos agrupada por fase; acende quando o boss é derrotado.
+ * statusKey = situação de cada boss (na ordem de ORDERED) separada por vírgula: só redesenha quando muda.
+ */
+const Collection = memo(function Collection({ statusKey, onOpen }) {
+  const prevDead = useRef(null); // bosses derrotados no render anterior (para animar os novos)
+  const st = statusKey.split(",");
+  const stOf = Object.fromEntries(ORDERED.map((b, i) => [b.id, st[i]]));
+  const dead = st.filter((x) => x === "derrotado").length;
+  const nowDead = {};
+  useEffect(() => { prevDead.current = nowDead; });
+  return (
+    <div className="collection">
+      <p className="col-head"><b>{dead}</b> de {ORDERED.length} bosses na coleção</p>
+      <div className="col-groups">
+        {TIERS.map((t) => {
+          const list = ORDERED.filter((b) => PROG[b.id]?.tier === t.id);
+          const d = list.filter((b) => stOf[b.id] === "derrotado").length;
+          return (
+            <div className="col-group" key={t.id}>
+              <small>{t.label} <i>{d}/{list.length}</i></small>
+              <div className="col-row">
+                {list.map((b) => {
+                  const dd = stOf[b.id] === "derrotado";
+                  if (dd) nowDead[b.id] = true;
+                  const fresh = dd && prevDead.current && !prevDead.current[b.id];
+                  return (
+                    <button key={b.id} className={"col-face" + (dd ? " dead" : "") + (fresh ? " fresh" : "")}
+                      data-open={b.id} title={b.name + " – " + STATUS_LABEL[stOf[b.id]]} onClick={() => onOpen(b.id)}>
+                      <img src={img(b.id)} alt={b.name} loading="lazy" />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+});
 
 /** Painel do topo: mundo, estação e a coleção de retratos dos bosses. */
-export default function Panel({ store, world, onSelectWorld, onSeason, onAction, onImportFile, onOpen }) {
+function Panel({ store, world, statusKey, onSelectWorld, onSeason, onAction, onImportFile, onOpen }) {
   const fileRef = useRef(null);
-  const prevDead = useRef(null); // bosses derrotados no render anterior (para animar os novos)
   const worldIds = Object.keys(store.worlds);
-  const dead = ORDERED.filter((b) => peek(world, b.id).defeated).length;
-
-  const nowDead = {};
-  const groups = TIERS.map((t) => {
-    const list = ORDERED.filter((b) => PROG[b.id]?.tier === t.id);
-    const d = list.filter((b) => peek(world, b.id).defeated).length;
-    return (
-      <div className="col-group" key={t.id}>
-        <small>{t.label} <i>{d}/{list.length}</i></small>
-        <div className="col-row">
-          {list.map((b) => {
-            const dd = peek(world, b.id).defeated;
-            if (dd) nowDead[b.id] = true;
-            const fresh = dd && prevDead.current && !prevDead.current[b.id];
-            return (
-              <button key={b.id} className={"col-face" + (dd ? " dead" : "") + (fresh ? " fresh" : "")}
-                data-open={b.id} title={b.name + " – " + STATUS_LABEL[status(world, b)]} onClick={() => onOpen(b.id)}>
-                <img src={img(b.id)} alt={b.name} loading="lazy" />
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
-  });
-  useEffect(() => { prevDead.current = nowDead; });
 
   return (
     <section className="panel" id="panel" aria-label="Progresso">
@@ -57,10 +72,7 @@ export default function Panel({ store, world, onSelectWorld, onSeason, onAction,
         </div>
       </div>
       <div className="panel-row big-progress">
-        <div className="collection">
-          <p className="col-head"><b>{dead}</b> de {ORDERED.length} bosses na coleção</p>
-          <div className="col-groups">{groups}</div>
-        </div>
+        <Collection statusKey={statusKey} onOpen={onOpen} />
       </div>
       <div className="panel-row data-actions">
         <button className="mini-btn" data-act="export" onClick={() => onAction("export")}>Exportar progresso</button>
@@ -72,3 +84,5 @@ export default function Panel({ store, world, onSelectWorld, onSeason, onAction,
     </section>
   );
 }
+
+export default memo(Panel);

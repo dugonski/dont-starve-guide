@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, memo } from "react";
 import { PEARL as P } from "../data/quests.js";
 import { QUEST_BY_ID, pearlPeek, pearlState, questLocked, questMatches } from "../lib.js";
 import { Bar, CheckRow, QIcon } from "./common.jsx";
@@ -12,10 +12,8 @@ function Opt({ o }) {
   );
 }
 
-function QuestCard({ world, t, onToggle }) {
-  const done = !!pearlPeek(world).done[t.id];
-  const locked = questLocked(world, t) && !done;
-  const now = !!t.season && world.season === t.season && !done;
+// Só redesenha quando a própria missão muda.
+const QuestCard = memo(function QuestCard({ t, done, locked, now, onToggle }) {
   const onlyAlts = t.needs.length === 1 && t.needs[0].length > 1;
   return (
     <article className={"quest" + (done ? " done" : "") + (locked ? " locked" : "") + (now ? " now" : "")} data-quest-card={t.id}>
@@ -63,10 +61,10 @@ function QuestCard({ world, t, onToggle }) {
       {t.tip && <p className="q-tip">💡 {t.tip}</p>}
     </article>
   );
-}
+});
 
 /** Aba "Missões da Pearl": amizade, recompensas, tarefas, lista de viagem e decoração. */
-export default function Quests({ world, query, onToggle, onTrip, onClearTrip, onOpen }) {
+function Quests({ world, query, onToggle, onTrip, onClearTrip, onOpen }) {
   const st = pearlState(world), d = pearlPeek(world), trip = d.trip;
   const name = st.level >= 8 ? "Pearl" : "Crabby Hermit";
   const left = Math.max(0, 10 - st.count);
@@ -103,7 +101,11 @@ export default function Quests({ world, query, onToggle, onTrip, onClearTrip, on
           <p>{g.desc}</p>
           <div className="tier-progress"><Bar done={n} total={all.length} k={"qg:" + g.id} /><b>{n}/{all.length}</b></div>
         </header>
-        <div className="quest-grid">{shown.map((t) => <QuestCard key={t.id} world={world} t={t} onToggle={onToggle} />)}</div>
+        <div className="quest-grid">{shown.map((t) => {
+          const done = !!d.done[t.id];
+          return <QuestCard key={t.id} t={t} done={done} locked={questLocked(world, t) && !done}
+            now={!!t.season && world.season === t.season && !done} onToggle={onToggle} />;
+        })}</div>
       </section>
     );
   }).filter(Boolean);
@@ -168,3 +170,5 @@ export default function Quests({ world, query, onToggle, onTrip, onClearTrip, on
     </section>
   );
 }
+
+export default memo(Quests);

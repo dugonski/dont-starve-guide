@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES } from "./data/bosses.js";
 import { PEARL } from "./data/quests.js";
 import {
-  BY_ID, ORDERED, STORE_KEY, bp, download, haystack, loadStore, newWorld, norm, pearl, sanitizeWorld, saveStore, slug, status,
+  BY_ID, EMPTY_BOSS, EMPTY_PEARL, ORDERED, STORE_KEY, bossInfo, download, loadStore, matches, newWorld, norm, sanitizeWorld, saveStore, slug,
 } from "./lib.js";
 import Panel from "./components/Panel.jsx";
 import BossGrid from "./components/BossGrid.jsx";
@@ -25,20 +25,43 @@ export default function App() {
   const [openId, setOpenId] = useState(BY_ID[initialHash] ? initialHash : null);
   const world = store.worlds[store.current];
 
-  /** Altera uma cópia do progresso; fn recebe (mundo atual, store). */
-  const update = useCallback((fn) => {
-    setStore((s) => {
-      const n = structuredClone(s);
-      fn(n.worlds[n.current], n);
-      return n;
-    });
-  }, []);
+  /*
+   * Atualizações imutáveis e localizadas: só os objetos que mudam são copiados,
+   * assim os componentes memorizados dos outros bosses não redesenham.
+   */
+  const setWorld = useCallback((fn) => setStore((s) => {
+    const w = { ...s.worlds[s.current] };
+    fn(w);
+    return { ...s, worlds: { ...s.worlds, [s.current]: w } };
+  }), []);
+  const setBoss = useCallback((id, fn) => setWorld((w) => {
+    const old = w.bosses[id] || EMPTY_BOSS;
+    const nb = { ...old, checks: { ...old.checks } };
+    fn(nb);
+    w.bosses = { ...w.bosses, [id]: nb };
+  }), [setWorld]);
+  const setPearl = useCallback((fn) => setWorld((w) => {
+    const old = w.pearl || EMPTY_PEARL;
+    const np = { done: { ...old.done }, trip: { ...old.trip } };
+    fn(np);
+    w.pearl = np;
+  }), [setWorld]);
 
-  useEffect(() => { saveStore(store); }, [store]);
+  // Salva no navegador após uma pausa curta (e ao sair da página), em vez de a cada tecla.
+  const saved = useRef("");
+  useEffect(() => {
+    const write = () => {
+      const json = JSON.stringify(store);
+      if (json !== saved.current) { saved.current = json; saveStore(store); }
+    };
+    const t = setTimeout(write, 250);
+    window.addEventListener("pagehide", write);
+    return () => { clearTimeout(t); window.removeEventListener("pagehide", write); };
+  }, [store]);
 
   // Mantém várias abas do navegador sincronizadas
   useEffect(() => {
-    const onStorage = (e) => { if (e.key === STORE_KEY) setStore(loadStore()); };
+    const onStorage = (e) => { if (e.key === STORE_KEY) { saved.current = e.newValue || ""; setStore(loadStore()); } };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
@@ -49,37 +72,61 @@ export default function App() {
     setOpenId(id);
     setHash(id);
   }, []);
-  const closeBoss = () => { setOpenId(null); setHash(view === "missoes" ? "missoes" : ""); };
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const closeBoss = useCallback(() => { setOpenId(null); setHash(viewRef.current === "missoes" ? "missoes" : ""); }, []);
 
-  const toggleDefeat = (id) => update((w) => {
-    const p = bp(w, id);
+  const toggleDefeat = useCallback((id) => setBoss(id, (p) => {
     p.defeated = !p.defeated;
     if (p.defeated && !p.kills) p.kills = 1;
-  });
+  }), [setBoss]);
+  const onCheck = useCallback((id, key, on) => setBoss(id, (p) => { if (on) p.checks[key] = true; else delete p.checks[key]; }), [setBoss]);
+  const onKill = useCallback((id, d) => setBoss(id, (p) => { p.kills = Math.max(0, (p.kills || 0) + d); if (p.kills > 0) p.defeated = true; }), [setBoss]);
+  const onClearChecks = useCallback((id) => setBoss(id, (p) => { p.checks = {}; }), [setBoss]);
+  const onNotes = useCallback((id, text) => setBoss(id, (p) => { p.notes = text; }), [setBoss]);
+  const onSelectWorld = useCallback((id) => setStore((s) => ({ ...s, current: id })), []);
+  const onSeason = useCallback((season) => setWorld((w) => { w.season = season; }), [setWorld]);
+  const onToggleQuest = useCallback((id, on) => setPearl((p) => {
+    if (on) p.done[id] = true;
+    else {
+      delete p.done[id];
+      // desfazer uma reforma desfaz as seguintes
+      PEARL.tasks.forEach((t) => { if (t.after && !p.done[t.after]) delete p.done[t.id]; });
+    }
+  }), [setPearl]);
+  const onTrip = useCallback((i, on) => setPearl((p) => { if (on) p.trip[i] = true; else delete p.trip[i]; }), [setPearl]);
+  const onClearTrip = useCallback(() => setPearl((p) => { p.trip = {}; }), [setPearl]);
 
-  function panelAction(act) {
-    const w = world, count = Object.keys(store.worlds).length;
+  // As ações do painel leem o estado atual por ref, para a função não mudar a cada render.
+  const storeRef = useRef(store);
+  storeRef.current = store;
+  const panelAction = useCallback((act) => {
+    const store = storeRef.current, w = store.worlds[store.current], count = Object.keys(store.worlds).length;
     if (act === "new") {
       const name = prompt("Nome do novo mundo:", "Mundo " + (count + 1));
       if (!name) return;
       const id = "w" + Date.now();
-      update((_, s) => { s.worlds[id] = newWorld(name.trim().slice(0, 40)); s.current = id; });
+      setStore((s) => ({ current: id, worlds: { ...s.worlds, [id]: newWorld(name.trim().slice(0, 40)) } }));
     } else if (act === "rename") {
       const name = prompt("Novo nome para o mundo:", w.name);
       if (!name) return;
-      update((ww) => { ww.name = name.trim().slice(0, 40); });
+      setWorld((ww) => { ww.name = name.trim().slice(0, 40); });
     } else if (act === "delete") {
       if (count < 2 || !confirm('Excluir o mundo "' + w.name + '" e todo o progresso dele?')) return;
-      update((_, s) => { delete s.worlds[s.current]; s.current = Object.keys(s.worlds)[0]; });
+      setStore((s) => {
+        const worlds = { ...s.worlds };
+        delete worlds[s.current];
+        return { current: Object.keys(worlds)[0], worlds };
+      });
     } else if (act === "reset") {
       if (!confirm('Zerar todo o progresso do mundo "' + w.name + '"?')) return;
-      update((ww) => { ww.bosses = {}; ww.pearl = { done: {}, trip: {} }; });
+      setWorld((ww) => { ww.bosses = {}; ww.pearl = { done: {}, trip: {} }; });
     } else if (act === "export") {
       download("dst-progresso-" + slug(w.name) + ".json", { app: "dst-boss-checklist", version: 1, world: w });
     }
-  }
+  }, [setWorld]);
 
-  function importFile(file) {
+  const importFile = useCallback((file) => {
     const reader = new FileReader();
     reader.onload = () => {
       let clean;
@@ -88,10 +135,10 @@ export default function App() {
         return;
       }
       const id = "w" + Date.now();
-      update((_, s) => { s.worlds[id] = clean; s.current = id; });
+      setStore((s) => ({ current: id, worlds: { ...s.worlds, [id]: clean } }));
     };
     reader.readAsText(file);
-  }
+  }, []);
 
   function changeView(id) {
     setView(id);
@@ -99,11 +146,21 @@ export default function App() {
   }
 
   /* ---------- Lista filtrada ---------- */
-  const q = norm(query.trim());
-  const list = ORDERED.filter((b) =>
+  // situação de cada boss: recalculada só quando o progresso do mundo muda
+  const info = useMemo(() => bossInfo(world), [world.bosses, world.season]); // eslint-disable-line react-hooks/exhaustive-deps
+  const statusKey = ORDERED.map((b) => info[b.id].st).join(",");
+  // a busca filtra em segundo plano, sem travar a digitação
+  const deferredQuery = useDeferredValue(query);
+  const q = norm(deferredQuery.trim());
+  const list = useMemo(() => ORDERED.filter((b) =>
     (view !== "categorias" || cat === "all" || b.category === cat) &&
-    (statusFilter === "all" || status(world, b) === statusFilter) &&
-    (!q || haystack(world, b).includes(q)));
+    (statusFilter === "all" || info[b.id].st === statusFilter) &&
+    matches(world, b, q)), [info, view, cat, statusFilter, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  const counts = useMemo(() => {
+    const c = { all: ORDERED.length };
+    for (const b of ORDERED) c[info[b.id].st] = (c[info[b.id].st] || 0) + 1;
+    return c;
+  }, [info]);
   const isQuests = view === "missoes";
 
   return (
@@ -124,10 +181,8 @@ export default function App() {
       </header>
 
       <main>
-        <Panel store={store} world={world} onOpen={openBoss}
-          onSelectWorld={(id) => update((_, s) => { s.current = id; })}
-          onSeason={(season) => update((w) => { w.season = season; })}
-          onAction={panelAction} onImportFile={importFile} />
+        <Panel store={store} world={world} statusKey={statusKey} onOpen={openBoss}
+          onSelectWorld={onSelectWorld} onSeason={onSeason} onAction={panelAction} onImportFile={importFile} />
 
         <section className="controls" aria-label="Filtros">
           <div className="tabs" id="views" role="tablist" aria-label="Visualização">
@@ -151,23 +206,13 @@ export default function App() {
         )}
 
         {isQuests ? (
-          <Quests world={world} query={query} onOpen={openBoss}
-            onToggle={(id, on) => update((w) => {
-              const p = pearl(w);
-              if (on) p.done[id] = true;
-              else {
-                delete p.done[id];
-                // desfazer uma reforma desfaz as seguintes
-                PEARL.tasks.forEach((t) => { if (t.after && !p.done[t.after]) delete p.done[t.id]; });
-              }
-            })}
-            onTrip={(i, on) => update((w) => { const p = pearl(w); if (on) p.trip[i] = true; else delete p.trip[i]; })}
-            onClearTrip={() => update((w) => { pearl(w).trip = {}; })} />
+          <Quests world={world} query={deferredQuery} onOpen={openBoss}
+            onToggle={onToggleQuest} onTrip={onTrip} onClearTrip={onClearTrip} />
         ) : (
           <>
             <div className="filters" id="filters" aria-label="Filtrar por situação">
               {FILTERS.map((f) => {
-                const n = f.id === "all" ? ORDERED.length : ORDERED.filter((b) => status(world, b) === f.id).length;
+                const n = counts[f.id] || 0;
                 return (
                   <button key={f.id} className={"chip status-" + f.id + (statusFilter === f.id ? " on" : "")} data-status={f.id}
                     onClick={() => setStatusFilter(f.id)}>{f.label} <b>{n}</b></button>
@@ -175,17 +220,14 @@ export default function App() {
               })}
             </div>
             <p className="count" id="count" aria-live="polite">{list.length + (list.length === 1 ? " boss" : " bosses")} na lista</p>
-            <BossGrid world={world} list={list} view={view} onOpen={openBoss} onDefeat={toggleDefeat} />
+            <BossGrid info={info} list={list} view={view} onOpen={openBoss} onDefeat={toggleDefeat} />
             {list.length === 0 && <p className="empty" id="empty">Nada por aqui... só a escuridão. Tente outra busca.</p>}
           </>
         )}
       </main>
 
       <BossSheet world={world} openId={openId} onClose={closeBoss} onOpen={openBoss} onDefeat={toggleDefeat}
-        onCheck={(id, key, on) => update((w) => { const p = bp(w, id); if (on) p.checks[key] = true; else delete p.checks[key]; })}
-        onKill={(id, d) => update((w) => { const p = bp(w, id); p.kills = Math.max(0, (p.kills || 0) + d); if (p.kills > 0) p.defeated = true; })}
-        onClearChecks={(id) => update((w) => { bp(w, id).checks = {}; })}
-        onNotes={(id, text) => update((w) => { bp(w, id).notes = text; })} />
+        onCheck={onCheck} onKill={onKill} onClearChecks={onClearChecks} onNotes={onNotes} />
 
       <footer className="footer">
         <p>Guia feito por fãs. <em>Don't Starve Together</em> é uma marca da Klei Entertainment. Este site não é oficial nem afiliado à Klei.</p>

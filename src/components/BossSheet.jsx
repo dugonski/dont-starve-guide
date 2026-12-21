@@ -1,10 +1,10 @@
-import { useEffect, useRef } from "react";
-import { BY_ID, PROG, STATUS_LABEL, itemsOf, missingPrereqs, peek, progress, status } from "../lib.js";
+import { memo, useEffect, useRef, useState } from "react";
+import { BY_ID, PROG, STATUS_LABEL, inSeason, itemsOf, missingPrereqs, peek, progress, status } from "../lib.js";
 import { Tags } from "./BossGrid.jsx";
 import { Bar, CheckRow, ItemIcon, Portrait } from "./common.jsx";
 
 /** Ficha do boss em um <dialog> modal, com o checklist completo. */
-export default function BossSheet({ world, openId, onClose, onOpen, onDefeat, onCheck, onKill, onClearChecks, onNotes }) {
+function BossSheet({ world, openId, onClose, onOpen, onDefeat, onCheck, onKill, onClearChecks, onNotes }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -55,7 +55,7 @@ function SheetBody({ world, b, onOpen, onDefeat, onCheck, onKill, onClearChecks,
           </div>
         </div>
       </div>
-      <div className="tags"><Tags world={world} boss={b} /></div>
+      <div className="tags"><Tags boss={b} now={inSeason(world, b) && st !== "derrotado"} /></div>
       <p>{b.summary}</p>
       {prereqs.length > 0 && (
         <div className={"prereqs" + (miss.length ? " missing" : "")}>
@@ -106,8 +106,32 @@ function SheetBody({ world, b, onOpen, onDefeat, onCheck, onKill, onClearChecks,
       <ul>{b.drops.map((d, i) => <li key={i}>{d}</li>)}</ul>
       {b.tip && <p className="tip">{b.tip}</p>}
       <h3>Minhas anotações</h3>
-      <textarea id="notes" rows={3} placeholder="Ex.: Loot Stash perto da base, ao norte do pântano..."
-        value={p.notes || ""} onChange={(e) => onNotes(b.id, e.target.value.slice(0, 2000))} />
+      <Notes id={b.id} initial={p.notes || ""} onNotes={onNotes} />
     </>
   );
 }
+
+/** Anotações: o texto fica local enquanto digita e vai para o progresso após uma pausa (ou ao fechar). */
+function Notes({ id, initial, onNotes }) {
+  const [text, setText] = useState(initial);
+  const pending = useRef(null);
+  const flush = useRef(() => {});
+  flush.current = () => {
+    if (pending.current === null) return;
+    clearTimeout(pending.current);
+    pending.current = null;
+    onNotes(id, text);
+  };
+  useEffect(() => () => flush.current(), []);
+  return (
+    <textarea id="notes" rows={3} placeholder="Ex.: Loot Stash perto da base, ao norte do pântano..." value={text}
+      onBlur={() => flush.current()}
+      onChange={(e) => {
+        setText(e.target.value.slice(0, 2000));
+        clearTimeout(pending.current);
+        pending.current = setTimeout(() => flush.current(), 400);
+      }} />
+  );
+}
+
+export default memo(BossSheet);
