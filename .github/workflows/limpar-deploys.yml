@@ -1,0 +1,25 @@
+name: Limpar deploys antigos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  deployments: write
+
+jobs:
+  limpar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Apaga todos os deploys menos o mais recente
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          ids=$(gh api --paginate "repos/$REPO/deployments?per_page=100" --jq '.[].id' | tail -n +2)
+          total=0
+          for id in $ids; do
+            gh api -X POST "repos/$REPO/deployments/$id/statuses" -f state=inactive > /dev/null
+            gh api -X DELETE "repos/$REPO/deployments/$id"
+            total=$((total + 1))
+          done
+          echo "Deploys apagados: $total"
