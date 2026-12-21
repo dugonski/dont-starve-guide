@@ -1,9 +1,9 @@
 /*
  * Itens (e objetos) usados para invocar os bosses.
- * Os nomes ficam em inglês, como no jogo. A imagem fica em assets/img/items/<id>.webp
+ * Os nomes ficam em inglês, como no jogo. A imagem fica em public/img/items/<id>.webp
  * Fonte: Don't Starve Wiki (dontstarve.wiki.gg).
  */
-window.ITEMS = {
+export const ITEMS = {
   deerantler: { name: "Deer Antler", desc: "Cai dos No-Eyed Deer com chifres quando eles dão chifradas em objetos, como árvores. Abre (errado) o Loot Stash e chama o Klaus." },
   lootstash: { name: "Loot Stash", desc: "Saco acorrentado que surge na Deciduous Forest ou no Mosaic 1–3 dias depois do início do Inverno. Muda de lugar todo ano." },
   hammer: { name: "Hammer", desc: "Ferramenta para demolir estruturas. 3 Rocks, 3 Twigs e 2 Rope, na Science Machine." },

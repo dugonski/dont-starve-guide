@@ -8,65 +8,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Grenze+Gotisch:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23e8d6a8' stroke='%231a120b' stroke-width='5'/%3E%3Cpath d='M18 26q14-10 28 0M24 40q8 6 16 0' stroke='%231a120b' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
 
-  <div class="vignette" aria-hidden="true"></div>
-
-  <header class="hero">
-    <div class="hero-inner">
-      <p class="hero-kicker">Seu diário de sobrevivência em</p>
-      <h1 class="title">
-        <span class="title-dont">Don't Starve</span>
-        <span class="title-together">Together</span>
-      </h1>
-      <div class="banner"><span>Checklist de Bosses</span></div>
-      <p class="hero-sub">Marque cada item, cada passo e cada boss derrotado. Seu progresso fica salvo neste navegador.<br>
-        <em>Prepare-se... ou vire comida.</em></p>
-    </div>
-  </header>
-
-  <main>
-    <section class="panel" id="panel" aria-label="Progresso"></section>
-
-    <section class="controls" aria-label="Filtros">
-      <div class="tabs" id="views" role="tablist" aria-label="Visualização"></div>
-      <label class="search">
-        <span class="visually-hidden">Buscar boss</span>
-        <input id="search" type="search" placeholder="Buscar boss, item, lugar ou anotação..." autocomplete="off">
-      </label>
-    </section>
-    <div class="tabs cats" id="tabs" role="tablist" aria-label="Categorias" hidden></div>
-    <div class="filters" id="filters" aria-label="Filtrar por situação"></div>
-
-    <p class="count" id="count" aria-live="polite"></p>
-
-    <section class="grid" id="grid"></section>
-    <section class="quests" id="quests" aria-label="Missões da Pearl" hidden></section>
-
-    <p class="empty" id="empty" hidden>Nada por aqui... só a escuridão. Tente outra busca.</p>
-  </main>
-
-  <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
-    <div class="sheet-paper">
-      <button class="close" id="close" aria-label="Fechar">✕</button>
-      <div id="sheet-body"></div>
-    </div>
-  </dialog>
-
-  <footer class="footer">
-    <p>Guia feito por fãs. <em>Don't Starve Together</em> é uma marca da Klei Entertainment. Este site não é oficial nem afiliado à Klei.</p>
-    <p>Informações e imagens: <a href="https://dontstarve.wiki.gg" target="_blank" rel="noopener">Don't Starve Wiki</a> · Imagens © Klei Entertainment.</p>
-    <p>O progresso fica salvo só neste navegador. Use "Exportar progresso" para levar para outro aparelho.</p>
-    <p>Mecânicas podem mudar com atualizações do jogo. Última revisão: dezembro de 2026.</p>
-  </footer>
-
-  <script src="assets/items.js"></script>
-  <script src="assets/bosses.js"></script>
-  <script src="assets/progression.js"></script>
-  <script src="assets/quests.js"></script>
-  <script src="assets/app.js"></script>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

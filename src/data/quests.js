@@ -1,11 +1,11 @@
 /*
  * Missões da Pearl (Crabby Hermit). Fonte: https://dontstarve.wiki.gg/wiki/Crabby_Hermit
  * Nomes do jogo ficam em inglês; explicações em português.
- * Item: { icon: arquivo em assets/img/quest/<icon>.webp, name, qty? }
+ * Item: { icon: arquivo em public/img/quest/<icon>.webp, name, qty? }
  * needs: lista de grupos; todos os grupos são necessários ("+") e dentro de um grupo basta uma opção ("ou").
  * tools: itens que ajudam, mas não são exigidos.
  */
-window.PEARL = {
+export const PEARL = {
   name: "Pearl",
   alias: "Crabby Hermit",
   intro:

@@ -6,12 +6,12 @@
  * como no jogo (que não tem tradução oficial para PT-BR).
  *
  * Cada boss:
- *   id (também é o nome da imagem em assets/img/<id>.webp),
+ *   id (também é o nome da imagem em public/img/<id>.webp),
  *   name, category, icon (ícone de reserva), hp, where, when, summary,
- *   items (ids de window.ITEMS, em assets/items.js), requirements, steps,
+ *   items (ids de ITEMS, em src/data/items.js), requirements, steps,
  *   respawn, drops, tip
  */
-window.CATEGORIES = [
+export const CATEGORIES = [
   { id: "all",      label: "Todos" },
   { id: "seasonal", label: "Sazonais" },
   { id: "giant",    label: "Superfície" },
@@ -21,7 +21,7 @@ window.CATEGORIES = [
   { id: "lunar",    label: "Lunares" }
 ];
 
-window.BOSSES = [
+export const BOSSES = [
   /* ================= SAZONAIS ================= */
   {
     id: "deerclops",

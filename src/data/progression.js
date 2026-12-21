@@ -7,14 +7,14 @@
  *   prereqs  – bosses que precisam ser derrotados antes (o card fica bloqueado até lá)
  *   season   – estação em que o boss aparece (para o destaque "nesta estação")
  */
-window.TIERS = [
+export const TIERS = [
   { id: "inicio",   label: "Começo",   desc: "Os primeiros anos: gigantes das estações e ameaças da superfície." },
   { id: "meio",     label: "Meio de jogo", desc: "Bosses que pedem preparo, exploração das Caves e do oceano." },
   { id: "avancado", label: "Avançado", desc: "Ruins, Atrium e o início da história lunar." },
   { id: "endgame",  label: "Endgame",  desc: "Rifts, o ritual da Shrouded Queen e a missão do Wagstaff." }
 ];
 
-window.PROGRESSION = [
+export const PROGRESSION = [
   // Começo
   { id: "treeguard",          tier: "inicio" },
   { id: "spiderqueen",        tier: "inicio" },
