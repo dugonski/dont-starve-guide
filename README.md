@@ -5,7 +5,7 @@ Ferramenta de fã para acompanhar a progressão de bosses em *Don't Starve Toget
 ## Recursos
 - **Objetivos** (`#objetivos`): um diário em forma de livro para deixar aberto enquanto joga. Escolha até 3 bosses (pelo seletor ou pelo marcador nos cards e fichas); a página da esquerda mostra o próximo passo de cada um e os itens que faltam coletar, e a da direita traz o checklist completo do objetivo escolhido.
 - **Vários mundos**: cada save tem seu próprio progresso (criar, renomear, excluir).
-- **Estação atual**: destaca os bosses que aparecem nesta estação.
+- **Calendário do mundo**: digite o dia do relógio do jogo (ou use −1/+1) e o painel calcula a estação, quantos dias faltam para a próxima e lista os próximos eventos com os dias restantes: começo das estações, Loot Stash do Klaus, Deerclops, Moose/Goose, Antlion, Bearger, Lua Cheia, Lua Nova e o próximo ataque de Hounds (marque o dia do último ataque). Em **Ajustar** dá para mudar a estação inicial e a duração de cada estação, ou corrigir a estação atual. Sem dia, a estação continua sendo escolhida à mão. A estação atual destaca os bosses que aparecem nela.
 - **Progressão por fases** (Começo → Endgame) com pré-requisitos: bosses que dependem de outros ficam bloqueados até você derrotá-los.
 - **Filtro por missão** na Progressão: Todos, Missão Lunar, Missão das Sombras, Gigantes e Outros. As missões Lunar e das Sombras ganham paleta própria e enfeites com os itens característicos (grupos definidos em `src/data/progression.js`).
 - **Checklist por boss**: itens, requisitos e passos marcáveis, contador de kills e anotações.
@@ -24,8 +24,9 @@ npm run preview  # testa a versão de dist/
 
 ## Estrutura
 - `src/App.jsx`: estado do progresso, abas, filtros e busca.
-- `src/components/`: `Panel` (mundo, estação e coleção), `BossGrid` (cards), `BossSheet` (ficha do boss), `Quests` (missões da Pearl), `Goals` (diário de objetivos) e `common` (barra animada, retratos, ícones).
+- `src/components/`: `Panel` (mundo, calendário e coleção), `Calendar` (dia, estação e próximos eventos), `BossGrid` (cards), `BossSheet` (ficha do boss), `Quests` (missões da Pearl), `Goals` (diário de objetivos) e `common` (barra animada, retratos, ícones).
 - `src/lib.js`: regras de progresso, armazenamento no `localStorage` e exportar/importar.
+- `src/calendar.js`: cálculo da estação pelo dia e dos próximos eventos (dados em `src/data/calendar.js`).
 - `src/data/`: dados dos bosses, itens, progressão e missões.
 - `public/img/`: imagens (bosses, `items/` e `quest/`).
 
