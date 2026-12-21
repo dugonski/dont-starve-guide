@@ -41,6 +41,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var grid = $("grid"), tabs = $("tabs"), views = $("views"), filters = $("filters"), search = $("search");
   var count = $("count"), empty = $("empty"), sheet = $("sheet"), sheetBody = $("sheet-body"), panel = $("panel");
+  var quests = $("quests");
 
   var ui = { view: "progressao", cat: "all", status: "all", q: "", openId: null, animated: false };
 
@@ -66,6 +67,12 @@
     return w.bosses[id];
   }
   function peek(id) { return world().bosses[id] || { defeated: false, kills: 0, checks: {}, notes: "" }; }
+  function pearl() {
+    var w = world();
+    if (!w.pearl) w.pearl = { done: {}, trip: {} };
+    return w.pearl;
+  }
+  function pearlPeek() { return world().pearl || { done: {}, trip: {} }; }
 
   /* ================= Regras de progresso ================= */
   function itemsOf(b) {
@@ -214,7 +221,7 @@
   }
 
   /* ================= Abas e filtros ================= */
-  var VIEWS = [{ id: "progressao", label: "Progressão" }, { id: "categorias", label: "Categorias" }];
+  var VIEWS = [{ id: "progressao", label: "Progressão" }, { id: "categorias", label: "Categorias" }, { id: "missoes", label: "Missões da Pearl" }];
   var FILTERS = [{ id: "all", label: "Todos" }, { id: "disponivel", label: "Disponíveis" }, { id: "andamento", label: "Em andamento" },
     { id: "bloqueado", label: "Bloqueados" }, { id: "derrotado", label: "Derrotados" }];
 
@@ -222,7 +229,12 @@
     views.innerHTML = VIEWS.map(function (v) {
       return '<button class="tab" role="tab" data-view="' + v.id + '" aria-selected="' + (v.id === ui.view) + '">' + v.label + "</button>";
     }).join("");
+    var q = ui.view === "missoes";
     tabs.hidden = ui.view !== "categorias";
+    filters.hidden = count.hidden = grid.hidden = q;
+    quests.hidden = !q;
+    if (q) empty.hidden = true;
+    search.placeholder = q ? "Buscar missão ou item..." : "Buscar boss, item, lugar ou anotação...";
     tabs.innerHTML = window.CATEGORIES.map(function (c) {
       return '<button class="tab small" role="tab" data-cat="' + c.id + '" aria-selected="' + (c.id === ui.cat) + '">' + esc(c.label) + "</button>";
     }).join("");
@@ -266,6 +278,7 @@
   }
 
   function renderGrid() {
+    if (ui.view === "missoes") { renderQuests(); return; }
     var list = ORDERED.filter(visible), html = "", i = 0;
     if (ui.view === "progressao") {
       window.TIERS.forEach(function (t) {
@@ -294,6 +307,152 @@
     renderGrid();
     if (ui.openId && sheet.open) renderSheet(ui.openId, true);
   }
+
+
+  /* ================= Missões da Pearl ================= */
+  var P = window.PEARL;
+  var QUEST_BY_ID = {};
+  P.tasks.forEach(function (t) { QUEST_BY_ID[t.id] = t; });
+
+  function qIcon(icon, alt) {
+    return '<img src="assets/img/quest/' + icon + '.webp" alt="' + esc(alt || "") + '" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
+  }
+  function pearlState() {
+    var d = pearlPeek().done, n = 0;
+    P.tasks.forEach(function (t) { if (d[t.id]) n++; });
+    var house = !!(d.casa1 && d.casa2 && d.casa3);
+    return { count: n, level: Math.min(10, n), house: house, ready: n >= 10 && house };
+  }
+  function questLocked(t) { return t.after && !pearlPeek().done[t.after]; }
+  function questMatches(t) {
+    if (!ui.q) return true;
+    var names = [].concat.apply([], t.needs).concat(t.tools || []).map(function (o) { return o.name; });
+    var hay = norm([t.title, t.how, t.tip || "", t.repeat || ""].concat(names).join(" "));
+    return hay.indexOf(norm(ui.q)) >= 0;
+  }
+
+  function questCard(t) {
+    var done = !!pearlPeek().done[t.id], locked = questLocked(t) && !done;
+    var now = t.season && world().season === t.season && !done;
+    function chip(o) {
+      return '<span class="q-opt" title="' + esc(o.name) + '">' + qIcon(o.icon) + "<span>" + esc(o.name) +
+        (o.qty > 1 ? " <b>×" + o.qty + "</b>" : "") + "</span></span>";
+    }
+    // grupos ligados por "+" (todos necessários); dentro do grupo, "ou" (basta um)
+    var needs = t.needs.map(function (row) {
+      return '<div class="q-row">' + row.map(function (o, i) { return (i ? '<span class="q-or">ou</span>' : "") + chip(o); }).join("") + "</div>";
+    }).join('<span class="q-plus" aria-label="e">+</span>');
+    var onlyAlts = t.needs.length === 1 && t.needs[0].length > 1;
+    var tools = t.tools ? '<p class="q-mode small">Ajuda:</p><div class="q-opts tools">' + t.tools.map(chip).join("") + "</div>" : "";
+    return '<article class="quest' + (done ? " done" : "") + (locked ? " locked" : "") + (now ? " now" : "") + '" data-quest-card="' + t.id + '">' +
+      '<header class="q-head"><span class="q-icon">' + qIcon(t.icon, t.title) + "</span>" +
+        "<div><h3>" + esc(t.title) + "</h3>" +
+        '<div class="tags"><span class="tag">' + (t.once ? "Uma vez" : "Repetível") + "</span>" +
+          (t.season ? '<span class="tag season-' + t.season.toLowerCase() + '">' + esc(t.season) + "</span>" : "") +
+          (now ? '<span class="tag now-tag">Nesta estação!</span>' : "") + "</div></div>" +
+        '<label class="q-check" title="' + (locked ? "Faça a etapa anterior antes" : "Marcar como feita") + '">' +
+          '<input type="checkbox" data-quest="' + t.id + '"' + (done ? " checked" : "") + (locked ? " disabled" : "") + ">" +
+          '<span class="box" aria-hidden="true"></span><span class="visually-hidden">Feita</span></label>' +
+      "</header>" +
+      (locked ? '<p class="lock-note">🔒 Faça antes: ' + esc(QUEST_BY_ID[t.after].title) + "</p>" : "") +
+      '<p class="q-mode">' + (onlyAlts ? "Qualquer uma destas opções:" : (t.needs.length > 1 ? "Precisa de tudo:" : "Precisa de:")) + "</p>" +
+      '<div class="q-opts">' + needs + "</div>" + tools +
+      '<p class="q-how">' + esc(t.how) + "</p>" +
+      (t.repeat ? '<p class="q-note">↻ ' + esc(t.repeat) + "</p>" : "") +
+      (t.tip ? '<p class="q-tip">💡 ' + esc(t.tip) + "</p>" : "") +
+      "</article>";
+  }
+
+  function renderQuests() {
+    var st = pearlState(), d = pearlPeek(), trip = d.trip;
+    var name = st.level >= 8 ? "Pearl" : "Crabby Hermit";
+    var left = Math.max(0, 10 - st.count);
+    var goal;
+    if (st.ready) {
+      goal = '<p class="q-goal ok">' + qIcon("pearlspearl") + "<span><b>Pearl's Pearl conquistada!</b> Agora dá para enfrentar o Crab King. " +
+        '<button class="mini-btn" data-open="crabking">Ver Crab King →</button></span></p>';
+    } else if (st.count >= 10) {
+      goal = '<p class="q-goal warn">' + qIcon("hermithome") + "<span>Amizade no máximo! Termine as reformas da <b>Hermit Home</b> para receber a Pearl's Pearl.</span></p>";
+    } else {
+      goal = '<p class="q-goal">' + qIcon("pearlspearl") + "<span>Falta" + (left === 1 ? "" : "m") + " <b>" + left + "</b> tarefa" + (left === 1 ? "" : "s") +
+        " para a Pearl's Pearl" + (st.house ? "." : " (incluindo as reformas da Hermit Home).") + "</span></p>";
+    }
+
+    var levels = P.levels.map(function (l) {
+      return '<li class="lv' + (st.level >= l.lv ? " got" : "") + (st.level + 1 === l.lv ? " next" : "") + '">' +
+        '<span class="lv-n">' + l.lv + "</span>" + qIcon(l.icon) + "<p>" + esc(l.text) + "</p></li>";
+    }).join("");
+
+    var groups = P.groups.map(function (g) {
+      var all = P.tasks.filter(function (t) { return t.group === g.id; });
+      var shown = all.filter(questMatches);
+      if (!shown.length) return "";
+      var n = all.filter(function (t) { return d.done[t.id]; }).length;
+      return '<section class="tier"><header class="tier-head"><h2>' + esc(g.label) + "</h2><p>" + esc(g.desc) + "</p>" +
+        '<div class="tier-progress">' + bar(n, all.length, "", "qg:" + g.id) + "<b>" + n + "/" + all.length + "</b></div></header>" +
+        '<div class="quest-grid">' + shown.map(questCard).join("") + "</div></section>";
+    }).join("");
+
+    var tripN = P.trip.items.filter(function (_, i) { return trip[i]; }).length;
+    var tripList = P.trip.items.map(function (it, i) {
+      var on = !!trip[i];
+      return '<li class="check' + (on ? " on" : "") + '"><label><input type="checkbox" data-trip="' + i + '"' + (on ? " checked" : "") + '>' +
+        '<span class="box" aria-hidden="true"></span>' + qIcon(it.icon) + "<span>" + esc(it.name) + " <b>×" + it.qty + "</b></span></label></li>";
+    }).join("");
+
+    var dec = P.decoration;
+    var decHtml = '<details class="q-extra"><summary>Depois do Lunar Rift: Decoração do território da Pearl</summary>' +
+      "<p>" + esc(dec.intro) + "</p>" +
+      '<h3>O que cada pontuação libera</h3><ul class="q-list">' + dec.rewards.map(function (r) {
+        return "<li>" + qIcon(r.icon) + '<b class="pts">' + r.pts + "</b><span>" + esc(r.text) + "</span></li>";
+      }).join("") + "</ul>" +
+      '<h3>Principais fontes de pontos</h3><ul class="q-list">' + dec.sources.map(function (r) {
+        return "<li>" + qIcon(r.icon) + '<span>' + esc(r.text) + '</span><b class="pts">+' + esc(r.pts) + "</b></li>";
+      }).join("") + "</ul>" +
+      '<p class="q-note">⚠ ' + esc(dec.penalties) + "</p></details>";
+
+    quests.innerHTML =
+      '<section class="pearl-hero">' +
+        '<figure class="portrait big">' + qIcon("pearl", "Pearl") + "</figure>" +
+        '<div class="pearl-info"><h2>' + esc(name) + (name !== "Crabby Hermit" ? ' <small>(Crabby Hermit)</small>' : "") + "</h2>" +
+          "<p>" + esc(P.intro) + "</p>" +
+          '<div class="pearl-meter"><span>Amizade</span>' + bar(st.level, 10, "lg", "pearl") + "<b>Nível " + st.level + "/10</b></div>" +
+          goal +
+          '<p class="q-note">📍 ' + esc(P.where) + "</p>" +
+        "</div>" +
+      "</section>" +
+      '<section class="tier"><header class="tier-head"><h2>Recompensas por nível</h2><p>' + esc(P.levelNote) + "</p></header>" +
+        '<ol class="levels">' + levels + "</ol></section>" +
+      (groups || '<p class="empty">Nenhuma missão com esse nome.</p>') +
+      '<section class="tier"><header class="tier-head"><h2>Lista para uma viagem</h2><p>' + esc(P.trip.desc) + "</p>" +
+        '<div class="tier-progress">' + bar(tripN, P.trip.items.length, "", "trip") + "<b>" + tripN + "/" + P.trip.items.length + "</b></div></header>" +
+        '<div class="trip-box"><ul class="checklist trip">' + tripList + "</ul>" +
+        '<button class="mini-btn" data-act="clear-trip">Desmarcar lista</button></div></section>' +
+      decHtml;
+    animateBars(quests);
+  }
+
+  quests.addEventListener("change", function (e) {
+    var q = e.target.closest("[data-quest]"), tr = e.target.closest("[data-trip]");
+    if (q) {
+      var p = pearl();
+      if (q.checked) p.done[q.dataset.quest] = true;
+      else {
+        delete p.done[q.dataset.quest];
+        // desfazer uma reforma desfaz as seguintes
+        P.tasks.forEach(function (t) { if (t.after && !p.done[t.after]) delete p.done[t.id]; });
+      }
+    } else if (tr) {
+      var pt = pearl();
+      if (tr.checked) pt.trip[tr.dataset.trip] = true; else delete pt.trip[tr.dataset.trip];
+    } else return;
+    save(); renderQuests();
+  });
+  quests.addEventListener("click", function (e) {
+    var o = e.target.closest("[data-open]");
+    if (o) { openBoss(o.dataset.open); return; }
+    if (e.target.closest('[data-act="clear-trip"]')) { pearl().trip = {}; save(); renderQuests(); }
+  });
 
   /* ================= Ficha (checklist do boss) ================= */
   function checkRow(b, key, text, extraClass) {
@@ -405,6 +564,7 @@
     } else if (act === "reset") {
       if (!confirm('Zerar todo o progresso do mundo "' + w.name + '"?')) return;
       w.bosses = {};
+      w.pearl = { done: {}, trip: {} };
     } else if (act === "export") {
       download("dst-progresso-" + slug(w.name) + ".json", { app: "dst-boss-checklist", version: 1, world: w });
       return;
@@ -431,6 +591,12 @@
           Object.keys(s.checks || {}).forEach(function (k) { if (s.checks[k] === true) checks[k] = true; });
           clean.bosses[id] = { defeated: !!s.defeated, kills: Math.max(0, parseInt(s.kills, 10) || 0), checks: checks, notes: String(s.notes || "").slice(0, 2000) };
         });
+        if (w.pearl && typeof w.pearl === "object") {
+          var pd = {}, pt = {};
+          Object.keys(w.pearl.done || {}).forEach(function (k) { if (QUEST_BY_ID[k] && w.pearl.done[k] === true) pd[k] = true; });
+          Object.keys(w.pearl.trip || {}).forEach(function (k) { if (/^\d+$/.test(k) && w.pearl.trip[k] === true) pt[k] = true; });
+          clean.pearl = { done: pd, trip: pt };
+        }
         var id = "w" + Date.now();
         store.worlds[id] = clean;
         store.current = id;
@@ -458,6 +624,7 @@
     var t = e.target.closest("[data-view]");
     if (!t) return;
     ui.view = t.dataset.view; renderControls(); renderGrid();
+    history.replaceState(null, "", location.pathname + location.search + (ui.view === "missoes" ? "#missoes" : ""));
   });
   tabs.addEventListener("click", function (e) {
     var t = e.target.closest("[data-cat]");
@@ -523,5 +690,6 @@
   });
 
   renderAll();
-  if (location.hash) openBoss(location.hash.slice(1));
+  if (location.hash === "#missoes") { ui.view = "missoes"; renderControls(); renderGrid(); }
+  else if (location.hash) openBoss(location.hash.slice(1));
 })();

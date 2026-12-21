@@ -180,7 +180,7 @@ main {
   animation: drop-in .45s both;
   animation-delay: var(--delay, 0s);
 }
-.card::before {
+.card::before, .quest::before, .pearl-hero::before, .trip-box::before {
   /* borda rabiscada */
   content: "";
   position: absolute;
@@ -887,3 +887,162 @@ label.item-card:hover { background: rgba(255,255,255,.45); }
 }
 
 [hidden]{display:none !important}
+
+/* ================= Missões da Pearl ================= */
+.quests { margin-top: 18px; }
+.quest, .pearl-hero, .trip-box {
+  position: relative;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255,255,255,.25), transparent 50%),
+    radial-gradient(circle at 80% 90%, rgba(120, 80, 30, .35), transparent 55%),
+    var(--paper);
+  box-shadow: inset 0 0 26px rgba(110, 70, 25, .75), 5px 7px 0 rgba(0,0,0,.6);
+}
+.quest img, .pearl-hero img, .trip-box img, .levels img, .q-extra img { image-rendering: auto; }
+
+/* topo com a Pearl */
+.pearl-hero { display: flex; gap: 24px; align-items: center; padding: 26px 28px; margin-bottom: 34px; }
+.pearl-hero .portrait.big { display: grid; place-items: center; }
+.pearl-hero .portrait.big img { max-width: 92%; max-height: 180px; object-fit: contain; }
+.pearl-info { flex: 1; min-width: 0; }
+.pearl-info h2 { margin: 0 0 6px; font-size: 2rem; }
+.pearl-info h2 small { font-size: .9rem; color: var(--ink-soft); font-family: "IM Fell English", serif; font-style: italic; }
+.pearl-info > p { margin: 0 0 12px; }
+.pearl-meter { display: flex; align-items: center; gap: 12px; margin: 8px 0 12px; }
+.pearl-meter span { font-family: "IM Fell English SC", serif; font-size: 1.1rem; }
+.pearl-meter .bar { flex: 1; }
+.pearl-meter b { font-family: "IM Fell English SC", serif; font-size: 1.15rem; color: var(--blood); white-space: nowrap; }
+.q-goal { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 8px 12px; border: 2px dashed var(--ink-soft); border-radius: 10px 4px 10px 4px; }
+.q-goal img { width: 40px; height: 40px; object-fit: contain; flex: none; }
+.q-goal.ok { border-style: solid; border-color: var(--spring); background: rgba(110,154,76,.18); }
+.q-goal.warn { border-color: var(--summer); background: rgba(201,131,46,.15); }
+.q-goal .mini-btn { margin-left: 6px; }
+
+/* trilha de níveis */
+.levels {
+  list-style: none; padding: 0; margin: 0 0 34px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px;
+}
+.levels .lv {
+  position: relative;
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center;
+  padding: 10px 12px;
+  border: 2px solid var(--paper-edge);
+  border-radius: 12px 4px 12px 4px;
+  background: rgba(232, 214, 168, .07);
+  color: var(--paper-dark);
+  transition: background .4s, color .4s, border-color .4s;
+}
+.levels .lv img { width: 36px; height: 36px; object-fit: contain; filter: grayscale(1) opacity(.55); transition: filter .4s; }
+.levels .lv p { grid-column: 1 / -1; margin: 0; font-size: .86rem; line-height: 1.3; }
+.lv-n {
+  position: absolute; top: -10px; right: -8px;
+  width: 28px; height: 28px; display: grid; place-items: center;
+  font-family: "IM Fell English SC", serif; font-weight: bold;
+  border: 2px solid var(--paper-edge); border-radius: 50%;
+  background: var(--night-2); color: var(--paper-dark);
+}
+.levels .lv.got { background: var(--paper); color: var(--ink); border-color: var(--ink); }
+.levels .lv.got img { filter: none; }
+.levels .lv.got .lv-n { background: var(--blood); color: var(--paper); border-color: var(--ink); }
+.levels .lv.next { border-style: dashed; border-color: var(--gold); color: var(--paper); }
+
+/* cards de missão */
+.quest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; margin-bottom: 38px; }
+.quest { padding: 20px 20px 16px; transition: transform .2s, opacity .3s; }
+.quest:hover { transform: translateY(-3px); }
+.q-head { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+.q-icon {
+  width: 58px; height: 58px; display: grid; place-items: center;
+  border: 2px solid var(--ink); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.5), rgba(120,80,30,.2));
+}
+.q-icon img { width: 44px; height: 44px; object-fit: contain; }
+.q-head h3 { margin: 0 0 4px; font-family: "IM Fell English SC", serif; font-size: 1.2rem; line-height: 1.15; }
+.q-head .tags { margin: 0; }
+.q-check { position: relative; cursor: pointer; }
+.q-check input { position: absolute; opacity: 0; pointer-events: none; }
+.q-check .box {
+  width: 38px; height: 38px; display: grid; place-items: center;
+  border: 3px solid var(--ink); border-radius: 5px 12px 5px 12px;
+  background: rgba(255,255,255,.45);
+  box-shadow: 2px 2px 0 rgba(0,0,0,.35);
+  transition: transform .15s;
+}
+.q-check:hover .box { transform: scale(1.08); }
+.q-check input:checked + .box::after { content: "✔"; color: var(--blood); font-size: 1.7rem; line-height: 1; animation: tick-pop .3s ease-out; }
+.q-check input:focus-visible + .box { outline: 3px solid var(--gold); outline-offset: 2px; }
+.q-check input:disabled + .box { opacity: .4; cursor: not-allowed; }
+@keyframes tick-pop { from { transform: scale(0) rotate(-30deg); } to { transform: scale(1) rotate(0); } }
+
+.q-mode { margin: 12px 0 6px; font-family: "IM Fell English SC", serif; color: var(--blood); font-size: .95rem; }
+.q-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.q-opt {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px 3px 4px;
+  border: 1.5px solid var(--ink-soft); border-radius: 18px 6px 18px 6px;
+  background: rgba(255,255,255,.35);
+  font-size: .9rem; line-height: 1.15;
+}
+.q-opt img { width: 30px; height: 30px; object-fit: contain; }
+.q-opt b { color: var(--blood); }
+.q-or { font-style: italic; color: var(--ink-soft); font-size: .85rem; }
+.q-how { margin: 10px 0 0; }
+.q-note, .q-tip { margin: 8px 0 0; font-size: .9rem; color: var(--ink-soft); }
+.q-tip { font-style: italic; }
+.pearl-info .q-note { margin: 0; }
+
+.quest.done { opacity: .78; padding-bottom: 54px; }
+.quest.done::after {
+  content: "FEITA";
+  position: absolute; bottom: 14px; right: 16px;
+  font-family: "Grenze Gotisch", serif; font-size: 1.5rem; letter-spacing: 2px;
+  color: rgba(110, 154, 76, .85);
+  border: 3px solid rgba(110, 154, 76, .85); border-radius: 6px;
+  padding: 0 8px;
+  transform: rotate(-10deg);
+  pointer-events: none;
+  animation: stamp .35s ease-out;
+}
+.quest.done h3 { text-decoration: line-through; text-decoration-color: rgba(140, 28, 19, .6); }
+.quest.locked { filter: grayscale(.8); opacity: .7; }
+.quest.now { box-shadow: inset 0 0 26px rgba(110, 70, 25, .75), 5px 7px 0 rgba(0,0,0,.6), 0 0 0 3px var(--gold); }
+@keyframes stamp { from { transform: rotate(-10deg) scale(2); opacity: 0; } to { transform: rotate(-10deg) scale(1); opacity: 1; } }
+
+/* lista da viagem */
+.trip-box { padding: 22px 24px; margin-bottom: 34px; }
+.checklist.trip { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px 14px; margin: 0 0 12px; }
+.checklist.trip .check label { grid-template-columns: auto auto 1fr; align-items: center; }
+.checklist.trip .check .box { margin-top: 0; }
+.checklist.trip img { width: 30px; height: 30px; object-fit: contain; }
+.checklist.trip b { color: var(--blood); }
+
+/* decoração (referência) */
+.q-extra {
+  margin: 0 0 30px; padding: 14px 20px;
+  border: 2px solid var(--paper-edge); border-radius: 12px 4px 12px 4px;
+  background: rgba(232, 214, 168, .06); color: var(--paper);
+}
+.q-extra summary { cursor: pointer; font-family: "IM Fell English SC", serif; font-size: 1.2rem; color: var(--gold); }
+.q-extra h3 { color: var(--gold); margin: 16px 0 8px; }
+.q-extra .q-note { color: var(--paper-dark); }
+.q-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px 18px; }
+.q-list li { display: grid; grid-template-columns: 34px auto 1fr; gap: 8px; align-items: center; }
+.q-list li img { width: 34px; height: 34px; object-fit: contain; }
+.q-list .pts { font-family: "IM Fell English SC", serif; color: var(--gold); min-width: 2ch; text-align: right; }
+.q-list li:has(span + .pts) { grid-template-columns: 34px 1fr auto; }
+
+@media (max-width: 640px) {
+  .pearl-hero { flex-direction: column; padding: 22px 18px; }
+  .pearl-hero .portrait.big { width: 100%; height: 170px; }
+  .quest-grid { grid-template-columns: 1fr; }
+  .quest.done::after { font-size: 1.2rem; }
+}
+.q-opts { flex-direction: column; align-items: flex-start; gap: 4px; }
+.q-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.q-plus { font-family: "IM Fell English SC", serif; font-weight: bold; color: var(--blood); font-size: 1.15rem; line-height: 1; padding-left: 12px; }
+.q-mode.small { margin-top: 10px; font-size: .85rem; color: var(--ink-soft); }
+.q-opts.tools { flex-direction: row; flex-wrap: wrap; }
+.q-opts.tools .q-opt { background: transparent; border-style: dashed; font-size: .85rem; }
+.q-opts.tools .q-opt img { width: 24px; height: 24px; }
