@@ -41,9 +41,10 @@
   var $ = function (id) { return document.getElementById(id); };
   var grid = $("grid"), tabs = $("tabs"), views = $("views"), filters = $("filters"), search = $("search");
   var count = $("count"), empty = $("empty"), sheet = $("sheet"), sheetBody = $("sheet-body"), panel = $("panel");
-  var quests = $("quests");
+  var quests = $("quests"), goalsEl = $("goals");
+  var hero = document.querySelector(".hero"), searchLabel = document.querySelector(".search"), mainEl = document.querySelector("main");
 
-  var ui = { view: "progressao", cat: "all", status: "all", q: "", openId: null, animated: false };
+  var ui = { view: "progressao", cat: "all", status: "all", q: "", openId: null, animated: false, goalSel: null };
 
   /* ================= Armazenamento (localStorage) ================= */
   function newWorld(name) { return { name: name, season: "", bosses: {} }; }
@@ -73,6 +74,27 @@
     return w.pearl;
   }
   function pearlPeek() { return world().pearl || { done: {}, trip: {} }; }
+
+  /* ================= Objetivos (até 3 bosses por mundo) ================= */
+  var MAX_GOALS = 3;
+  function goalsOf() { return (world().goals || []).filter(function (id) { return BY_ID[id]; }); }
+  function toggleGoal(id) {
+    var g = goalsOf(), i = g.indexOf(id);
+    if (i >= 0) g.splice(i, 1);
+    else if (g.length < MAX_GOALS) { g.push(id); ui.goalSel = id; }
+    else return;
+    world().goals = g;
+    save(); renderAll();
+  }
+  // Botão com o marcador de livro (fita) para marcar/desmarcar um boss como objetivo
+  function goalBtn(id, label) {
+    var g = goalsOf(), on = g.indexOf(id) >= 0, off = !on && g.length >= MAX_GOALS;
+    return '<button class="goal-btn' + (on ? " on" : "") + '" data-goal="' + id + '" aria-pressed="' + on + '"' + (off ? " disabled" : "") +
+      ' title="' + (on ? "Tirar dos objetivos" : off ? "Você já tem " + MAX_GOALS + " objetivos" : "Marcar como objetivo") + '">' +
+      '<svg class="mark" viewBox="0 0 14 18" aria-hidden="true"><path d="M2 2h10v14l-5-4-5 4z"/></svg>' +
+      (label ? "<span>" + (on ? "Objetivo" : "Marcar como objetivo") + "</span>" : '<span class="visually-hidden">Objetivo</span>') +
+      "</button>";
+  }
 
   /* ================= Regras de progresso ================= */
   function itemsOf(b) {
@@ -220,7 +242,8 @@
   }
 
   /* ================= Abas e filtros ================= */
-  var VIEWS = [{ id: "progressao", label: "Progressão" }, { id: "categorias", label: "Categorias" }, { id: "missoes", label: "Missões da Pearl" }];
+  var VIEWS = [{ id: "objetivos", label: "Objetivos" }, { id: "progressao", label: "Progressão" }, { id: "categorias", label: "Categorias" }, { id: "missoes", label: "Missões da Pearl" }];
+  var HASH_VIEWS = ["objetivos", "missoes"]; // abas com endereço próprio
   var FILTERS = [{ id: "all", label: "Todos" }, { id: "disponivel", label: "Disponíveis" }, { id: "andamento", label: "Em andamento" },
     { id: "bloqueado", label: "Bloqueados" }, { id: "derrotado", label: "Derrotados" }];
 
@@ -228,11 +251,15 @@
     views.innerHTML = VIEWS.map(function (v) {
       return '<button class="tab" role="tab" data-view="' + v.id + '" aria-selected="' + (v.id === ui.view) + '">' + v.label + "</button>";
     }).join("");
-    var q = ui.view === "missoes";
+    var q = ui.view === "missoes", g = ui.view === "objetivos";
     tabs.hidden = ui.view !== "categorias";
-    filters.hidden = count.hidden = grid.hidden = q;
+    filters.hidden = count.hidden = grid.hidden = q || g;
     quests.hidden = !q;
-    if (q) empty.hidden = true;
+    // Objetivos é a tela para deixar aberta: some o cabeçalho, o painel e a busca
+    goalsEl.hidden = !g;
+    hero.hidden = panel.hidden = searchLabel.hidden = g;
+    mainEl.classList.toggle("focus", g);
+    if (q || g) empty.hidden = true;
     search.placeholder = q ? "Buscar missão ou item..." : "Buscar boss, item, lugar ou anotação...";
     tabs.innerHTML = window.CATEGORIES.map(function (c) {
       return '<button class="tab small" role="tab" data-cat="' + c.id + '" aria-selected="' + (c.id === ui.cat) + '">' + esc(c.label) + "</button>";
@@ -263,6 +290,7 @@
         '<div class="card-foot">' +
           '<button class="defeat-btn' + (bpd.defeated ? " on" : "") + '" data-defeat="' + b.id + '" aria-pressed="' + bpd.defeated + '">' +
             (bpd.defeated ? "Derrotado" : "Derrotei") + "</button>" +
+          goalBtn(b.id, false) +
           '<span class="more">Abrir</span>' +
         "</div>" +
       "</article>"
@@ -278,6 +306,7 @@
 
   function renderGrid() {
     if (ui.view === "missoes") { renderQuests(); return; }
+    if (ui.view === "objetivos") { renderGoals(); return; }
     var list = ORDERED.filter(visible), html = "", i = 0;
     if (ui.view === "progressao") {
       window.TIERS.forEach(function (t) {
@@ -453,6 +482,156 @@
     if (e.target.closest('[data-act="clear-trip"]')) { pearl().trip = {}; save(); renderQuests(); }
   });
 
+  /* ================= Objetivos: diário em forma de livro ================= */
+  // Próxima coisa a fazer: primeiro item, requisito ou passo ainda não marcado
+  function nextStep(b) {
+    var p = peek(b.id), i;
+    if (p.defeated) return "Derrotado. Pode trocar por outro objetivo.";
+    var items = itemsOf(b);
+    for (i = 0; i < items.length; i++) if (!p.checks["i:" + items[i].id]) return "Conseguir " + items[i].name;
+    for (i = 0; i < b.requirements.length; i++) if (!p.checks["r" + i]) return b.requirements[i];
+    for (i = 0; i < b.steps.length; i++) if (!p.checks["s" + i]) return b.steps[i];
+    return "Tudo marcado, já pode invocar.";
+  }
+  function goalCheck(b, key, inner) {
+    var on = !!peek(b.id).checks[key];
+    return '<li class="check' + (on ? " on" : "") + '"><label><input type="checkbox" data-check="' + key + '" data-boss="' + b.id + '"' +
+      (on ? " checked" : "") + '><span class="box" aria-hidden="true"></span>' + inner + "</label></li>";
+  }
+  function goalItem(it, note) {
+    return '<span class="goal-item">' + itemIcon(it) + "<span><b>" + esc(it.name) + "</b> <small>" + esc(note) + "</small></span></span>";
+  }
+
+  function renderGoals() {
+    var goals = goalsOf();
+    var sel = goals.indexOf(ui.goalSel) >= 0 ? ui.goalSel : (goals[0] || null);
+    ui.goalSel = sel;
+
+    var marks = goals.map(function (id, i) {
+      return '<span class="book-mark m' + i + (id === sel ? " sel" : "") + '"></span>';
+    }).join("");
+
+    var rows = goals.map(function (id, i) {
+      var b = BY_ID[id], st = status(b), pr = progress(b), miss = missingPrereqs(b);
+      return '<li class="goal-row st-' + st + (id === sel ? " sel" : "") + '">' +
+        '<button class="goal-main" data-sel="' + id + '" aria-pressed="' + (id === sel) + '">' +
+          '<span class="goal-slot-n">' + (i + 1) + "</span>" +
+          '<img src="assets/img/' + id + '.webp" alt="" loading="lazy">' +
+          '<span class="goal-text"><b>' + esc(b.name) + "</b>" +
+            '<small class="goal-status">' + STATUS_LABEL[st] + ", " + pr.done + " de " + pr.total + "</small>" +
+            bar(pr.done, pr.total, "", "goal:" + id) +
+            (miss.length
+              ? '<small class="goal-next lock"><b>Derrote antes:</b> ' + esc(namesOf(miss).join(", ")) + "</small>"
+              : '<small class="goal-next"><b>Próximo:</b> ' + esc(nextStep(b)) + "</small>") +
+          "</span></button>" +
+        '<button class="goal-x" data-remove="' + id + '" title="Tirar ' + esc(b.name) + ' dos objetivos" aria-label="Tirar ' + esc(b.name) + ' dos objetivos">✕</button>' +
+        "</li>";
+    }).join("");
+
+    var picker = "";
+    if (goals.length < MAX_GOALS) {
+      picker = '<label class="goal-picker"><span class="goal-slot-n">+</span><select class="goal-pick" aria-label="Adicionar objetivo">' +
+        '<option value="">Escolher um boss para o objetivo...</option>' +
+        window.TIERS.map(function (t) {
+          var list = ORDERED.filter(function (b) {
+            return PROG[b.id] && PROG[b.id].tier === t.id && goals.indexOf(b.id) < 0 && status(b) !== "derrotado";
+          });
+          if (!list.length) return "";
+          return '<optgroup label="' + esc(t.label) + '">' + list.map(function (b) {
+            return '<option value="' + b.id + '">' + esc(b.name) + (status(b) === "bloqueado" ? " (bloqueado)" : "") + "</option>";
+          }).join("") + "</optgroup>";
+        }).join("") + "</select></label>";
+    }
+
+    // Itens que faltam, somando os objetivos ainda não derrotados
+    var gather = [], byItem = {};
+    goals.forEach(function (id) {
+      var b = BY_ID[id], p = peek(id);
+      if (p.defeated) return;
+      itemsOf(b).forEach(function (it) {
+        if (p.checks["i:" + it.id]) return;
+        if (!byItem[it.id]) gather.push(byItem[it.id] = { it: it, bosses: [] });
+        byItem[it.id].bosses.push(b);
+      });
+    });
+    var gatherHtml = gather.length ? '<h3 class="page-sub">Para coletar</h3><ul class="checklist gather">' + gather.map(function (g) {
+      return '<li class="check"><label><input type="checkbox" data-gather="' + g.it.id + '" data-bosses="' + g.bosses.map(function (b) { return b.id; }).join(",") + '">' +
+        '<span class="box" aria-hidden="true"></span>' + goalItem(g.it, "para " + g.bosses.map(function (b) { return b.name; }).join(", ")) + "</label></li>";
+    }).join("") + "</ul>" : "";
+
+    var right;
+    if (sel) {
+      var b = BY_ID[sel], p = peek(sel), st = status(b), pr = progress(b), miss = missingPrereqs(b);
+      var prereqs = PROG[sel] ? PROG[sel].prereqs : [];
+      var items = itemsOf(b);
+      right =
+        '<div class="goal-head">' + portrait(b) + "<div>" +
+          "<h2>" + esc(b.name) + "</h2>" +
+          '<p class="hp"><span aria-hidden="true">♥</span> ' + esc(b.hp) + " de vida</p>" +
+          '<p class="status-line st-' + st + '">' + STATUS_LABEL[st] + "</p>" +
+          '<button class="defeat-btn' + (p.defeated ? " on" : "") + '" data-defeat="' + sel + '" aria-pressed="' + p.defeated + '">' + (p.defeated ? "Derrotado" : "Derrotei") + "</button>" +
+        "</div></div>" +
+        '<dl class="goal-facts"><dt>Onde</dt><dd>' + esc(b.where) + "</dd><dt>Quando</dt><dd>" + esc(b.when) + "</dd></dl>" +
+        (prereqs.length ? '<div class="prereqs' + (miss.length ? " missing" : "") + '"><b>Antes:</b> ' + prereqs.map(function (pid) {
+          return '<button class="prereq' + (peek(pid).defeated ? " ok" : "") + '" data-open="' + pid + '">' + esc(BY_ID[pid].name) + "</button>";
+        }).join("") + "</div>" : "") +
+        '<div class="sheet-progress goal-progress"><span>Checklist</span>' + bar(pr.done, pr.total, "lg", "goald:" + sel) + "<b>" + pr.done + "/" + pr.total + "</b></div>" +
+        (items.length ? '<h3>Itens</h3><ul class="checklist goal-items">' + items.map(function (it) {
+          return goalCheck(b, "i:" + it.id, goalItem(it, it.desc));
+        }).join("") + "</ul>" : "") +
+        '<h3>Requisitos</h3><ul class="checklist">' + b.requirements.map(function (r, i) { return goalCheck(b, "r" + i, "<span>" + esc(r) + "</span>"); }).join("") + "</ul>" +
+        '<h3>Como sumonar</h3><ol class="checklist steps">' + b.steps.map(function (s, i) { return goalCheck(b, "s" + i, "<span>" + esc(s) + "</span>"); }).join("") + "</ol>" +
+        (b.tip ? '<p class="tip">' + esc(b.tip) + "</p>" : "") +
+        '<h3>Anotações</h3><textarea class="notes" data-notes="' + sel + '" rows="3" placeholder="Ex.: Loot Stash perto da base, ao norte do pântano...">' + esc(p.notes || "") + "</textarea>" +
+        '<p class="goal-more"><button class="mini-btn" data-open="' + sel + '">Abrir ficha completa</button></p>';
+    } else {
+      right = '<div class="page-empty"><p><em>Escolha um objetivo para ver os requisitos dele aqui.</em></p></div>';
+    }
+
+    goalsEl.innerHTML =
+      '<div class="book-marks" aria-hidden="true">' + marks + "</div>" +
+      '<div class="book-spread">' +
+        '<section class="page page-left">' +
+          '<header class="page-head"><h2>Diário de objetivos</h2><p>' + esc(world().name) + "</p></header>" +
+          '<ol class="goal-list">' + rows + "</ol>" + picker +
+          (goals.length ? "" : '<p class="page-hint">Escolha até três bosses que você quer enfrentar. Também dá para usar o marcador que aparece nos cards e nas fichas.</p>') +
+          gatherHtml +
+          '<p class="page-n">i</p>' +
+        "</section>" +
+        '<section class="page page-right">' + right + '<p class="page-n">ii</p></section>' +
+      "</div>";
+    animateBars(goalsEl);
+  }
+
+  goalsEl.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.classList.contains("goal-pick")) {
+      if (t.value) toggleGoal(t.value);
+      return;
+    }
+    if (t.dataset.check && t.dataset.boss) {
+      var p = bp(t.dataset.boss);
+      if (t.checked) p.checks[t.dataset.check] = true; else delete p.checks[t.dataset.check];
+    } else if (t.dataset.gather) {
+      // marca o item em todos os objetivos que precisam dele
+      t.dataset.bosses.split(",").forEach(function (id) { bp(id).checks["i:" + t.dataset.gather] = true; });
+    } else return;
+    save(); renderAll();
+  });
+  goalsEl.addEventListener("click", function (e) {
+    var t;
+    if ((t = e.target.closest("[data-sel]"))) { ui.goalSel = t.dataset.sel; renderGoals(); return; }
+    if ((t = e.target.closest("[data-remove]"))) { toggleGoal(t.dataset.remove); return; }
+    if ((t = e.target.closest("[data-defeat]"))) { toggleDefeat(t.dataset.defeat); return; }
+    if ((t = e.target.closest("[data-open]"))) openBoss(t.dataset.open);
+  });
+  goalsEl.addEventListener("input", function (e) {
+    var id = e.target.dataset && e.target.dataset.notes;
+    if (!id) return;
+    bp(id).notes = e.target.value.slice(0, 2000);
+    save();
+  });
+
   /* ================= Ficha (checklist do boss) ================= */
   function checkRow(b, key, text, extraClass) {
     var on = !!peek(b.id).checks[key];
@@ -481,7 +660,7 @@
               '<button class="kill-btn" data-kill="-1" aria-label="Diminuir vitórias">−</button>' +
               "<b>" + (p.kills || 0) + "</b><small>vitória" + (p.kills === 1 ? "" : "s") + "</small>" +
               '<button class="kill-btn" data-kill="1" aria-label="Somar vitória">+</button>' +
-            "</span>" +
+            "</span>" + goalBtn(id, true) +
           "</div>" +
         "</div>" +
       "</div>" +
@@ -564,6 +743,7 @@
       if (!confirm('Zerar todo o progresso do mundo "' + w.name + '"?')) return;
       w.bosses = {};
       w.pearl = { done: {}, trip: {} };
+      w.goals = [];
     } else if (act === "export") {
       download("dst-progresso-" + slug(w.name) + ".json", { app: "dst-boss-checklist", version: 1, world: w });
       return;
@@ -596,6 +776,9 @@
           Object.keys(w.pearl.trip || {}).forEach(function (k) { if (/^\d+$/.test(k) && w.pearl.trip[k] === true) pt[k] = true; });
           clean.pearl = { done: pd, trip: pt };
         }
+        if (Array.isArray(w.goals)) {
+          clean.goals = w.goals.filter(function (g, i) { return BY_ID[g] && w.goals.indexOf(g) === i; }).slice(0, MAX_GOALS);
+        }
         var id = "w" + Date.now();
         store.worlds[id] = clean;
         store.current = id;
@@ -623,7 +806,7 @@
     var t = e.target.closest("[data-view]");
     if (!t) return;
     ui.view = t.dataset.view; renderControls(); renderGrid();
-    history.replaceState(null, "", location.pathname + location.search + (ui.view === "missoes" ? "#missoes" : ""));
+    history.replaceState(null, "", location.pathname + location.search + (HASH_VIEWS.indexOf(ui.view) >= 0 ? "#" + ui.view : ""));
   });
   tabs.addEventListener("click", function (e) {
     var t = e.target.closest("[data-cat]");
@@ -638,6 +821,8 @@
   search.addEventListener("input", function () { ui.q = search.value; renderGrid(); });
 
   grid.addEventListener("click", function (e) {
+    var gb = e.target.closest("[data-goal]");
+    if (gb) { e.stopPropagation(); toggleGoal(gb.dataset.goal); return; }
     var d = e.target.closest("[data-defeat]");
     if (d) { e.stopPropagation(); toggleDefeat(d.dataset.defeat); return; }
     var c = e.target.closest(".card");
@@ -664,6 +849,7 @@
     if (e.target === sheet) { sheet.close(); return; }
     var t;
     if ((t = e.target.closest("[data-defeat]"))) { toggleDefeat(t.dataset.defeat); return; }
+    if ((t = e.target.closest("[data-goal]"))) { toggleGoal(t.dataset.goal); return; }
     if ((t = e.target.closest("[data-kill]"))) {
       var p = bp(ui.openId);
       p.kills = Math.max(0, (p.kills || 0) + parseInt(t.dataset.kill, 10));
@@ -678,7 +864,7 @@
   $("close").addEventListener("click", function () { sheet.close(); });
   sheet.addEventListener("close", function () {
     ui.openId = null;
-    history.replaceState(null, "", location.pathname + location.search);
+    history.replaceState(null, "", location.pathname + location.search + (HASH_VIEWS.indexOf(ui.view) >= 0 ? "#" + ui.view : ""));
     renderGrid();
   });
 
@@ -689,6 +875,6 @@
   });
 
   renderAll();
-  if (location.hash === "#missoes") { ui.view = "missoes"; renderControls(); renderGrid(); }
+  if (HASH_VIEWS.indexOf(location.hash.slice(1)) >= 0) { ui.view = location.hash.slice(1); renderControls(); renderGrid(); }
   else if (location.hash) openBoss(location.hash.slice(1));
 })();
