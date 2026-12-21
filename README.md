@@ -8,6 +8,7 @@ Ferramenta de fã para acompanhar a progressão de bosses em *Don't Starve Toget
 - **Estação atual**: destaca os bosses que aparecem nesta estação.
 - **Progressão por fases** (Começo → Endgame) com pré-requisitos: bosses que dependem de outros ficam bloqueados até você derrotá-los.
 - **Filtro por missão** na Progressão: Todos, Missão Lunar, Missão das Sombras, Gigantes e Outros. As missões Lunar e das Sombras ganham paleta própria e enfeites com os itens característicos (grupos definidos em `src/data/progression.js`).
+- **Na luta**: no topo da ficha de cada boss, os principais ataques com dano e como desviar, fraquezas, imunidades e o que levar, para consultar no meio da partida (campo `fight` em `src/data/bosses.js`).
 - **Checklist por boss**: itens, requisitos e passos marcáveis, contador de kills e anotações.
 - **Missões da Pearl**: as 17 tarefas de amizade da Crabby Hermit, com as opções de itens para completar cada uma, nível de amizade, recompensas por nível, lista de itens para uma viagem e a Decoração pós-Lunar Rift.
 - Progresso salvo no `localStorage` do navegador; **Exportar/Importar** em JSON para backup ou troca de dispositivo.

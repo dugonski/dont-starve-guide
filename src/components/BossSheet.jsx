@@ -58,6 +58,7 @@ function SheetBody({ world, b, goalsKey, onGoal, onOpen, onDefeat, onCheck, onKi
         </div>
       </div>
       <div className="tags"><Tags boss={b} now={inSeason(world, b) && st !== "derrotado"} /></div>
+      {b.fight && <Fight fight={b.fight} />}
       <p>{b.summary}</p>
       {prereqs.length > 0 && (
         <div className={"prereqs" + (miss.length ? " missing" : "")}>
@@ -110,6 +111,34 @@ function SheetBody({ world, b, goalsKey, onGoal, onOpen, onDefeat, onCheck, onKi
       <h3>Minhas anotações</h3>
       <Notes id={b.id} initial={p.notes || ""} onNotes={onNotes} inSheet />
     </>
+  );
+}
+
+/** Bloco "Na luta": ataques e como desviar, fraquezas, imunidades e o que levar. */
+function Fight({ fight }) {
+  const lists = [["Fraquezas", fight.weak], ["Imunidades", fight.immune], ["Leve", fight.gear]].filter(([, l]) => l?.length);
+  return (
+    <section className="fight" aria-labelledby="fight-title">
+      <h3 id="fight-title">Na luta</h3>
+      <ul className="fight-attacks">
+        {fight.attacks.map((a, i) => (
+          <li key={i}>
+            <div className="fight-atk"><b>{a.name}</b>{a.dmg && <span className="dmg">{a.dmg}</span>}</div>
+            <p>{a.dodge}</p>
+          </li>
+        ))}
+      </ul>
+      {lists.length > 0 && (
+        <div className="fight-lists">
+          {lists.map(([label, l]) => (
+            <div key={label} className="fight-list">
+              <b>{label}</b>
+              <ul>{l.map((x, i) => <li key={i}>{x}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 

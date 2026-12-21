@@ -9,7 +9,9 @@
  *   id (também é o nome da imagem em public/img/<id>.webp),
  *   name, category, icon (ícone de reserva), hp, where, when, summary,
  *   items (ids de ITEMS, em src/data/items.js), requirements, steps,
- *   respawn, drops, tip
+ *   respawn, drops, tip,
+ *   fight (bloco "Na luta" da ficha): attacks [{ name, dmg, dodge }],
+ *   weak (fraquezas e jeitos de controlar), immune (imunidades), gear (o que levar)
  */
 export const CATEGORIES = [
   { id: "all",      label: "Todos" },
@@ -46,7 +48,17 @@ export const BOSSES = [
     ],
     respawn: "Uma vez a cada Inverno (dá para mudar nas configurações do mundo)",
     drops: ["Deerclops Eyeball", "Meat x8", "Sketch da Deerclops Figure"],
-    tip: "Se ninguém estiver na superfície, ele espera alguém subir e aparece 60 segundos depois. Se ficar fora da tela, some no começo da Primavera."
+    tip: "Se ninguém estiver na superfície, ele espera alguém subir e aparece 60 segundos depois. Se ficar fora da tela, some no começo da Primavera.",
+    fight: {
+      attacks: [
+        { name: "Patada em cone", dmg: "75 + frio", dodge: "Bata 2–3 vezes e recue antes do próximo golpe; o golpe pega em cone à frente dele." },
+        { name: "Congelamento", dmg: "", dodge: "Cada golpe esfria você: 2 golpes seguidos costumam congelar. Não leve dois em sequência." },
+        { name: "Laser (Winter's Feast)", dmg: "75", dodge: "Só no Winter's Feast: alcance longo e destrói estruturas, lute longe da base." }
+      ],
+      weak: ["Congela com 4 disparos do Ice Staff", "Dorme com 4 Sleep Darts ou Pan Flute", "Gunpowder perto dele dormindo causa muito dano"],
+      immune: [],
+      gear: ["Log Suit + Football Helmet", "Ham Bat, Tentacle Spike ou Dark Sword", "Walking Cane para recuar a tempo", "Comida de cura (Jerky, etc.)"]
+    }
   },
   {
     id: "moosegoose",
@@ -69,7 +81,17 @@ export const BOSSES = [
     ],
     respawn: "Toda Primavera",
     drops: ["Meat x6", "Drumstick x2", "Down Feather x3–5", "Sketch da figura"],
-    tip: "Quando os ovos chocam 5 Moslings, ela vai embora voando. Ela também some quando o Verão começa, mesmo no meio da luta."
+    tip: "Quando os ovos chocam 5 Moslings, ela vai embora voando. Ela também some quando o Verão começa, mesmo no meio da luta.",
+    fight: {
+      attacks: [
+        { name: "Bicada", dmg: "75", dodge: "Bata 3 vezes e recue antes do próximo golpe (a cada ~3 s); só acerta o alvo dela." },
+        { name: "Grasnado", dmg: "", dodge: "Vem após 2–3 bicadas e faz você soltar a arma: pegue de volta logo (Wurt não solta)." },
+        { name: "Moslings", dmg: "25", dodge: "Se a mãe morrer, giram em redemoinho com raios: desvie mudando de direção e bata quando ficarem tontos." }
+      ],
+      weak: ["Dorme com 1 Sleep Dart", "Congela com 4 disparos do Ice Staff", "Houndius Shootius num barco a mata sem risco", "Frog Rain: os Frogs atacam os Moslings"],
+      immune: [],
+      gear: ["Log Suit + Football Helmet", "Lightning Rod perto da luta", "Eyebrella ou Rain Hat contra raios dos Moslings", "Sleep Darts para controlar"]
+    }
   },
   {
     id: "antlion",
@@ -92,7 +114,17 @@ export const BOSSES = [
     ],
     respawn: "Todo Verão",
     drops: ["Desert Stone x6–8", "Meat x4", "Rocks x2–4"],
-    tip: "Se chover, ou se o Verão acabar enquanto ele estiver só trocando itens, ele vai embora."
+    tip: "Se chover, ou se o Verão acabar enquanto ele estiver só trocando itens, ele vai embora.",
+    fight: {
+      attacks: [
+        { name: "Sand Spikes", dmg: "50/75/100", dodge: "Espinhos brotam perto de você: continue andando e saia da área; duram ~6–10 s." },
+        { name: "Sand Castles", dmg: "", dodge: "Muralhas surgem em volta dela; somem em ~15 s ou quebre (250 de vida) para passar." },
+        { name: "Cura", dmg: "", dodge: "Se ficar sem levar dano, recupera 200 de vida por vez: não pare de bater." }
+      ],
+      weak: ["Congela com 4 disparos do Ice Staff", "Dorme com 4 Sleep Darts", "Queimar Sand Spikes/Castles vira vidro (Glass)"],
+      immune: ["Regenera vida se ficar sem levar dano"],
+      gear: ["Thermal Stone gelada ou quente para provocá-la", "Log Suit + Football Helmet", "Ice Staff ou Sleep Darts", "Comida de cura"]
+    }
   },
   {
     id: "bearger",
@@ -115,7 +147,18 @@ export const BOSSES = [
     ],
     respawn: "No Outono seguinte, se tiverem passado mais de 26 dias desde que o último morreu",
     drops: ["Thick Fur", "Meat x8", "Sketch da Bearger Figure"],
-    tip: "Ele não vai embora sozinho. A Thick Fur serve para fazer o Hibearnation Vest e o Insulated Pack."
+    tip: "Ele não vai embora sozinho. A Thick Fur serve para fazer o Hibearnation Vest e o Insulated Pack.",
+    fight: {
+      attacks: [
+        { name: "Patada", dmg: "87,5", dodge: "Bata 3 vezes e recue; quem leva o golpe solta a arma (menos Wurt), pegue de volta." },
+        { name: "Ground Pound", dmg: "87,5", dodge: "Abre a luta e vem a cada 3 patadas; afaste-se, destrói estruturas e árvores em volta." },
+        { name: "Corrida", dmg: "87,5", dodge: "Se você fugir no meio do ataque, ele corre atrás e termina com Ground Pound." },
+        { name: "Bocejo", dmg: "", dodge: "Faz criaturas em volta dormirem 10 s (alcance 24); lute longe de outros mobs." }
+      ],
+      weak: ["Congela com 4 disparos do Ice Staff", "Dorme com 4 Sleep Darts ou Pan Flute", "Fogo faz ele entrar em pânico em vez de atacar"],
+      immune: [],
+      gear: ["Log Suit + Football Helmet", "Ham Bat, Tentacle Spike ou Dark Sword", "Ice Staff ou Sleep Darts", "Lute longe da base e de baús com comida"]
+    }
   },
   {
     id: "klaus",
@@ -140,7 +183,18 @@ export const BOSSES = [
     ],
     respawn: "Todo Inverno (o Loot Stash some 1–3 dias depois do início da Primavera)",
     drops: ["Stag Antler", "Charcoal", "Monster Meat", "Sketch da Klaus Figure", "Loot Stash: 4 Bundled Supplies"],
-    tip: "Matar um dos Gem Deer, ou afastá-los mais de 30 unidades do Klaus, deixa ele enfurecido: 2,744x mais vida e dano e 64% de redução de dano."
+    tip: "Matar um dos Gem Deer, ou afastá-los mais de 30 unidades do Klaus, deixa ele enfurecido: 2,744x mais vida e dano e 64% de redução de dano.",
+    fight: {
+      attacks: [
+        { name: "Patada", dmg: "37,5 (102,8 enfurecido)", dodge: "Bata 3 vezes e recue (4 com Walking Cane); ele ataca duas vezes, cuidado com o tempo." },
+        { name: "Magia dos Gem Deer", dmg: "queima / congela", dodge: "O chão em volta de você brilha: saia da área na hora (vermelho queima, azul congela)." },
+        { name: "Chama Krampus", dmg: "", dodge: "Abaixo de 5.000 de vida chama 2–6 Krampus: mate-os ou afaste-se deles." },
+        { name: "Investida (fase 2)", dmg: "", dodge: "Na 2ª fase ele dá bote; ficar colado quando ele começa o ataque ajuda a evitar." }
+      ],
+      weak: ["Congela com 4 disparos do Ice Staff", "Dorme com 4 Sleep Darts", "Red Gem Deer congela com 1 disparo do Ice Staff"],
+      immune: ["Enfurecido: 64% menos dano e 2,744x vida/dano", "Fora de combate regenera 25 de vida/s"],
+      gear: ["Log Suit + Football Helmet", "Walking Cane para o kiting", "NÃO mate os Gem Deer nem afaste-os 30+ unidades", "Não use Telelocator Staff nele"]
+    }
   },
 
   /* ================= SUPERFÍCIE ================= */
@@ -165,7 +219,18 @@ export const BOSSES = [
     ],
     respawn: "20 dias (o padrão; dá para mudar nas configurações do mundo)",
     drops: ["Scales", "Gems de todas as cores", "Gold Nugget", "Lavae Egg (até 1)", "Blueprint do Scaled Furnace (raro)", "Meat", "Sketch da Dragonfly Figure"],
-    tip: "Matar ou congelar a última Lavae antes que ela morra sozinha deixa a Dragonfly sempre enfurecida."
+    tip: "Matar ou congelar a última Lavae antes que ela morra sozinha deixa a Dragonfly sempre enfurecida.",
+    fight: {
+      attacks: [
+        { name: "Patada", dmg: "75 (150 enfurecida)", dodge: "Bata ~6 vezes e saia do alcance quando ela for dar a patada." },
+        { name: "Anel de fogo", dmg: "37,5 x3 (dobra enfurecida)", dodge: "Ela bate no chão 3 vezes criando anéis de fogo: afaste-se até ela parar." },
+        { name: "Aura de fogo", dmg: "", dodge: "Enfurecida (~1 min) queima tudo perto: recue ou apague com sono, gelo ou água." },
+        { name: "Lavae", dmg: "50 fogo", dodge: "Saem do Magma aos 80/50/20% de vida: congele com 3 disparos do Ice Staff." }
+      ],
+      weak: ["1.250+ de dano em 5 s a atordoa por 10 s", "Dorme com 4 Sleep Darts ou Pan Flute", "Wetness 90 (5 Water Balloons) apaga a fúria", "Congela com 8 disparos (12 enfurecida)"],
+      immune: ["Imune a dano de fogo"],
+      gear: ["Log Suit + Football Helmet (leve reservas)", "Tentacle Spike ou melhor", "Thermal Stone gelada contra superaquecer", "Walking Cane para o kiting"]
+    }
   },
   {
     id: "beequeen",
@@ -188,7 +253,18 @@ export const BOSSES = [
     ],
     respawn: "Se for deixada em paz, ela volta para a colmeia, e dá para martelar de novo na hora",
     drops: ["Royal Jelly x6–7", "Bee Queen Crown", "Honey x3–4", "Honeycomb x1–2", "Stinger", "Blueprint do Bundling Wrap (raro)", "Sketch da Bee Queen Figure"],
-    tip: "Ela causa 10 de dano a mais no Walter, que é alérgico a abelhas."
+    tip: "Ela causa 10 de dano a mais no Walter, que é alérgico a abelhas.",
+    fight: {
+      attacks: [
+        { name: "Ferroada", dmg: "60", dodge: "Ataca a cada ~2 s, difícil de kitar: tanque com armadura e se cure entre golpes." },
+        { name: "Grumble Bees", dmg: "15", dodge: "Ela chama 3–9 abelhas; mate-as primeiro ou mantenha 1 viva para atrasar novas." },
+        { name: "Grito", dmg: "", dodge: "Abaixo de 50% grita e acelera as abelhas; abaixo de 25% grita quase sem parar: foque nelas." },
+        { name: "Trilha de mel", dmg: "", dodge: "O mel no chão deixa você lento: lute fora das manchas." }
+      ],
+      weak: ["Congela com 4 disparos do Ice Staff", "Dorme com 4 Sleep Darts", "Grumble Bees congelam com 2 disparos do Ice Staff"],
+      immune: [],
+      gear: ["Beekeeper Hat reduz o dano das ferroadas", "Armadura forte + muita cura", "Ice Staff para congelar as abelhas", "Walter leva +10 de dano: evite"]
+    }
   },
   {
     id: "treeguard",
@@ -211,7 +287,15 @@ export const BOSSES = [
     ],
     respawn: "Sempre que você cortar árvores",
     drops: ["Living Log x6", "Monster Meat"],
-    tip: "Para acalmá-lo, plante Pine Cones perto dele. Lumpy Evergreens podem gerar o Lumpy Treeguard."
+    tip: "Para acalmá-lo, plante Pine Cones perto dele. Lumpy Evergreens podem gerar o Lumpy Treeguard.",
+    fight: {
+      attacks: [
+        { name: "Pancada de galho", dmg: "35/50/62 (por tamanho)", dodge: "É lento: desvie do golpe, bata 3–4 vezes e recue de novo (ataque a cada ~3 s)." }
+      ],
+      weak: ["Plante Pine Cones perto: até 33% de chance de acalmar", "Dorme com 3 Sleep Darts ou Pan Flute", "Congela com 4 disparos do Ice Staff", "Leve-o até Pigs ou Tentacles para ajudar"],
+      immune: [],
+      gear: ["Log Suit + Football Helmet", "Arma forte (Ham Bat, Tentacle Spike)", "Evite fogo: queima devagar e vira cinzas os Living Logs"]
+    }
   },
   {
     id: "spiderqueen",
@@ -234,7 +318,16 @@ export const BOSSES = [
     ],
     respawn: "O ninho volta ao nível 1 e pode crescer de novo",
     drops: ["Spiderhat", "Monster Meat x4", "Silk x4", "Spider Eggs"],
-    tip: "Ela dorme à noite se não estiver em combate. O Webber não é atacado, a não ser que ataque primeiro."
+    tip: "Ela dorme à noite se não estiver em combate. O Webber não é atacado, a não ser que ataque primeiro.",
+    fight: {
+      attacks: [
+        { name: "Mordida", dmg: "80", dodge: "Ela é lenta mas ataca rápido: bata nas pausas entre os golpes e recue (a cada ~3 s)." },
+        { name: "Chama aranhas", dmg: "", dodge: "Gera Spiders, Spider Warriors e Nurse Spiders a cada ~10 s: mate as novas antes dela." }
+      ],
+      weak: ["Congela com 3 disparos do Ice Staff", "Dorme com 4 Sleep Darts ou Pan Flute", "~25 Blow Darts a matam de longe", "Bater nas aranhas não a deixa agressiva"],
+      immune: [],
+      gear: ["Log Suit + Football Helmet", "Blow Darts ou Pan Flute", "Taffy ou outro item de sanidade (aura -400)", "Pig Village para ajudar na luta"]
+    }
   },
   {
     id: "lordfruitflies",
@@ -258,7 +351,16 @@ export const BOSSES = [
     ],
     respawn: "20 dias (não aparece enquanto existir outro no mundo)",
     drops: ["Friendly Fruit Fly Fruit (se ainda não existir uma no mundo)", "Leafy Meat", "Seeds x4–8"],
-    tip: "A Friendly Fruit Fly cuida das suas plantas. Ele não persegue você por mais de 7,5 tiles."
+    tip: "A Friendly Fruit Fly cuida das suas plantas. Ele não persegue você por mais de 7,5 tiles.",
+    fight: {
+      attacks: [
+        { name: "Ataque corpo a corpo", dmg: "25", dodge: "Golpe fraco a cada ~2 s; ele tenta manter distância, então persiga e bata." },
+        { name: "Chama Fruit Flies", dmg: "5", dodge: "Até 4 Fruit Flies; só atacam se você matar o Lord ou mexer em ervas/plantas." }
+      ],
+      weak: ["Congela com 2 disparos do Ice Staff", "Dorme com 3 Sleep Darts", "Não se afasta mais de 7,5 tiles de onde surgiu"],
+      immune: [],
+      gear: ["Qualquer arma (Spear ou Ham Bat)", "Armadura leve basta (Log Suit)", "Lute perto da horta: ele não foge para longe"]
+    }
   },
   {
     id: "eyeofterror",
@@ -281,7 +383,18 @@ export const BOSSES = [
     ],
     respawn: "O Terrarium fica dormente por 15 dias depois da vitória",
     drops: ["Milky Whites x3–5", "Eye Mask", "Monster Meat x2–4", "Sketch da Eye of Terror Figure"],
-    tip: "Se ele não morrer até o amanhecer, foge, mas volta na noite seguinte com a mesma vida. Ele recupera 250 de vida a cada noite em que não for chamado."
+    tip: "Se ele não morrer até o amanhecer, foge, mas volta na noite seguinte com a mesma vida. Ele recupera 250 de vida a cada noite em que não for chamado.",
+    fight: {
+      attacks: [
+        { name: "Investida", dmg: "62,5", dodge: "Saia para o lado quando ele mirar; bata quando ele cair no chão depois." },
+        { name: "Egg of Terror", dmg: "", dodge: "Quebre o ovo antes de chocar; o dano no ovo passa para o Suspicious Peeper." },
+        { name: "Investidas em série", dmg: "62,5 cada", dodge: "Fase 2 (abaixo de 3.250): 3–5 investidas seguidas; continue andando de lado." },
+        { name: "Pancada no chão", dmg: "", dodge: "Fase 2: não fique colado; o buraco deixa você lento por 20 s." }
+      ],
+      weak: ["Congela com 4 disparos do Ice Staff", "Dorme com 4 Sleep Darts", "Afaste-o dos ovos para os Peepers chocarem longe"],
+      immune: [],
+      gear: ["Log Suit + Football Helmet", "Ham Bat ou Dark Sword", "Walking Cane para desviar", "Luz para a noite (Miner Hat ou Lantern)"]
+    }
   },
   {
     id: "twinsofterror",
@@ -305,7 +418,18 @@ export const BOSSES = [
     ],
     respawn: "O Terrarium fica dormente por 15 dias depois da vitória",
     drops: ["Yellow Gem (Retinazor) / Green Gem (Spazmatism)", "Gears x3–5", "Frazzled Wires x1–2", "Electrical Doodad x2–3", "Nightmare Fuel x2–4", "Shield of Terror e Sketch (ao derrotar os dois)"],
-    tip: "Pular uma noite depois de já ter chamado os Twins também deixa o Terrarium dormente."
+    tip: "Pular uma noite depois de já ter chamado os Twins também deixa o Terrarium dormente.",
+    fight: {
+      attacks: [
+        { name: "Investida", dmg: "125", dodge: "Cada um dá 125; saia para o lado e bata quando eles pararem no chão." },
+        { name: "Retinazor: ovos", dmg: "", dodge: "Prefere soltar Egg of Terror; quebre os ovos antes de chocarem." },
+        { name: "Spazmatism: investidas", dmg: "125", dodge: "Investidas mais rápidas e curtas; ande de lado sem parar." },
+        { name: "Fase 2 + pancada", dmg: "", dodge: "Após 7.000 de dano somado: mais investidas e buracos que deixam lento." }
+      ],
+      weak: ["Congelam com 4 disparos do Ice Staff (cada)", "Dormem com 8 Sleep Darts (cada)"],
+      immune: [],
+      gear: ["Log Suit + Football Helmet (ou melhor)", "Ham Bat, Dark Sword ou arma forte", "Walking Cane para desviar", "Muita cura e luz para a noite"]
+    }
   },
 
   /* ================= CAVES & RUINS ================= */
@@ -330,7 +454,19 @@ export const BOSSES = [
     ],
     respawn: "Um novo Toadstool Cap aparece em um buraco aleatório 20 dias depois",
     drops: ["Shroom Skin, mais uma a 70% e a 40% da vida", "Red, Green e Blue Caps", "Meat x3–5", "Frog Legs", "2 Blueprints raros (Funcap e Mushlight/Glowcap)", "Sketch da Toadstool Figure"],
-    tip: "Destrua os Sporecaps rápido, porque eles deixam o Toadstool mais forte. Abaixo de 40% de vida, ele pula e causa terremotos."
+    tip: "Destrua os Sporecaps rápido, porque eles deixam o Toadstool mais forte. Abaixo de 40% de vida, ele pula e causa terremotos.",
+    fight: {
+      attacks: [
+        { name: "Golpe", dmg: "100–250", dodge: "Alcance longo (7). O dano sobe com Sporecaps: corte-os para ele ficar lento." },
+        { name: "Spore Bomb", dmg: "", dodge: "Gruda em quem está perto e explode em 3,5 s; afaste-se dos outros." },
+        { name: "Spore Cloud", dmg: "", dodge: "Nuvem fica 1 min, machuca e estraga comida: saia dela logo." },
+        { name: "Boomshrooms", dmg: "", dodge: "Grupos de 4+ que explodem em segundos: saia de perto deles." },
+        { name: "Pulo + terremoto", dmg: "", dodge: "Abaixo de 40% ele pula 2 vezes; afaste-se e cuidado com pedras caindo." }
+      ],
+      weak: ["Congela com 4 Ice Staff (+1 a cada vez, até 6)", "Dorme com 4 Sleep Darts", "Cortar Sporecaps baixa dano, velocidade e defesa"],
+      immune: ["Até 80% de redução de dano com 8+ Sporecaps", "Sporecaps curam o Toadstool"],
+      gear: ["Axe ou Luxury Axe para cortar Sporecaps", "Armadura forte + muita cura", "Evite Ham Bat: os esporos estragam a arma", "Deixe comida longe: esporos estragam perecíveis"]
+    }
   },
   {
     id: "miserytoadstool",
@@ -354,7 +490,19 @@ export const BOSSES = [
     ],
     respawn: "Igual ao Toadstool",
     drops: ["Shroom Skin x2, mais uma a 70%, 40% e 20% da vida", "Blueprints garantidos do Glowcap e do Napsack", "Blueprints de Funcap"],
-    tip: "É uma das lutas mais difíceis do jogo. Leve armadura e muita cura."
+    tip: "É uma das lutas mais difíceis do jogo. Leve armadura e muita cura.",
+    fight: {
+      attacks: [
+        { name: "Golpe", dmg: "150–300", dodge: "Alcance longo (7). Corte Sporecaps sempre: com 8+ ele fica rápido e forte." },
+        { name: "Spore Bomb", dmg: "", dodge: "Gruda em quem está perto e explode em 3,5 s; afaste-se dos outros." },
+        { name: "Spore Cloud", dmg: "", dodge: "Nuvem fica 1 min, machuca e estraga comida: saia dela logo." },
+        { name: "Boomshrooms", dmg: "", dodge: "Grupos de 4+ que explodem em segundos: saia de perto deles." },
+        { name: "Pulo + terremoto", dmg: "", dodge: "Abaixo de 40% ele pula 2 vezes; afaste-se e cuidado com pedras caindo." }
+      ],
+      weak: ["Congela com 4 Ice Staff (+1 a cada vez, até 6)", "Dorme com 4 Sleep Darts", "Cortar Sporecaps baixa dano, velocidade e defesa"],
+      immune: ["Até 80% de redução de dano com 8+ Sporecaps", "Sporecaps curam o Toadstool"],
+      gear: ["Axe ou Luxury Axe para cortar Sporecaps", "Melhor armadura que tiver + muita cura", "Evite Ham Bat: os esporos estragam a arma", "Vá em grupo se puder"]
+    }
   },
   {
     id: "ancientguardian",
@@ -377,7 +525,18 @@ export const BOSSES = [
     ],
     respawn: "Volta quando o Ancient Fuelweaver é derrotado",
     drops: ["Guardian's Horn", "Large Ornate Chest, com a Ancient Key dentro", "Meat x8", "Blueprint do Pillar Scaffold (raro)", "Sketch da Ancient Guardian Figure"],
-    tip: "Faça-o bater nos pilares para atordoá-lo. Na 2ª fase ele pula e esmaga o chão: desviar do pulo também o atordoa."
+    tip: "Faça-o bater nos pilares para atordoá-lo. Na 2ª fase ele pula e esmaga o chão: desviar do pulo também o atordoa.",
+    fight: {
+      attacks: [
+        { name: "Investida", dmg: "100", dodge: "Fique na frente de um pilar e saia na hora: bater nele o atordoa 1,5–6 s." },
+        { name: "Uppercut", dmg: "100", dodge: "De perto ele golpeia quase sem aviso; bata só quando estiver atordoado." },
+        { name: "Pulo esmagador", dmg: "", dodge: "Fase 2 (abaixo de 6.000): corra para o lado; se errar, fica atordoado 3,6 s." },
+        { name: "Shadow Tentacles", dmg: "60", dodge: "Fase 2: surgem quando você bate nele; afaste-se, somem em 30 s." }
+      ],
+      weak: ["Congela com 2 disparos do Ice Staff", "Dorme com 3 Sleep Darts", "Atordoa ao bater em pilar ou Blocky Ruins"],
+      immune: ["Shadow Tentacles são invulneráveis"],
+      gear: ["2–4 Log Suit + 2–3 Football Helmet", "Ham Bat ou Thulecite Club", "Luz própria (Miner Hat/Lantern): fogueiras quebram", "Cura para depois dos terremotos"]
+    }
   },
   {
     id: "nightmarewerepig",
@@ -401,7 +560,18 @@ export const BOSSES = [
     ],
     respawn: "Derrote o Scrappy Werepig e espere mais 10 dias",
     drops: ["Pure Horror x4–5", "Nightmare Fuel", "Blueprints do Dreadstone Helm, Dreadstone Armor, Dreadstone Wall e Dreadstone Pillar", "Sketch da Nightmare Werepig Figure"],
-    tip: "Faça-o acertar os pilares com o golpe de esmagar: é o único jeito de quebrá-los, e cada um dá 3–4 Dreadstones."
+    tip: "Faça-o acertar os pilares com o golpe de esmagar: é o único jeito de quebrá-los, e cada um dá 3–4 Dreadstones.",
+    fight: {
+      attacks: [
+        { name: "Parasitic Shadelings", dmg: "", dodge: "Fase 0: ele é invulnerável; fique com Sanity baixa e mate os Shadelings." },
+        { name: "Bote (lunge)", dmg: "75 + derruba", dodge: "Logo antes do pulo, corra na diagonal na direção dele." },
+        { name: "Pancada no chão", dmg: "112,5", dodge: "Fase 2 (50%): atraia a pancada perto dos Cracked Pillars para quebrá-los." },
+        { name: "Bote + pancada", dmg: "75 / 112,5", dodge: "Fase 3 (30%): após um bote que acerta vem pancada; desvie como na fase 1." }
+      ],
+      weak: ["Errar 3 golpes o cansa: ajoelha 5–10 s, bata!", "Alinhado às sombras: armas lunares dão bônus"],
+      immune: ["Não congela", "Não dorme", "Regenera se você não bater ou se afastar"],
+      gear: ["Walking Cane para desviar dos botes", "Log Suit + Football Helmet (ou melhor)", "Ham Bat ou Dark Sword", "Comida de Sanity para depois (aura forte)"]
+    }
   },
   {
     id: "scrappywerepig",
@@ -425,7 +595,18 @@ export const BOSSES = [
     ],
     respawn: "Alterna com o Nightmare Werepig",
     drops: ["Scrap x4", "Horizon Expandinator", "Auto-Mat-O-Chanic", "Scrappy Chapauldron (se ele estava de armadura)", "Sketch da Scrappy Werepig Figure"],
-    tip: "Ele tem 20% de redução de dano. Se for teleportado, volta para a Teetering Junk Pile."
+    tip: "Ele tem 20% de redução de dano. Se for teleportado, volta para a Teetering Junk Pile.",
+    fight: {
+      attacks: [
+        { name: "Junk Mace", dmg: "125 + empurra", dodge: "Golpe de perto; quebra após 3 acertos (golpe errado não conta)." },
+        { name: "Laser Cannon", dmg: "até 180", dodge: "Ele para para carregar: saia da linha (raio 8). Quebra após 3 tiros." },
+        { name: "Ombrada (Pauldron)", dmg: "54,4 ×2", dodge: "Lute perto da Teetering Junk Pile: lá ele não dá a ombrada." },
+        { name: "Lixo arremessado", dmg: "30", dodge: "Só se você fugir perto do Junk Yard; não fuja correndo por lá." }
+      ],
+      weak: ["Cada arma quebra após 3 usos", "Congela com 4 disparos do Ice Staff", "Dorme com 4 Sleep Darts", "Laser só aparece depois do Celestial Champion"],
+      immune: ["20% de redução de dano"],
+      gear: ["Log Suit + Football Helmet (ou melhor)", "Ham Bat ou Dark Sword", "Walking Cane para sair da linha do laser", "Cura (vários golpes de 100+)"]
+    }
   },
   {
     id: "greatdepthsworm",
@@ -448,7 +629,18 @@ export const BOSSES = [
     ],
     respawn: "Em ataques de Depths Worms futuros",
     drops: ["Monster Meat x3–5", "Glow Berry", "Sketch da Great Depths Worm Figure"],
-    tip: "Ele é perigoso de atacar enquanto está se movendo. A digestão causa dano, mas não mata."
+    tip: "Ele é perigoso de atacar enquanto está se movendo. A digestão causa dano, mas não mata.",
+    fight: {
+      attacks: [
+        { name: "Investida e mordida", dmg: "10", dodge: "Ele corre quase na sua velocidade: não fuja em linha reta, desvie para os lados." },
+        { name: "Engolir e digerir", dmg: "280 (10×28), não mata", dodge: "Se for engolido você fica com no mínimo 1 de vida; cure-se logo ao sair." },
+        { name: "Corpo em movimento", dmg: "", dodge: "Não bata nele andando; ataque quando parar ou enquanto digere alguém." },
+        { name: "Aura de sanidade", dmg: "-400 sanidade/min", dodge: "Leve comida ou chapéu de sanidade; a luta drena rápido." }
+      ],
+      weak: ["Fica atordoado digerindo: janela grande para bater", "Digerir Pigs, Merms ou Bunnymen também o atordoa"],
+      immune: ["Não congela (Ice Staff)", "Não dorme (Sleep Dart)", "Destrói estruturas no caminho"],
+      gear: ["Dark Sword ou Ham Bat", "Armadura (Log Suit/Night Armour)", "Comida de cura para depois da digestão", "Lute longe da base: ele quebra estruturas"]
+    }
   },
 
   /* ================= SOMBRAS ================= */
@@ -475,7 +667,17 @@ export const BOSSES = [
     ],
     respawn: "Faça novas Chess Pieces com os Sketches na Potter's Wheel",
     drops: ["Shadow Atrium (nível 3)", "Night Armour e Dark Sword (nível 3)", "Nightmare Fuel", "Sketches e Gears (das esculturas)"],
-    tip: "Na Lua Cheia, minerar a escultura gera a versão Clockwork. Chess Pieces feitas de Moon Shard não viram sombras."
+    tip: "Na Lua Cheia, minerar a escultura gera a versão Clockwork. Chess Pieces feitas de Moon Shard não viram sombras.",
+    fight: {
+      attacks: [
+        { name: "Knight: golpe corpo a corpo", dmg: "40 / 90 / 150", dodge: "Alcance grande e muito rápido; recue logo após o golpe dele (a cada 3/2,5/2 s)." },
+        { name: "Bishop: nuvem de morcegos", dmg: "20 / 35 / 60", dodge: "Saia do alcance da nuvem (como o Sporecloud do Toadstool); ataca a cada 12–15 s." },
+        { name: "Rook: teleporte por trás", dmg: "45 / 100 / 165", dodge: "Ele surge atrás de você; ande assim que ele sumir. Ataca a cada 5–6 s." }
+      ],
+      weak: ["Dano por nível 1/2/3; peça morta sobe o nível das outras", "Separe e mate uma por vez para controlar o nível"],
+      immune: ["Não congelam (Ice Staff)", "Não dormem (Sleep Dart)"],
+      gear: ["Night Armour ou Log Suit + Football Helmet", "Dark Sword ou Ham Bat", "Walking Cane para kitar o Knight", "Comida de cura e de sanidade (-100/min)"]
+    }
   },
   {
     id: "reanimatedskeleton",
@@ -498,7 +700,17 @@ export const BOSSES = [
     ],
     respawn: "Monte o Odd Skeleton de novo",
     drops: ["Fossil Fragments x8", "Shadow Atrium (volta para você)", "Nightmare Fuel (versão das Caves)"],
-    tip: "A versão da superfície não ataca e morre ao amanhecer. A das Caves luta de verdade."
+    tip: "A versão da superfície não ataca e morre ao amanhecer. A das Caves luta de verdade.",
+    fight: {
+      attacks: [
+        { name: "Golpe com a cabeça", dmg: "100", dodge: "Acerta tudo na direção do golpe; afaste-se para o lado entre ataques (a cada 4 s)." },
+        { name: "Cerca de ossos", dmg: "", dodge: "Com pouca vida ele bate no chão e prende todos; os ossos somem em segundos." },
+        { name: "Aura de sanidade", dmg: "-400 sanidade/min", dodge: "Leve comida ou itens de sanidade; ao montar ele você perde 40 na hora." }
+      ],
+      weak: ["Versão mais fraca do Ancient Fuelweaver: bom treino"],
+      immune: ["Não congela (Ice Staff)", "Não dorme (Sleep Dart)"],
+      gear: ["Armadura (Night Armour, Log Suit ou Thulecite Suit)", "Dark Sword ou Ham Bat", "Comida de cura e de sanidade"]
+    }
   },
   {
     id: "fuelweaver",
@@ -523,7 +735,19 @@ export const BOSSES = [
     ],
     respawn: "O Ancient Gateway recarrega por 20 dias antes de aceitar a chave de novo",
     drops: ["Fossil Fragments x8", "Nightmare Fuel x4–6", "Shadow Thurible", "Bone Helm e Bone Armor", "Rose"],
-    tip: "Ao derrotá-lo, as Ruins se regeneram, o Ancient Guardian volta e aparece uma Beckoning Hand. Dar 5 Dreadstones a ela abre a Shadow Rift."
+    tip: "Ao derrotá-lo, as Ruins se regeneram, o Ancient Guardian volta e aparece uma Beckoning Hand. Dar 5 Dreadstones a ela abre a Shadow Rift.",
+    fight: {
+      attacks: [
+        { name: "Golpe direto", dmg: "100", dodge: "Ataca a cada 3 s e de perto (alcance 2,4); bata e dê um passo para trás." },
+        { name: "Osso para cima", dmg: "80", dodge: "Mantenha a armadura em dia e não fique parado à frente dele." },
+        { name: "Jaula / armadilha de ossos", dmg: "", dodge: "Prende quem está perto; saia da área quando os ossos surgirem no chão." },
+        { name: "Woven Shadows (fase 2)", dmg: "cura 400 cada", dodge: "Até 20 rastejam até ele; mate antes que cheguem (1 de vida, use dano em área)." },
+        { name: "Escudo + controle mental", dmg: "bloqueia 100%", dodge: "Só insanos batem nas 6 Unseen Hands; recupere sanidade logo para evitar o controle." }
+      ],
+      weak: ["Woven Shadows morrem com dano em área (Weather Pain)", "Escudo cai ao destruir as 6 Unseen Hands"],
+      immune: ["Não congela (Ice Staff)", "Não dorme (Sleep Dart)", "Escudo bloqueia todo o dano até as mãos caírem"],
+      gear: ["Thulecite Suit ou Night Armour + capacete", "Dark Sword, Thulecite Club ou Brightshade Sword", "Weather Pain para limpar as Woven Shadows", "Muita cura e itens para subir sanidade"]
+    }
   },
   {
     id: "blightedbatilisk",
@@ -547,7 +771,18 @@ export const BOSSES = [
     ],
     respawn: "A Big Bat Cave cria um novo Hound Batilisk em 10 dias",
     drops: ["Blighted Larynx (item do ritual)", "Sketch da figura"],
-    tip: "Abaixo de 50% de vida, ele se divide em dois com a mesma vida."
+    tip: "Abaixo de 50% de vida, ele se divide em dois com a mesma vida.",
+    fight: {
+      attacks: [
+        { name: "Mordida", dmg: "50 + 20 planar", dodge: "Ataca a cada 2 s de perto; bata e recue." },
+        { name: "Bote (chomp)", dmg: "50 + 20 planar", dodge: "Até 3 botes seguidos (alcance 4); desvie para os lados, cooldown de 6 s." },
+        { name: "Agarrar a cabeça", dmg: "5 + 2 planar a cada 0,6 s", dodge: "Tire-o da cabeça rápido para deixá-lo atordoado." },
+        { name: "Divisão (50% de vida)", dmg: "", dodge: "Vira 2 clones com a mesma vida; foque um de cada vez." }
+      ],
+      weak: ["Puxá-lo da cabeça rápido o atordoa", "Eletricidade (ex.: WX-78) o solta da cabeça"],
+      immune: ["Proteção planar (reduz dano comum)"],
+      gear: ["Arma com dano planar (Brightshade/Void)", "Armadura com defesa planar", "Comida de cura", "Sanidade: aura de -100/min"]
+    }
   },
   {
     id: "blightedrockmaster",
@@ -571,7 +806,17 @@ export const BOSSES = [
     ],
     respawn: "Um novo Rock Master surge em 10–20 dias",
     drops: ["Blighted Claw (item do ritual)", "Sketch da figura"],
-    tip: "As Rock Lobsters próximas ficam agressivas, mas só assistem a luta."
+    tip: "As Rock Lobsters próximas ficam agressivas, mas só assistem a luta.",
+    fight: {
+      attacks: [
+        { name: "Corte em linha reta", dmg: "100 + 20 planar", dodge: "Difícil recuar dele: dê um passo para o lado. Ataca a cada 3 s." },
+        { name: "Avanço duplo", dmg: "100 + 20 planar", dodge: "Avança 2× seguidas e atravessa estruturas; espere o 2º antes de voltar." },
+        { name: "Avanço em fúria", dmg: "100 + 20 planar", dodge: "Abaixo de 50% pode avançar até 5×; fique andando para os lados." }
+      ],
+      weak: ["Lento (velocidade 2): fácil de alcançar e de fugir"],
+      immune: ["Proteção planar (reduz dano comum)", "Não dorme", "Não se esconde como o Rock Master comum"],
+      gear: ["Arma com dano planar (Brightshade/Void)", "Armadura com defesa planar", "Comida de cura e de sanidade (-100/min)"]
+    }
   },
   {
     id: "blightedworm",
@@ -594,7 +839,17 @@ export const BOSSES = [
     ],
     respawn: "O Great Depths Worm continua aparecendo até um Blighted ser derrotado",
     drops: ["Blighted Guts (item do ritual)", "Dread Mite", "Pure Horror x2–3", "Nightmare Fuel x1–3", "Sketch da figura"],
-    tip: "Quando digere um jogador, ele solta 3 Dread Mites. Com metade da vida, fica 50% mais rápido."
+    tip: "Quando digere um jogador, ele solta 3 Dread Mites. Com metade da vida, fica 50% mais rápido.",
+    fight: {
+      attacks: [
+        { name: "Investida e mordida", dmg: "10 + 10 planar", dodge: "Desvie para os lados; abaixo de 50% de vida ele fica 50% mais rápido." },
+        { name: "Engolir e digerir", dmg: "380 (10×38), não mata", dodge: "Você sai com no mínimo 1 de vida; cure-se e mate os 3 Dread Mites que ele solta." },
+        { name: "Aura de sanidade", dmg: "-400 sanidade/min", dodge: "Engolido perde mais 76; leve itens de sanidade." }
+      ],
+      weak: ["Fica parado digerindo: janela para bater"],
+      immune: ["Proteção planar (reduz dano comum)", "Não congela", "Não dorme"],
+      gear: ["Arma com dano planar (Brightshade/Void)", "Armadura com defesa planar", "Muita comida de cura", "Lute longe da base: ele quebra estruturas"]
+    }
   },
   {
     id: "shroudedqueen",
@@ -621,7 +876,19 @@ export const BOSSES = [
     ],
     respawn: "Coloque os 3 itens do ritual nos círculos de novo",
     drops: ["Pure Horror x5–6", "Nightmare Fuel x2–3", "Sketch da Shrouded Queen Figure"],
-    tip: "Ela não pega fogo, não dorme e não congela. Projéteis que acertam nela viram Swarming Horrors."
+    tip: "Ela não pega fogo, não dorme e não congela. Projéteis que acertam nela viram Swarming Horrors.",
+    fight: {
+      attacks: [
+        { name: "Golpe em arco", dmg: "112 + 30 planar", dodge: "Arco de 180° com empurrão (alcance 4,5); fique fora da frente dela." },
+        { name: "Contra-ataque de vinhas", dmg: "112 + 30 planar", dodge: "Usa quando você bate de perto e quebra estruturas; prefira atacar à distância." },
+        { name: "Vinhas perseguidoras", dmg: "75", dodge: "Abaixo de 85% elas prendem e empurram; montado num Beefalo você não fica preso." },
+        { name: "Swarming Horrors", dmg: "25 + 30 planar", dodge: "Teleguiados; só perdem o rastro no escuro total. Bone Armor bloqueia um." },
+        { name: "Grim Harriers (fase final)", dmg: "50", dodge: "Com 35% ou 20% de vida surgem até 12; a Queen's Torch os espanta." }
+      ],
+      weak: ["Queen's Torch e Night Light resistem às Horror Hands", "Ataque à distância: Gloomerang, Howlitzer ou Brightshade Staff", "Ela absorve projéteis nas fases dos Swarming Horrors"],
+      immune: ["Não pega fogo, não dorme, não congela", "Proteção planar (reduz dano comum)", "Absorve projéteis em fases alternadas"],
+      gear: ["Magiluminescence ou Enlightened Crown (luz)", "Brightshade Helm: não é alvo dos Horrors", "Void Robe + Miner Hat para a sanidade", "Queen's Torch nas próximas tentativas"]
+    }
   },
   {
     id: "umbral",
@@ -643,7 +910,18 @@ export const BOSSES = [
     ],
     respawn: "Junto com a Shrouded Queen",
     drops: ["Pure Horror x5–6", "Dreadstone x4–6", "Dark Tatters x4–6", "Nightmare Fuel x2–3", "Ao sair da arena: King's Staff, Queen's Torch e Queen's Visage", "Sketch da Umbral Abomination Figure"],
-    tip: "Ela não congela, não pega fogo e não dorme. Depois da vitória, o Great Depths Worm volta a aparecer sempre até um Blighted ser derrotado."
+    tip: "Ela não congela, não pega fogo e não dorme. Depois da vitória, o Great Depths Worm volta a aparecer sempre até um Blighted ser derrotado.",
+    fight: {
+      attacks: [
+        { name: "Portais de sombras", dmg: "~169 + 35 planar", dodge: "Invoca Shrieks, Jitters, Rictuses e Rasps; quebre outcrops no caminho dos Jitters." },
+        { name: "Ataque subterrâneo", dmg: "~169 + 35 planar", dodge: "Vira gosma e persegue (~3 s) deixando lentidão; continue correndo até ele emergir." },
+        { name: "Optic Blast", dmg: "~169 + 40 planar", dodge: "Laser que segue você e empurra; corra em círculo, longe de outros perigos." },
+        { name: "Dreadstone Outcrops", dmg: "50 + 45 planar", dodge: "Surgem sob você ou à frente; não pare. Com pouca sanidade vêm a cada 4 s." }
+      ],
+      weak: ["Outcrops quebram em 3 golpes de Pick/Axe reforçado", "Não tem contra-ataque à luz como a Shrouded Queen"],
+      immune: ["Não pega fogo, não dorme, não congela", "Proteção planar (reduz dano comum)"],
+      gear: ["Void Cowl + Void Robe (defesa planar e sanidade)", "Gloomerang (combina com o Void Cowl)", "Star Caller's Staff para iluminar a arena", "Brightshade Smasher para os outcrops"]
+    }
   },
 
   /* ================= OCEANO ================= */
@@ -669,7 +947,17 @@ export const BOSSES = [
     ],
     respawn: "5 a 15 dias depois de morrer",
     drops: ["Meat x7", "Malbatross Bill", "Malbatross Feather (até 24)", "Blue Gem x2–3", "Yellow Gem (5%)", "Sketch da Malbatross Figure"],
-    tip: "Leve Boat Patches para consertar o barco, porque ele adora mergulhar e abrir vazamentos."
+    tip: "Leve Boat Patches para consertar o barco, porque ele adora mergulhar e abrir vazamentos.",
+    fight: {
+      attacks: [
+        { name: "Bicada em área", dmg: "75", dodge: "Bata e recue antes do próximo golpe (a cada ~4 s); no mar ela também gera 3 ondas." },
+        { name: "Mergulho com ondas", dmg: "", dodge: "Abaixo de 66% ela mergulha e foge: as ondas molham (+9 Wetness) e empurram o barco." },
+        { name: "Rasante nos mastros", dmg: "", dodge: "Abaixo de 33% ela destrói todo Mast no caminho: tenha remos ou mastros extras." }
+      ],
+      weak: ["Congela com 4 disparos do Ice Staff", "Dorme com 4 Sleep Darts", "Cada Mast destruído solta 3+ Malbatross Feathers"],
+      immune: [],
+      gear: ["Log Suit + Football Helmet", "Ham Bat ou Dark Sword", "Boat Patches e um Oar de reserva", "Algo contra Wetness (Umbrella ou roupa à prova d'água)"]
+    }
   },
   {
     id: "crabking",
@@ -694,7 +982,19 @@ export const BOSSES = [
     ],
     respawn: "20 dias (dá para mudar nas configurações do mundo)",
     drops: ["Gems encaixadas", "Inactive Celestial Tribute (se a Pearl's Pearl estava encaixada)", "Cracked Pearl (no lugar da Pearl's Pearl)", "Meat x5–6", "Shell Bells", "Crab King Bumper Kit x8", "Blueprint do Strident Trident", "Sketch da Crab King Figure"],
-    tip: "A Pearl's Pearl conta como 3 gemas de cada cor. O Inactive Celestial Tribute afunda: puxe com o Pinchin' Winch."
+    tip: "A Pearl's Pearl conta como 3 gemas de cada cor. O Inactive Celestial Tribute afunda: puxe com o Pinchin' Winch.",
+    fight: {
+      attacks: [
+        { name: "Imposing Claws", dmg: "40–90", dodge: "Fique fora do alcance (~4 unidades). Mate todas juntas: mortas uma a uma voltam em 15 s." },
+        { name: "Cannon Towers", dmg: "20–100", dodge: "Dano cresce com as gemas; o tiro também acerta 60% em volta. Não pare no mesmo lugar." },
+        { name: "Geysers", dmg: "", dodge: "Surgem 8 s após o aviso e jorram a cada 2 s: saia de perto (raio 4,5) com o barco." },
+        { name: "Cura com barreira", dmg: "", dodge: "Quebre um Ice Spike para estourar a barreira e bata nele quando for pegar pedra." },
+        { name: "Crab Guards e Knights", dmg: "", dodge: "Guards vêm na fase de cura; Knights abaixo de 35% de vida. Mate antes de focar o rei." }
+      ],
+      weak: ["Congela com 3 Ice Staff (+1 por Blue Gem)", "Bater no taunt encerra o taunt cedo", "Menos de 5 Orange Gems: golpe cancela a cura"],
+      immune: ["Não dorme", "Resistente a explosivos", "Intocável com a Ice Barrier intacta"],
+      gear: ["Boat resistente + Boat Patches", "Log Suit + Football Helmet", "Pick/Axe para quebrar a Ice Barrier", "Ice Staff para congelar"]
+    }
   },
   {
     id: "frostjaw",
@@ -719,7 +1019,17 @@ export const BOSSES = [
     ],
     respawn: "Só um Frostjaw por Ice Fishing Hole",
     drops: ["Trocas: até 5 Ocean Fishes dão Bootleg Getaway (peixes pesados valem 2)"],
-    tip: "Desvie andando para os lados. Se ficar preso entre paredes de gelo, quebre-as com uma Pick/Axe."
+    tip: "Desvie andando para os lados. Se ficar preso entre paredes de gelo, quebre-as com uma Pick/Axe.",
+    fight: {
+      attacks: [
+        { name: "Combo de patadas", dmg: "37,5", dodge: "Circule para os lados: o ataque é frontal e pode cancelar antes do rabo." },
+        { name: "Paredes de gelo", dmg: "", dodge: "Ande para os lados antes das paredes subirem; preso, quebre com Pick/Axe." },
+        { name: "Torpedo sob o gelo", dmg: "", dodge: "Afaste-se o máximo de onde a barbatana sumiu; ele acerta na saída e na queda." }
+      ],
+      weak: ["Congela com 4 disparos do Ice Staff", "Dorme com 4 Sleep Darts", "Atordoado após o deslize: hora de bater muito"],
+      immune: [],
+      gear: ["Log Suit + Football Helmet", "Ham Bat ou 2 Dark Swords", "Pick/Axe para quebrar Ice Spikes", "Lanterns extras (ele arremessa a sua)"]
+    }
   },
 
   /* ================= LUNARES ================= */
@@ -749,7 +1059,19 @@ export const BOSSES = [
     ],
     respawn: "Pode ser chamado de novo com o Lunar Siphonator",
     drops: ["Enlightened Shard", "Moon Shard x13–26", "Moon Rock x8–14", "Infused Moon Shard x6–12", "Sketch da Celestial Champion Figure"],
-    tip: "Entregar o Enlightened Shard ao Grainy Transmission abre as Lunar Rifts e muda o mundo para sempre."
+    tip: "Entregar o Enlightened Shard ao Grainy Transmission abre as Lunar Rifts e muda o mundo para sempre.",
+    fight: {
+      attacks: [
+        { name: "F1: Rolagem + pancadas", dmg: "125 + 50", dodge: "Saia da linha da rolagem (ele muda de direção); depois de acertar ele bate no chão em área." },
+        { name: "F2: Giro e golpe", dmg: "100", dodge: "O giro copia sua velocidade inicial: equipe Walking Cane ou Magiluminescence depois que ele começar." },
+        { name: "F2: Greater Gestalts", dmg: "180", dodge: "A cada pancada no chão saem 5 Gestalts na sua direção: ande de lado e mantenha distância." },
+        { name: "F3: Lasers", dmg: "90 + 10 Enlightenment", dodge: "Três lasers em semicírculos ou raios: fique longe e ande entre as linhas; furam barcos." },
+        { name: "F3: Enlightening Snares", dmg: "37,5 (pulso dá sono)", dodge: "Fique longe entre pulsos; quebre com Pickaxe (3 golpes, dá Moon Shards)." }
+      ],
+      weak: ["Moonglass Spikes quebram com 1 golpe de Pickaxe", "F3 foge de quem chega perto: use ataque à distância"],
+      immune: ["Não congela e não dorme", "F1 bloqueia 80% do dano (escudo e Gestalts)", "Se descarregar a área, cura muito (F2/F3)"],
+      gear: ["Armadura forte (Bone Armor ou Thulecite Suit)", "Walking Cane ou Magiluminescence para o giro", "Pickaxe para spikes e snares", "Comida de cura e sanidade (Enlightenment)"]
+    }
   },
   {
     id: "crystaldeerclops",
@@ -772,7 +1094,18 @@ export const BOSSES = [
     ],
     respawn: "A cada Deerclops morto enquanto houver uma Lunar Rift ativa",
     drops: ["Pure Brilliance x1–2", "Rot x3–4", "Ice x1–2", "Sketch da Crystal Deerclops Figure"],
-    tip: "Queimar a carcaça com uma Torch antes da possessão impede a luta. Ele é um dos 3 mutantes da missão do Wagstaff."
+    tip: "Queimar a carcaça com uma Torch antes da possessão impede a luta. Ele é um dos 3 mutantes da missão do Wagstaff.",
+    fight: {
+      attacks: [
+        { name: "Patada em área", dmg: "75 + 30 planar + congela", dodge: "Congela na hora e o próximo golpe arremessa: não troque golpes, saia do alcance (~5)." },
+        { name: "Arremesso de cristal", dmg: "", dodge: "Saia do círculo marcado no chão antes do cristal cair; ele congela quem fica." },
+        { name: "Aura de gelo", dmg: "Freezing", dodge: "O gelo nos passos dele te deixa lento e congelando: não fique em cima." },
+        { name: "Frenesi (combo x3)", dmg: "75 + 30 planar", dodge: "Após o atordoamento ele segue você e bate até 3 vezes: mantenha distância." }
+      ],
+      weak: ["Fogo atordoa após ele usar os 2 cristais das costas", "Fire Staff, Fire Dart ou Fiery Pen de longe", "Atordoado a aura some: hora de bater"],
+      immune: ["Não congela e não dorme", "Planar Entity Protection", "Só pega fogo de novo após 1200 de dano"],
+      gear: ["Armadura com Planar Defense", "Brightshade Sword ou Shadow Reaper", "Fire Staff ou Fire Darts para atordoar", "Thermal Stone quente ou roupa de inverno"]
+    }
   },
   {
     id: "armoredbearger",
@@ -795,7 +1128,17 @@ export const BOSSES = [
     ],
     respawn: "A cada Bearger morto enquanto houver uma Lunar Rift ativa",
     drops: ["Pure Brilliance x1–2", "Rot x3–4", "Sketch da Armored Bearger Figure"],
-    tip: "Queime a carcaça com uma Torch ou um Fire Staff se não quiser lutar."
+    tip: "Queime a carcaça com uma Torch ou um Fire Staff se não quiser lutar.",
+    fight: {
+      attacks: [
+        { name: "Patada", dmg: "87,5 + 30 planar", dodge: "Ele repete enquanto você estiver no alcance (~6): bata e recue antes do próximo (a cada ~3 s)." },
+        { name: "Pancada no chão", dmg: "", dodge: "Gera onda de choque em volta: afaste-se quando ele erguer a pata." },
+        { name: "Sentada (butt-slam)", dmg: "", dodge: "Após 800 de dano: não fique atrás dele nem longe demais (ele investe e senta)." }
+      ],
+      weak: ["2 golpes planares logo após a sentada o atordoam", "Congela com 4 disparos do Ice Staff", "Brightshade Staff ou Howlitzer facilitam o atordoamento"],
+      immune: ["Não dorme", "Planar Entity Protection"],
+      gear: ["Armadura com Planar Defense", "Arma planar (Brightshade Sword/Staff)", "Ice Staff para congelar", "Comida de cura"]
+    }
   },
   {
     id: "possessedvarg",
@@ -818,7 +1161,17 @@ export const BOSSES = [
     ],
     respawn: "A cada Varg morto enquanto houver uma Lunar Rift ativa",
     drops: ["Pure Brilliance x1–2", "Moon Shard x3–6", "Rot x2–3", "Sketch da Possessed Varg Figure"],
-    tip: "Derrotar os 3 mutantes (Crystal Deerclops, Armored Bearger e Possessed Varg) completa a missão do Grainy Transmission e dá a Spark Ark."
+    tip: "Derrotar os 3 mutantes (Crystal Deerclops, Armored Bearger e Possessed Varg) completa a missão do Grainy Transmission e dá a Spark Ark.",
+    fight: {
+      attacks: [
+        { name: "Mordida", dmg: "50 + 30 planar", dodge: "Costuma morder 2–3 vezes antes do sopro: recue quando ele avançar." },
+        { name: "Sopro de chama fria", dmg: "20 + 30 planar (3x/s)", dodge: "Ele vira de um lado ao outro: fique atrás dele ou longe, e acerte golpe planar para atordoar." },
+        { name: "Uivo com Hounds", dmg: "", dodge: "Chama 2 Hounds por vez que viram Horror Hounds ao morrer: mate-os no atordoamento." }
+      ],
+      weak: ["Golpe planar durante o sopro o atordoa", "Fugir por 10 s faz ele pular direto para o sopro", "Congela com 3 disparos do Ice Staff"],
+      immune: ["Não dorme", "Planar Entity Protection"],
+      gear: ["Armadura com Planar Defense", "Arma planar (Brightshade Sword)", "Ice Staff para congelar", "Comida de cura e sanidade (aura -400/min)"]
+    }
   },
   {
     id: "celestialrevenant",
@@ -843,7 +1196,17 @@ export const BOSSES = [
     ],
     respawn: "Depois do Celestial Scion: monte o W.A.R.B.O.T. e coloque 6 Phasmo-Encapsulators em volta",
     drops: ["Pure Brilliance x2", "Moon Rock x3–5", "Moon Shard x2–5", "Infused Moon Shard x2–5"],
-    tip: "Os ataques são os mesmos da fase 1 do Celestial Champion, mas ele causa 30 de dano planar e regenera vida."
+    tip: "Os ataques são os mesmos da fase 1 do Celestial Champion, mas ele causa 30 de dano planar e regenera vida.",
+    fight: {
+      attacks: [
+        { name: "Rolagem", dmg: "125 + 30 planar", dodge: "Saia da linha da rolagem; ele muda de direção de repente e destrói estruturas." },
+        { name: "Pancadas em área", dmg: "50 + 30 planar", dodge: "Depois de acertar alguém ele bate no chão várias vezes: afaste-se logo." },
+        { name: "Chamar Gestalts", dmg: "", dodge: "Gestalts saem em direções aleatórias e dão sono: fique longe deles." }
+      ],
+      weak: ["Sem ataques, ele regenera 200 de vida a cada 2 s: não pare", "Ao cair, capture logo com Phasmo-Encapsulator"],
+      immune: ["Não congela e não dorme", "Bloqueia 80% do dano com o escudo", "Planar Entity Protection"],
+      gear: ["Armadura com Planar Defense", "Arma planar (Brightshade Sword)", "Phasmo-Encapsulator pronto para a captura", "Comida de cura"]
+    }
   },
   {
     id: "warbot",
@@ -867,7 +1230,19 @@ export const BOSSES = [
     ],
     respawn: "Depois do Celestial Scion: faça o W.A.R.B.O.T. Base Kit e as 3 W.A.R.B.O.T. Parts no Notional Fabricator",
     drops: ["Gears (0–1)", "Electrical Doodad (0–1)", "Scrap x1–2", "Sketch da W.A.R.B.O.T. Figure"],
-    tip: "Abaixo de 17.000 de vida, ele dispara mísseis que perseguem fontes de calor. Afaste fogueiras e Thermal Stones quentes."
+    tip: "Abaixo de 17.000 de vida, ele dispara mísseis que perseguem fontes de calor. Afaste fogueiras e Thermal Stones quentes.",
+    fight: {
+      attacks: [
+        { name: "Pancada de perto", dmg: "", dodge: "Só usa com alvo colado e empurra: bata e recue um pouco." },
+        { name: "Salto triplo", dmg: "", dodge: "Pula 3 vezes antes de cair em você: fique parado e ande logo antes do pouso." },
+        { name: "Mísseis de calor", dmg: "", dodge: "Abaixo de 17.000: miram fontes de calor e quem não está Freezing. Afaste fogueiras." },
+        { name: "Feixe lunar", dmg: "40/s Lunar Burning", dodge: "Abaixo de 9.000: preveja a linha e continue andando; o feixe cura o boss." },
+        { name: "Warblers e Terramites", dmg: "45 (Warblers)", dodge: "Warblers atiram para baixo; Terramites giram em volta (armadura dura bloqueia 50%)." }
+      ],
+      weak: ["Ficar Freezing (Ice Crystaleyezer) evita os mísseis", "WX-78 com Refrigerant Circuit não é alvo dos mísseis", "Jellybeans compensam o dano do frio"],
+      immune: ["Não congela e não dorme", "Imune a dano elétrico", "Planar Entity Protection"],
+      gear: ["Armadura dura e com Planar Defense", "Lazy Explorer para fugir do salto", "Garlic Powder ou buff de resistência", "Shadow Maul para baixar sanidade antes do Scion"]
+    }
   },
   {
     id: "celestialscion",
@@ -889,6 +1264,16 @@ export const BOSSES = [
     ],
     respawn: "Refaça a sequência: W.A.R.B.O.T., Celestial Revenant e Celestial Scion",
     drops: ["Celestial Jewel x5", "Pure Brilliance x5–7", "Frazzled Wires x2–3", "Gears x1–2", "Glove e Clipboard do Wagstaff (só na 1ª vez)", "Sketch da Celestial Scion Figure"],
-    tip: "Na primeira vitória, o Wagstaff vai embora para sempre, o que muda o mundo de vez. Não dá para teleportá-lo com o Telelocator Staff."
+    tip: "Na primeira vitória, o Wagstaff vai embora para sempre, o que muda o mundo de vez. Não dá para teleportá-lo com o Telelocator Staff.",
+    fight: {
+      attacks: [
+        { name: "Investida", dmg: "191,25 + 35 planar", dodge: "Após um breve preparo ele dispara reto: saia para o lado assim que ele parar." },
+        { name: "Grito e pancada", dmg: "25 Lunar Burning (campo)", dodge: "Deixa um cone de chão em chamas lunares: não fique nem lute dentro dele." },
+        { name: "Supernova", dmg: "40/s Lunar Burning", dodge: "Abaixo de 65%: carrega ~5 s e explode ~6 s. Esconda-se atrás de uma W.A.R.B.O.T. Leg." }
+      ],
+      weak: ["As 3 W.A.R.B.O.T. Legs bloqueiam a Supernova", "Não segue quem sai da arena: saia para se curar"],
+      immune: ["Não congela, não dorme e não fica molhado", "Planar Entity Protection", "Se todos morrerem, volta ao centro com vida cheia"],
+      gear: ["Armadura com Planar Defense", "Arma planar (Brightshade Sword)", "Garlic Powder ou buff de resistência", "Comida de cura; sanidade baixa no início (Enlightenment)"]
+    }
   }
 ];
