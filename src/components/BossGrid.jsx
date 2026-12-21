@@ -9,7 +9,7 @@ export function Tags({ boss, now }) {
     <>
       <span className="tag">{catLabel(boss.category)}</span>
       {s && <span className={"tag season-" + norm(s)}>{s}</span>}
-      {now && <span className="tag now-tag">Nesta estação!</span>}
+      {now && <span className="tag now-tag">Estação atual</span>}
     </>
   );
 }
@@ -23,7 +23,8 @@ export function GoalButton({ goal, full, onClick, label }) {
   return (
     <button className={"goal-btn" + (goal ? " on" : "")} aria-pressed={goal} disabled={off} onClick={onClick}
       title={goal ? "Tirar dos objetivos" : off ? `Você já tem ${MAX_GOALS} objetivos` : "Marcar como objetivo"}>
-      {goal ? "★" : "☆"}{label && <span> {goal ? "Objetivo" : "Virar objetivo"}</span>}
+      <svg className="mark" viewBox="0 0 14 18" aria-hidden="true"><path d="M2 2h10v14l-5-4-5 4z" /></svg>
+      {label ? <span>{goal ? "Objetivo" : "Marcar como objetivo"}</span> : <span className="visually-hidden">Objetivo</span>}
     </button>
   );
 }
@@ -47,7 +48,7 @@ const BossCard = memo(function BossCard({ boss: b, i, p, st, done, total, miss, 
         <Tags boss={b} now={now} />
         <span className="tag hp-tag">♥ {hpShort(b)}</span>
       </div>
-      {miss ? <p className="lock-note">🔒 Derrote antes: {miss}</p> : <p className="sum">{b.summary}</p>}
+      {miss ? <p className="lock-note"><b>Derrote antes:</b> {miss}</p> : <p className="sum">{b.summary}</p>}
       <div className="card-progress">
         <Bar done={done} total={total} k={"card:" + b.id} />
         <small>{done}/{total} do checklist</small>
@@ -64,10 +65,10 @@ const BossCard = memo(function BossCard({ boss: b, i, p, st, done, total, miss, 
       <div className="card-foot">
         <button className={"defeat-btn" + (p.defeated ? " on" : "")} data-defeat={b.id} aria-pressed={p.defeated}
           onClick={(e) => { e.stopPropagation(); onDefeat(b.id); }}>
-          {p.defeated ? "✔ Derrotado" : "☐ Derrotei"}
+          {p.defeated ? "Derrotado" : "Derrotei"}
         </button>
         <GoalButton goal={goal} full={goalFull} onClick={(e) => { e.stopPropagation(); onGoal(b.id); }} />
-        <span className="more">Abrir →</span>
+        <span className="more">Abrir</span>
       </div>
     </article>
   );

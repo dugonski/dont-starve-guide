@@ -46,7 +46,7 @@ function SheetBody({ world, b, goalsKey, onGoal, onOpen, onDefeat, onCheck, onKi
           <p className={"status-line st-" + st}>{STATUS_LABEL[st]}</p>
           <div className="defeat-row">
             <button className={"defeat-btn big" + (p.defeated ? " on" : "")} data-defeat={b.id} aria-pressed={p.defeated} onClick={() => onDefeat(b.id)}>
-              {p.defeated ? "✔ Derrotado" : "Marcar como derrotado"}
+              {p.defeated ? "Derrotado" : "Marcar como derrotado"}
             </button>
             <span className="kills" aria-label="Vitórias">
               <button className="kill-btn" data-kill="-1" aria-label="Diminuir vitórias" onClick={() => onKill(b.id, -1)}>−</button>
@@ -66,7 +66,7 @@ function SheetBody({ world, b, goalsKey, onGoal, onOpen, onDefeat, onCheck, onKi
             const ok = peek(world, pid).defeated;
             return (
               <button key={pid} className={"prereq" + (ok ? " ok" : "")} data-open={pid} onClick={() => onOpen(pid)}>
-                {(ok ? "✔ " : "✖ ") + BY_ID[pid].name}
+                {BY_ID[pid].name}
               </button>
             );
           })}

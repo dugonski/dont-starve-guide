@@ -6,14 +6,14 @@ import { Bar, CheckRow, ItemIcon, Portrait } from "./common.jsx";
 
 /** Próxima coisa a fazer para um boss: primeiro item, requisito ou passo ainda não marcado. */
 function nextStep(b, p) {
-  if (p.defeated) return "Derrotado! Troque por um novo objetivo quando quiser.";
+  if (p.defeated) return "Derrotado. Pode trocar por outro objetivo.";
   const item = itemsOf(b).find((it) => !p.checks["i:" + it.id]);
   if (item) return "Conseguir " + item.name;
   const r = b.requirements.findIndex((_, i) => !p.checks["r" + i]);
   if (r >= 0) return b.requirements[r];
   const s = b.steps.findIndex((_, i) => !p.checks["s" + i]);
   if (s >= 0) return b.steps[s];
-  return "Tudo pronto: hora da luta!";
+  return "Tudo marcado, já pode invocar.";
 }
 
 /** Seletor para adicionar um boss aos objetivos (não derrotados, agrupados por fase). */
@@ -47,11 +47,11 @@ function GoalRow({ n, b, inf, selected, onSelect, onRemove }) {
         <img src={img(b.id)} alt="" loading="lazy" />
         <span className="goal-text">
           <b>{b.name}</b>
-          <small className="goal-status">{STATUS_LABEL[inf.st]} · {inf.done}/{inf.total}</small>
+          <small className="goal-status">{STATUS_LABEL[inf.st]}, {inf.done} de {inf.total}</small>
           <Bar done={inf.done} total={inf.total} k={"goal:" + b.id} />
           {inf.miss
-            ? <small className="goal-next lock">🔒 Derrote antes: {inf.miss}</small>
-            : <small className="goal-next">→ {nextStep(b, inf.p)}</small>}
+            ? <small className="goal-next lock"><b>Derrote antes:</b> {inf.miss}</small>
+            : <small className="goal-next"><b>Próximo:</b> {nextStep(b, inf.p)}</small>}
         </span>
       </button>
       <button className="goal-x" onClick={() => onRemove(b.id)} title={"Tirar " + b.name + " dos objetivos"} aria-label={"Tirar " + b.name + " dos objetivos"}>✕</button>
@@ -76,7 +76,7 @@ function GoalDetail({ world, b, inf, onCheck, onNotes, onOpen, onDefeat }) {
           <p className="hp"><span aria-hidden="true">♥</span> {b.hp} de vida</p>
           <p className={"status-line st-" + inf.st}>{STATUS_LABEL[inf.st]}</p>
           <button className={"defeat-btn" + (p.defeated ? " on" : "")} aria-pressed={p.defeated} onClick={() => onDefeat(b.id)}>
-            {p.defeated ? "✔ Derrotado" : "☐ Derrotei"}
+            {p.defeated ? "Derrotado" : "Derrotei"}
           </button>
         </div>
       </div>
@@ -91,7 +91,7 @@ function GoalDetail({ world, b, inf, onCheck, onNotes, onOpen, onDefeat }) {
             const ok = peek(world, pid).defeated;
             return (
               <button key={pid} className={"prereq" + (ok ? " ok" : "")} onClick={() => onOpen(pid)}>
-                {(ok ? "✔ " : "✖ ") + BY_ID[pid].name}
+                {BY_ID[pid].name}
               </button>
             );
           })}
@@ -121,7 +121,7 @@ function GoalDetail({ world, b, inf, onCheck, onNotes, onOpen, onDefeat }) {
       {b.tip && <p className="tip">{b.tip}</p>}
       <h3>Anotações</h3>
       <Notes key={b.id} id={b.id} initial={p.notes || ""} onNotes={onNotes} />
-      <p className="goal-more"><button className="mini-btn" onClick={() => onOpen(b.id)}>Ficha completa (drops, reaparecimento) →</button></p>
+      <p className="goal-more"><button className="mini-btn" onClick={() => onOpen(b.id)}>Abrir ficha completa</button></p>
     </>
   );
 }
@@ -163,7 +163,7 @@ function Goals({ world, info, onSetGoals, onCheck, onNotes, onOpen, onDefeat }) 
         <section className="page page-left">
           <header className="page-head">
             <h2>Diário de objetivos</h2>
-            <p>{world.name} · até {MAX_GOALS} metas por vez</p>
+            <p>{world.name}</p>
           </header>
           <ol className="goal-list">
             {goals.map((id, i) => (
@@ -172,7 +172,7 @@ function Goals({ world, info, onSetGoals, onCheck, onNotes, onOpen, onDefeat }) 
           </ol>
           {goals.length < MAX_GOALS && <GoalPicker goals={goals} info={info} onAdd={add} />}
           {goals.length === 0 && (
-            <p className="page-hint">Escolha até três bosses que você quer enfrentar. Também dá para marcar a ☆ em qualquer card ou ficha.</p>
+            <p className="page-hint">Escolha até três bosses que você quer enfrentar. Também dá para usar o marcador que aparece nos cards e nas fichas.</p>
           )}
 
           {gather.length > 0 && (
@@ -195,8 +195,7 @@ function Goals({ world, info, onSetGoals, onCheck, onNotes, onOpen, onDefeat }) 
             ? <GoalDetail world={world} b={sb} inf={info[sb.id]} onCheck={onCheck} onNotes={onNotes} onOpen={onOpen} onDefeat={onDefeat} />
             : (
               <div className="page-empty">
-                <p>Página em branco.</p>
-                <p><em>Escolha um objetivo e os requisitos dele aparecem aqui.</em></p>
+                <p><em>Escolha um objetivo para ver os requisitos dele aqui.</em></p>
               </div>
             )}
           <p className="page-n">ii</p>

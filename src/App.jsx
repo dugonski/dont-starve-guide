@@ -10,7 +10,7 @@ import BossSheet from "./components/BossSheet.jsx";
 import Quests from "./components/Quests.jsx";
 import Goals from "./components/Goals.jsx";
 
-const VIEWS = [{ id: "objetivos", label: "★ Objetivos" }, { id: "progressao", label: "Progressão" }, { id: "categorias", label: "Categorias" }, { id: "missoes", label: "Missões da Pearl" }];
+const VIEWS = [{ id: "objetivos", label: "Objetivos" }, { id: "progressao", label: "Progressão" }, { id: "categorias", label: "Categorias" }, { id: "missoes", label: "Missões da Pearl" }];
 const FILTERS = [{ id: "all", label: "Todos" }, { id: "disponivel", label: "Disponíveis" }, { id: "andamento", label: "Em andamento" },
   { id: "bloqueado", label: "Bloqueados" }, { id: "derrotado", label: "Derrotados" }];
 
@@ -177,14 +177,12 @@ export default function App() {
 
       {!isGoals && <header className="hero">
         <div className="hero-inner">
-          <p className="hero-kicker">Seu diário de sobrevivência em</p>
           <h1 className="title">
             <span className="title-dont">Don't Starve</span>
             <span className="title-together">Together</span>
           </h1>
           <div className="banner"><span>Checklist de Bosses</span></div>
-          <p className="hero-sub">Marque cada item, cada passo e cada boss derrotado. Seu progresso fica salvo neste navegador.<br />
-            <em>Prepare-se... ou vire comida.</em></p>
+          <p className="hero-sub">Marque cada item, cada passo e cada boss derrotado. Seu progresso fica salvo neste navegador.</p>
         </div>
       </header>}
 
@@ -231,7 +229,7 @@ export default function App() {
             </div>
             <p className="count" id="count" aria-live="polite">{list.length + (list.length === 1 ? " boss" : " bosses")} na lista</p>
             <BossGrid info={info} list={list} view={view} goalsKey={goalsKey} onOpen={openBoss} onDefeat={toggleDefeat} onGoal={toggleGoal} />
-            {list.length === 0 && <p className="empty" id="empty">Nada por aqui... só a escuridão. Tente outra busca.</p>}
+            {list.length === 0 && <p className="empty" id="empty">Nenhum boss encontrado com essa busca.</p>}
           </>
         )}
       </main>
@@ -241,7 +239,7 @@ export default function App() {
 
       <footer className="footer">
         <p>Guia feito por fãs. <em>Don't Starve Together</em> é uma marca da Klei Entertainment. Este site não é oficial nem afiliado à Klei.</p>
-        <p>Informações e imagens: <a href="https://dontstarve.wiki.gg" target="_blank" rel="noopener">Don't Starve Wiki</a> · Imagens © Klei Entertainment.</p>
+        <p>Informações e imagens: <a href="https://dontstarve.wiki.gg" target="_blank" rel="noopener">Don't Starve Wiki</a>. Imagens © Klei Entertainment.</p>
         <p>O progresso fica salvo só neste navegador. Use "Exportar progresso" para levar para outro aparelho.</p>
         <p>Mecânicas podem mudar com atualizações do jogo. Última revisão: dezembro de 2026.</p>
       </footer>

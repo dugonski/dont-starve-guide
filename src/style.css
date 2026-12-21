@@ -49,12 +49,6 @@ body {
   text-align: center;
   padding: 64px 16px 24px;
 }
-.hero-kicker {
-  margin: 0;
-  font-style: italic;
-  color: var(--paper-dark);
-  letter-spacing: .08em;
-}
 .title {
   margin: 4px 0 0;
   font-family: "Grenze Gotisch", "IM Fell English SC", serif;
@@ -819,7 +813,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   background: rgba(140, 28, 19, .12);
   color: var(--blood);
 }
-.prereq.ok { border-color: #3f5a2a; color: #3f5a2a; background: rgba(63, 90, 42, .12); }
+.prereq.ok { border-color: #3f5a2a; color: #3f5a2a; background: rgba(63, 90, 42, .12); text-decoration: line-through; text-decoration-color: rgba(63, 90, 42, .7); }
 
 .sheet-progress {
   display: grid;
@@ -1074,9 +1068,14 @@ main.focus { padding-top: 28px; }
   box-shadow: 2px 2px 0 rgba(0,0,0,.35);
   white-space: nowrap;
 }
-.goal-btn span { font-family: "IM Fell English SC", serif; font-size: .95rem; }
+.goal-btn { display: inline-flex; align-items: center; gap: 6px; }
+.goal-btn span:not(.mark) { font-family: "IM Fell English SC", serif; font-size: .95rem; }
+/* marcador de livro (fita) desenhado */
+.goal-btn .mark { width: 13px; height: 17px; flex: none; }
+.goal-btn .mark path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.goal-btn.on .mark path { fill: var(--blood); }
 .goal-btn:hover:not(:disabled) { background: rgba(255,255,255,.7); }
-.goal-btn.on { background: var(--gold); }
+.goal-btn.on { background: rgba(255,255,255,.6); }
 .goal-btn:disabled { opacity: .4; cursor: not-allowed; }
 .card-foot .goal-btn { margin-right: auto; }
 
@@ -1141,13 +1140,14 @@ main.focus { padding-top: 28px; }
   letter-spacing: .02em;
 }
 .page-head h2::after {
-  /* floreio sob o título */
-  content: "~ ✦ ~";
+  /* filete duplo sob o título */
+  content: "";
   display: block;
-  font-family: "IM Fell English", serif;
-  font-size: 1rem;
-  color: var(--blood);
-  letter-spacing: .3em;
+  width: 140px;
+  height: 4px;
+  margin: 8px auto 6px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
 }
 .page-head p { margin: 2px 0 0; font-style: italic; color: var(--ink-soft); }
 .page-sub {
@@ -1165,7 +1165,6 @@ main.focus { padding-top: 28px; }
   font-style: italic;
   color: var(--ink-soft);
 }
-.page-n::before, .page-n::after { content: " — "; }
 .page-empty { display: grid; place-content: center; text-align: center; min-height: 520px; color: var(--ink-soft); font-size: 1.2rem; }
 .page-empty p { margin: 4px; }
 

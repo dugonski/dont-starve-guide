@@ -3,7 +3,7 @@
 Ferramenta de fã para acompanhar a progressão de bosses em *Don't Starve Together*, no estilo visual do jogo: marque itens, passos de invocação e bosses derrotados enquanto joga.
 
 ## Recursos
-- **Objetivos** (`#objetivos`): um diário em forma de livro para deixar aberto enquanto joga. Escolha até 3 bosses (pelo seletor ou pela ☆ nos cards e fichas); a página da esquerda mostra o próximo passo de cada um e os itens que faltam coletar, e a da direita traz o checklist completo do objetivo escolhido.
+- **Objetivos** (`#objetivos`): um diário em forma de livro para deixar aberto enquanto joga. Escolha até 3 bosses (pelo seletor ou pelo marcador nos cards e fichas); a página da esquerda mostra o próximo passo de cada um e os itens que faltam coletar, e a da direita traz o checklist completo do objetivo escolhido.
 - **Vários mundos**: cada save tem seu próprio progresso (criar, renomear, excluir).
 - **Estação atual**: destaca os bosses que aparecem nesta estação.
 - **Progressão por fases** (Começo → Endgame) com pré-requisitos: bosses que dependem de outros ficam bloqueados até você derrotá-los.

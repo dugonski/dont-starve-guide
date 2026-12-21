@@ -24,7 +24,7 @@ const QuestCard = memo(function QuestCard({ t, done, locked, now, onToggle }) {
           <div className="tags">
             <span className="tag">{t.once ? "Uma vez" : "Repetível"}</span>
             {t.season && <span className={"tag season-" + t.season.toLowerCase()}>{t.season}</span>}
-            {now && <span className="tag now-tag">Nesta estação!</span>}
+            {now && <span className="tag now-tag">Estação atual</span>}
           </div>
         </div>
         <label className="q-check" title={locked ? "Faça a etapa anterior antes" : "Marcar como feita"}>
@@ -32,7 +32,7 @@ const QuestCard = memo(function QuestCard({ t, done, locked, now, onToggle }) {
           <span className="box" aria-hidden="true" /><span className="visually-hidden">Feita</span>
         </label>
       </header>
-      {locked && <p className="lock-note">🔒 Faça antes: {QUEST_BY_ID[t.after].title}</p>}
+      {locked && <p className="lock-note"><b>Faça antes:</b> {QUEST_BY_ID[t.after].title}</p>}
       <p className="q-mode">{onlyAlts ? "Qualquer uma destas opções:" : t.needs.length > 1 ? "Precisa de tudo:" : "Precisa de:"}</p>
       {/* grupos ligados por "+" (todos necessários); dentro do grupo, "ou" (basta um) */}
       <div className="q-opts">
@@ -57,8 +57,8 @@ const QuestCard = memo(function QuestCard({ t, done, locked, now, onToggle }) {
         </>
       )}
       <p className="q-how">{t.how}</p>
-      {t.repeat && <p className="q-note">↻ {t.repeat}</p>}
-      {t.tip && <p className="q-tip">💡 {t.tip}</p>}
+      {t.repeat && <p className="q-note"><b>Repetir:</b> {t.repeat}</p>}
+      {t.tip && <p className="q-tip"><b>Dica:</b> {t.tip}</p>}
     </article>
   );
 });
@@ -75,12 +75,12 @@ function Quests({ world, query, onToggle, onTrip, onClearTrip, onOpen }) {
   if (st.ready) {
     goal = (
       <p className="q-goal ok"><QIcon icon="pearlspearl" />
-        <span><b>Pearl's Pearl conquistada!</b> Agora dá para enfrentar o Crab King.{" "}
-          <button className="mini-btn" data-open="crabking" onClick={() => onOpen("crabking")}>Ver Crab King →</button></span>
+        <span><b>Pearl's Pearl recebida.</b> O Crab King já pode ser enfrentado.{" "}
+          <button className="mini-btn" data-open="crabking" onClick={() => onOpen("crabking")}>Ver Crab King</button></span>
       </p>
     );
   } else if (st.count >= 10) {
-    goal = <p className="q-goal warn"><QIcon icon="hermithome" /><span>Amizade no máximo! Termine as reformas da <b>Hermit Home</b> para receber a Pearl's Pearl.</span></p>;
+    goal = <p className="q-goal warn"><QIcon icon="hermithome" /><span>Amizade no nível 10. Falta terminar as reformas da <b>Hermit Home</b> para receber a Pearl's Pearl.</span></p>;
   } else {
     goal = (
       <p className="q-goal"><QIcon icon="pearlspearl" />
@@ -119,7 +119,7 @@ function Quests({ world, query, onToggle, onTrip, onClearTrip, onOpen }) {
           <p>{P.intro}</p>
           <div className="pearl-meter"><span>Amizade</span><Bar done={st.level} total={10} cls="lg" k="pearl" /><b>Nível {st.level}/10</b></div>
           {goal}
-          <p className="q-note">📍 {P.where}</p>
+          <p className="q-note"><b>Onde:</b> {P.where}</p>
         </div>
       </section>
 
@@ -165,7 +165,7 @@ function Quests({ world, query, onToggle, onTrip, onClearTrip, onOpen }) {
         <ul className="q-list">
           {dec.sources.map((r, i) => <li key={i}><QIcon icon={r.icon} /><span>{r.text}</span><b className="pts">+{r.pts}</b></li>)}
         </ul>
-        <p className="q-note">⚠ {dec.penalties}</p>
+        <p className="q-note"><b>Atenção:</b> {dec.penalties}</p>
       </details>
     </section>
   );
