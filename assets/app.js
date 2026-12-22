@@ -620,9 +620,6 @@
   function cards(list, hot) {
     return '<div class="gr">' + list.map(function (b) { return cardHtml(b, hot && hot(b)); }).join("") + "</div>";
   }
-  function deadLast(list) {
-    return list.filter(function (b) { return !peek(b.id).defeated; }).concat(list.filter(function (b) { return peek(b.id).defeated; }));
-  }
 
   var FILTERS = [["all", "Todos"], ["pronto", "Prontos"], ["faltam", "Faltam itens"], ["bloqueado", "Bloqueados"], ["derrotado", "Derrotados"]];
 
@@ -635,11 +632,12 @@
     if (s) {
       var seasonal = ORDERED.filter(function (b) { return seasonOf(b) === s; });
       var alive = seasonal.filter(function (b) { return !peek(b.id).defeated && !missingPrereqs(b).length; });
-      var rest = ORDERED.filter(function (b) { return !seasonOf(b) && !peek(b.id).defeated && !missingPrereqs(b).length; });
+      // derrotado continua no lugar; só os bloqueados ficam para a aba Todos
+      var rest = ORDERED.filter(function (b) { return !seasonOf(b) && (peek(b.id).defeated || !missingPrereqs(b).length); });
       return '<div class="hh"><h2>' + s + "</h2>" +
         (alive.length ? "<p>" + esc(plural(namesOf(alive.map(function (b) { return b.id; })))) + (alive.length === 1 ? " só aparece" : " só aparecem") + " nesta estação</p>" : "") +
         (world().season === s ? '<span class="now">Estação atual</span>' : '<button class="bt light" data-season="' + s + '">Estamos nesta estação</button>') + "</div>" +
-        cards(deadLast(seasonal), function (b) { return !peek(b.id).defeated; }) +
+        cards(seasonal, function (b) { return !peek(b.id).defeated; }) +
         (rest.length ? '<h3 class="sub">Em qualquer estação</h3>' + cards(rest) : "");
     }
     var dead = ORDERED.filter(function (b) { return peek(b.id).defeated; }).length;
