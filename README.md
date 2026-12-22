@@ -6,19 +6,19 @@ Ferramenta de fã para acompanhar a progressão de bosses em *Don't Starve Toget
 - **Bosses** (tela inicial): abre em **Todos**, separado por fase (Começo → Endgame), com filtro por categoria (sazonais, superfície, oceano…). Cada cartão já mostra os itens da luta e quantos faltam. As outras fitas na lateral são as estações, com os bosses que só aparecem nela primeiro.
 - **Ficha do boss** (`#klaus`, por exemplo): vida, dicas de combate e o quadro **Leve na mochila**, com o que é preciso para invocar, para lutar e o que ajuda. Toque em um item para contar quantos você já tem e ver a receita do que falta. As quantidades são sugestões para 1 jogador.
 - **Uma mochila por mundo**: o que você marca em um boss vale para todos.
-- **Objetivos** (`#objetivos`): escolha até 3 bosses e veja tudo que falta somado em uma mochila só.
+- **Objetivos** (`#objetivos`): escolha até 3 bosses. Cada um mostra os itens para invocar, os requisitos e os passos e, embaixo, um inventário vazio como o do jogo (15 espaços, arma, head e armor). Toque em um espaço para escolher o item por categoria: armas, head slot, armor slot, cura e misc.
 - **Pré-requisitos**: bosses que dependem de outros ficam bloqueados até você derrotá-los.
 - **Busca** por boss ou por item.
 - **Vários mundos**: cada save tem seu próprio progresso, estação, mochila e coleção de bosses derrotados.
 - **Party**: um código para todos marcarem o mesmo progresso.
-- **Missões da Pearl**: as 17 tarefas de amizade da Crabby Hermit, com as opções de itens para completar cada uma, nível de amizade, recompensas por nível, lista de itens para uma viagem e a Decoração pós-Lunar Rift.
+- **Missões da Pearl** (`#missoes`): marque quais das 17 tarefas da Crabby Hermit você vai fazer e veja a lista de itens para levar à ilha. Toque em uma tarefa para ver os detalhes, as opções de itens e marcar como feita. Também mostra o nível de amizade e a Decoração pós-Lunar Rift.
 - Progresso salvo no `localStorage` do navegador; **Exportar/Importar** em JSON para backup ou troca de dispositivo.
 
 ## Rodar localmente
 Abra `index.html` no navegador (não precisa de build).
 
 ## Editar os bosses
-Os bosses ficam em `assets/bosses.js`, os itens de invocação em `assets/items.js`, os equipamentos, receitas e quantidades de cada luta em `assets/fights.js` (ícones em `assets/img/gear/`), a ordem de progressão/pré-requisitos em `assets/progression.js` e as missões da Pearl em `assets/quests.js` (ícones em `assets/img/quest/`). Para adicionar um boss, copie um objeto da lista, altere os campos, adicione a luta em `fights.js` e a fase em `progression.js`, e coloque a imagem em `assets/img/<id>.webp` (itens em `assets/img/items/<id>.webp`). Nomes de bosses, itens e lugares ficam em inglês, como no jogo.
+Os bosses ficam em `assets/bosses.js`, os itens de invocação em `assets/items.js`, os equipamentos, receitas e quantidades de cada luta em `assets/fights.js` (ícones em `assets/img/gear/`; a lista `SLOTS` define os itens de cada categoria do inventário), a ordem de progressão/pré-requisitos em `assets/progression.js` e as missões da Pearl em `assets/quests.js` (ícones em `assets/img/quest/`). Para adicionar um boss, copie um objeto da lista, altere os campos, adicione a luta em `fights.js` e a fase em `progression.js`, e coloque a imagem em `assets/img/<id>.webp` (itens em `assets/img/items/<id>.webp`). Nomes de bosses, itens e lugares ficam em inglês, como no jogo.
 
 Fonte dos dados e imagens: [Don't Starve Wiki](https://dontstarve.wiki.gg). Imagens e texturas da interface (`assets/img/ui/`) © Klei Entertainment.
 

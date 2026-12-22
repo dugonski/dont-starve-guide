@@ -8,6 +8,7 @@
  *   at     – estação onde se faz
  *   from   – de onde vem, quando não tem receita
  *   reuse  – não se gasta na luta (na soma dos objetivos conta uma vez só)
+ *   stat   – o que faz, em poucas palavras (aparece no inventário dos objetivos)
  *   img    – imagem em assets/img/<img>.webp (padrão gear/<id>)
  *
  * FIGHTS: para cada boss, com ids de GEAR ou de window.ITEMS:
@@ -16,40 +17,87 @@
  *   help   – ajuda bastante, mas não é obrigatório (não conta como "falta")
  *   tips   – o que saber durante a luta
  *
+ * SLOTS: categorias do inventário dos objetivos, com os itens de cada uma.
+ *
  * As quantidades de "fight" são sugestões com folga para 1 jogador de Wilson,
  * estimadas pela vida e pelo dano do boss na Don't Starve Wiki (dezembro de 2026).
  */
 window.GEAR = {
   // Armas
-  hambat: { name: "Ham Bat", recipe: { pigskin: 1, twigs: 2, meat: 2 }, at: "Alchemy Engine", reuse: true },
-  darksword: { name: "Dark Sword", recipe: { nightmarefuel: 5, livinglog: 1 }, at: "Shadow Manipulator" },
-  bsword: { name: "Brightshade Sword", recipe: { brilliance: 4, husk: 3 }, at: "Brightsmithy" },
-  weatherpain: { name: "Weather Pain", recipe: { downfeather: 10, goathorn: 1, gears: 1 }, at: "Alchemy Engine" },
+  hambat: { name: "Ham Bat", stat: "59,5 de dano", recipe: { pigskin: 1, twigs: 2, meat: 2 }, at: "Alchemy Engine", reuse: true },
+  darksword: { name: "Dark Sword", stat: "68 de dano", recipe: { nightmarefuel: 5, livinglog: 1 }, at: "Shadow Manipulator" },
+  bsword: { name: "Brightshade Sword", stat: "38 + 30 planar", recipe: { brilliance: 4, husk: 3 }, at: "Brightsmithy" },
+  weatherpain: { name: "Weather Pain", stat: "tornado", recipe: { downfeather: 10, goathorn: 1, gears: 1 }, at: "Alchemy Engine" },
   // Armaduras
-  helmet: { name: "Football Helmet", recipe: { pigskin: 1, rope: 1 }, at: "Alchemy Engine" },
-  logsuit: { name: "Log Suit", recipe: { log: 8, rope: 2 }, at: "Science Machine" },
-  beehat: { name: "Beekeeper Hat", recipe: { silk: 8, rope: 1 }, at: "Alchemy Engine" },
-  bhelm: { name: "Brightshade Helm", recipe: { brilliance: 4, husk: 2 }, at: "Brightsmithy" },
-  barmor: { name: "Brightshade Armor", recipe: { brilliance: 4, husk: 4 }, at: "Brightsmithy" },
-  vcowl: { name: "Void Cowl", recipe: { horror: 4, tatters: 2 }, at: "Shadowcraft Plinth" },
-  vrobe: { name: "Void Robe", recipe: { horror: 4, tatters: 4 }, at: "Shadowcraft Plinth" },
+  helmet: { name: "Football Helmet", stat: "bloqueia 80%", recipe: { pigskin: 1, rope: 1 }, at: "Alchemy Engine" },
+  logsuit: { name: "Log Suit", stat: "bloqueia 80%", recipe: { log: 8, rope: 2 }, at: "Science Machine" },
+  beehat: { name: "Beekeeper Hat", stat: "80% das abelhas", recipe: { silk: 8, rope: 1 }, at: "Alchemy Engine" },
+  bhelm: { name: "Brightshade Helm", stat: "bloqueia 80%", recipe: { brilliance: 4, husk: 2 }, at: "Brightsmithy" },
+  barmor: { name: "Brightshade Armor", stat: "bloqueia 80%", recipe: { brilliance: 4, husk: 4 }, at: "Brightsmithy" },
+  vcowl: { name: "Void Cowl", stat: "bloqueia 80%", recipe: { horror: 4, tatters: 2 }, at: "Shadowcraft Plinth" },
+  vrobe: { name: "Void Robe", stat: "bloqueia 80%", recipe: { horror: 4, tatters: 4 }, at: "Shadowcraft Plinth" },
   // Cura
-  pierogi: { name: "Pierogi", recipe: { meat: 1, egg: 1, veggie: 1, twigs: 1 }, at: "Crock Pot" },
+  pierogi: { name: "Pierogi", stat: "cura 40", recipe: { meat: 1, egg: 1, veggie: 1, twigs: 1 }, at: "Crock Pot" },
   // Apoio
-  thermal: { name: "Thermal Stone", recipe: { rocks: 10, pickaxe: 1, flint: 3 }, at: "Alchemy Engine", reuse: true },
-  cane: { name: "Walking Cane", recipe: { tusk: 1, gold: 2, twigs: 4 }, at: "Alchemy Engine", reuse: true },
-  flute: { name: "Pan Flute", recipe: { reeds: 5, mandrake: 1, rope: 1 }, at: "Prestihatitator", reuse: true },
-  lazyexplorer: { name: "The Lazy Explorer", recipe: { nightmarefuel: 2, cane: 1, orangegem: 2 }, at: "Ancient Pseudoscience Station", reuse: true },
-  nightmareamulet: { name: "Nightmare Amulet", recipe: { gold: 6, nightmarefuel: 4, purplegem: 2 }, at: "Shadow Manipulator", reuse: true },
-  lantern: { name: "Lantern", recipe: { lightbulb: 2, twigs: 3, rope: 2 }, at: "Alchemy Engine", reuse: true },
-  umbrella: { name: "Umbrella", recipe: { twigs: 6, pigskin: 1, silk: 2 }, at: "Science Machine", reuse: true },
-  goggles: { name: "Desert Goggles", recipe: { fashiongoggles: 1, pigskin: 1 }, at: "seu inventário, com o blueprint pescado no Oasis", reuse: true },
-  torch: { name: "Torch", recipe: { cutgrass: 2, twigs: 2 }, at: "seu inventário" },
-  wall: { name: "Stone Wall", recipe: { cutstone: 2 }, makes: 6, at: "Alchemy Engine" },
-  waterballoon: { name: "Water Balloon", recipe: { mosquitosack: 2, ice: 1 }, makes: 4, at: "Science Machine" },
-  pinecone: { name: "Pine Cone", from: "Cai dos Evergreens médios e grandes quando você corta." },
-  anchor: { name: "Anchor Kit", recipe: { boards: 2, rope: 3, cutstone: 3 }, at: "Think Tank", reuse: true },
-  boatpatch: { name: "Boat Patch", recipe: { log: 2, stinger: 1 }, at: "seu inventário" },
+  thermal: { name: "Thermal Stone", stat: "frio e calor", recipe: { rocks: 10, pickaxe: 1, flint: 3 }, at: "Alchemy Engine", reuse: true },
+  cane: { name: "Walking Cane", stat: "25% mais rápido", recipe: { tusk: 1, gold: 2, twigs: 4 }, at: "Alchemy Engine", reuse: true },
+  flute: { name: "Pan Flute", stat: "faz dormir", recipe: { reeds: 5, mandrake: 1, rope: 1 }, at: "Prestihatitator", reuse: true },
+  lazyexplorer: { name: "The Lazy Explorer", stat: "teleporte curto", recipe: { nightmarefuel: 2, cane: 1, orangegem: 2 }, at: "Ancient Pseudoscience Station", reuse: true },
+  nightmareamulet: { name: "Nightmare Amulet", stat: "deixa insano", recipe: { gold: 6, nightmarefuel: 4, purplegem: 2 }, at: "Shadow Manipulator", reuse: true },
+  lantern: { name: "Lantern", stat: "luz", recipe: { lightbulb: 2, twigs: 3, rope: 2 }, at: "Alchemy Engine", reuse: true },
+  umbrella: { name: "Umbrella", stat: "chuva", recipe: { twigs: 6, pigskin: 1, silk: 2 }, at: "Science Machine", reuse: true },
+  goggles: { name: "Desert Goggles", stat: "Sandstorm", recipe: { fashiongoggles: 1, pigskin: 1 }, at: "seu inventário, com o blueprint pescado no Oasis", reuse: true },
+  torch: { name: "Torch", stat: "luz e fogo", recipe: { cutgrass: 2, twigs: 2 }, at: "seu inventário" },
+  wall: { name: "Stone Wall", stat: "barreira", recipe: { cutstone: 2 }, makes: 6, at: "Alchemy Engine" },
+  waterballoon: { name: "Water Balloon", stat: "apaga fogo", recipe: { mosquitosack: 2, ice: 1 }, makes: 4, at: "Science Machine" },
+  pinecone: { name: "Pine Cone", stat: "acalma Treeguard", from: "Cai dos Evergreens médios e grandes quando você corta." },
+  anchor: { name: "Anchor Kit", stat: "segura o barco", recipe: { boards: 2, rope: 3, cutstone: 3 }, at: "Think Tank", reuse: true },
+  boatpatch: { name: "Boat Patch", stat: "conserta o barco", recipe: { log: 2, stinger: 1 }, at: "seu inventário" },
+
+  // Só para o inventário dos objetivos
+  glasscutter: { name: "Glass Cutter", stat: "68 de dano", from: "Faça com 1 Log e 5 Moon Shard, perto de um Lunar Altar." },
+  thuleciteclub: { name: "Thulecite Club", stat: "59,5 de dano", from: "Faça com 3 Living Log, 4 Thulecite e 4 Nightmare Fuel, na Ancient Pseudoscience Station." },
+  tentaclespike: { name: "Tentacle Spike", stat: "51 de dano", from: "Cai dos Tentacles do Marsh (50%)." },
+  spear: { name: "Spear", stat: "34 de dano", recipe: { twigs: 2, rope: 1, flint: 1 }, at: "Science Machine" },
+  morningstar: { name: "Morning Star", stat: "mais dano em molhado", from: "Faça com 1 Volt Goat Horn, 2 Electrical Doodad e 2 Nitre, na Alchemy Engine." },
+  shadowreaper: { name: "Shadow Reaper", stat: "38 + 18 planar", recipe: { horror: 3, tatters: 1 }, at: "Shadowcraft Plinth" },
+  blowdart: { name: "Blow Dart", stat: "100 de dano, 1 uso", from: "Faça com 2 Cut Reeds, 1 Hound's Tooth e 1 Azure Feather, na Science Machine." },
+  boomerang: { name: "Boomerang", stat: "27,2 à distância", from: "Faça com 1 Boards, 1 Silk e 1 Charcoal, na Alchemy Engine." },
+  thulecitecrown: { name: "Thulecite Crown", stat: "bloqueia 90%", from: "Faça com 4 Thulecite e 4 Nightmare Fuel, na Ancient Pseudoscience Station." },
+  dreadhelm: { name: "Dreadstone Helm", stat: "bloqueia 90%", from: "Faça com 4 Dreadstone e 4 Pure Horror. O blueprint vem do Nightmare Werepig." },
+  bonehelm: { name: "Bone Helm", stat: "bloqueia 70%", from: "Cai do Reanimated Skeleton." },
+  beequeencrown: { name: "Bee Queen Crown", stat: "bloqueia 70%", from: "Cai da Bee Queen." },
+  enlightenedcrown: { name: "Enlightened Crown", stat: "luz e sanidade", from: "Cai do Celestial Champion." },
+  tam: { name: "Tam o' Shanter", stat: "sanidade e frio", from: "Cai do MacTusk (25%).", reuse: true },
+  minerhat: { name: "Miner Hat", stat: "luz", from: "Faça com 1 Straw Hat, 1 Gold Nugget e 1 Fireflies, na Alchemy Engine.", reuse: true },
+  moggles: { name: "Moggles", stat: "visão noturna", from: "Faça com 2 Moleworm, 2 Electrical Doodad e 1 Glow Berry, na Alchemy Engine.", reuse: true },
+  beefalohat: { name: "Beefalo Hat", stat: "segura o frio", from: "Faça com 8 Beefalo Wool e 1 Beefalo Horn, na Science Machine.", reuse: true },
+  marblesuit: { name: "Marble Suit", stat: "95%, 30% mais lento", from: "Faça com 6 Marble e 2 Rope, na Alchemy Engine." },
+  thulecitesuit: { name: "Thulecite Suit", stat: "bloqueia 90%", from: "Faça com 6 Thulecite e 4 Nightmare Fuel, na Ancient Pseudoscience Station." },
+  dreadarmor: { name: "Dreadstone Armor", stat: "bloqueia 90%", from: "Faça com 6 Dreadstone e 4 Pure Horror. O blueprint vem do Nightmare Werepig." },
+  nightarmor: { name: "Night Armor", stat: "95%, tira sanidade", from: "Faça com 5 Nightmare Fuel e 3 Papyrus, no Shadow Manipulator." },
+  bonearmor: { name: "Bone Armor", stat: "anula 1 golpe a cada 5 s", from: "Cai do Reanimated Skeleton." },
+  scalemail: { name: "Scalemail", stat: "70%, imune a fogo", from: "Faça com 1 Scales, 1 Log Suit e 3 Pig Skin, na Alchemy Engine." },
+  magiluminescence: { name: "Magiluminescence", stat: "luz, 20% mais rápido", from: "Faça com 2 Thulecite, 3 Nightmare Fuel e 1 Yellow Gem, na Ancient Pseudoscience Station.", reuse: true },
+  lifeamulet: { name: "Life Giving Amulet", stat: "revive", from: "Faça com 3 Gold Nugget, 2 Nightmare Fuel e 1 Red Gem, no Prestihatitator." },
+  backpack: { name: "Backpack", stat: "+8 espaços", recipe: { cutgrass: 4, twigs: 4 }, at: "Science Machine", reuse: true },
+  piggyback: { name: "Piggyback", stat: "+12 espaços", recipe: { pigskin: 4, silk: 6, rope: 2 }, at: "Alchemy Engine", reuse: true },
+  krampussack: { name: "Krampus Sack", stat: "+14 espaços", from: "Cai do Krampus (1%).", reuse: true },
+  dragonpie: { name: "Dragonpie", stat: "cura 40", from: "Crock Pot: 1 Dragon Fruit e 3 ingredientes que não sejam carne." },
+  surfnturf: { name: "Surf 'n' Turf", stat: "cura 60", from: "Crock Pot: 2,5 de carne, com 1,5 de peixe." },
+  honeyham: { name: "Honey Ham", stat: "cura 30", from: "Crock Pot: mais de 1,5 de carne e 1 Honey." },
+  fishsticks: { name: "Fishsticks", stat: "cura 40", from: "Crock Pot: 1 peixe e exatamente 1 Twigs." },
+  baconeggs: { name: "Bacon and Eggs", stat: "cura 20", from: "Crock Pot: 2 de ovo e mais de 1 de carne, sem vegetais." },
+  trailmix: { name: "Trail Mix", stat: "cura 30", from: "Crock Pot: 1 Roasted Birchnut, 1 Berries e mais 1 fruta." },
+  jellybeans: { name: "Jellybeans", stat: "cura 122 em 2 min", from: "Crock Pot: 1 Royal Jelly e 3 ingredientes. Saem 3." },
+  honeypoultice: { name: "Honey Poultice", stat: "cura 30", from: "Faça com 1 Papyrus e 2 Honey, na Alchemy Engine." },
+  healingsalve: { name: "Healing Salve", stat: "cura 20", from: "Faça com 2 Ashes, 1 Rocks e 1 Spider Gland, na Science Machine." },
+  greencap: { name: "Cooked Green Cap", stat: "15 de sanidade", from: "Asse uma Green Cap." },
+  boostershot: { name: "Booster Shot", stat: "vida máxima", from: "Faça com 8 Rot, 2 Nitre e 1 Stinger, na Alchemy Engine." },
+  icestaff: { name: "Ice Staff", stat: "congela", from: "Faça com 1 Spear e 1 Blue Gem, no Prestihatitator." },
+  firestaff: { name: "Fire Staff", stat: "põe fogo", from: "Faça com 2 Nightmare Fuel, 1 Spear e 1 Red Gem, no Shadow Manipulator." },
+  telelocator: { name: "Telelocator Staff", stat: "teleporte", from: "Faça com 4 Nightmare Fuel, 2 Living Log e 2 Purple Gem, no Shadow Manipulator." },
+  telltaleheart: { name: "Telltale Heart", stat: "revive um amigo", from: "Faça com 3 Cut Grass, 1 Spider Gland e 40 de vida." },
 
   // Materiais
   pigskin: { name: "Pig Skin" }, twigs: { name: "Twigs" }, meat: { name: "Meat", img: "quest/meat" },
@@ -62,6 +110,14 @@ window.GEAR = {
   boards: { name: "Boards", img: "quest/boards" }, stinger: { name: "Stinger" }, mosquitosack: { name: "Mosquito Sack" }, ice: { name: "Ice" },
   brilliance: { name: "Pure Brilliance" }, husk: { name: "Brightshade Husk" }, horror: { name: "Pure Horror" }, tatters: { name: "Dark Tatters" }
 };
+
+window.SLOTS = [
+  { id: "hand", label: "Armas", items: ["hambat", "darksword", "glasscutter", "thuleciteclub", "tentaclespike", "spear", "morningstar", "bsword", "shadowreaper", "blowdart", "boomerang"] },
+  { id: "head", label: "Head slot", items: ["helmet", "thulecitecrown", "dreadhelm", "beehat", "bhelm", "vcowl", "bonehelm", "beequeencrown", "enlightenedcrown", "tam", "minerhat", "moggles", "beefalohat", "goggles"] },
+  { id: "body", label: "Armor slot", items: ["logsuit", "marblesuit", "thulecitesuit", "dreadarmor", "nightarmor", "barmor", "vrobe", "bonearmor", "scalemail", "magiluminescence", "lifeamulet", "nightmareamulet", "backpack", "piggyback", "krampussack"] },
+  { id: "cura", label: "Cura", items: ["pierogi", "dragonpie", "surfnturf", "fishsticks", "honeyham", "trailmix", "baconeggs", "jellybeans", "honeypoultice", "healingsalve", "greencap", "boostershot"] },
+  { id: "misc", label: "Misc", items: ["flute", "weatherpain", "cane", "thermal", "lantern", "torch", "umbrella", "lazyexplorer", "telelocator", "icestaff", "firestaff", "waterballoon", "wall", "telltaleheart", "pinecone", "boatpatch", "anchor", "axe", "pickaxe", "hammer"] }
+];
 
 window.FIGHTS = {
   /* ================= COMEÇO ================= */

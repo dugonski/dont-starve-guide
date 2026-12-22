@@ -3,22 +3,19 @@
  * Nomes do jogo ficam em inglês; explicações em português.
  * Item: { icon: arquivo em assets/img/quest/<icon>.webp, name, qty? }
  * needs: lista de grupos; todos os grupos são necessários ("+") e dentro de um grupo basta uma opção ("ou").
+ * carry: false quando não há nada para levar.
  * tools: itens que ajudam, mas não são exigidos.
  */
 window.PEARL = {
   name: "Pearl",
   alias: "Crabby Hermit",
-  intro:
-    "A Crabby Hermit vive na Hermit Island, no oceano. Cada tarefa feita pela primeira vez sobe 1 nível de amizade (até 10). " +
-    "Você não precisa fazer todas: são 17 tarefas e bastam 10, desde que as 3 reformas da Hermit Home estejam entre elas. " +
-    "No nível 10 ela entrega a Pearl's Pearl, que é a chave para enfrentar o Crab King.",
   where: "Tarefas valem dentro de ~35 unidades do centro da Hermit Island (45 para Lureplant e salvados).",
 
   groups: [
-    { id: "casa", label: "Hermit Home", desc: "Obrigatórias para ganhar a Pearl's Pearl. Cada reforma vale 1 nível." },
-    { id: "ilha", label: "Arrumar a ilha", desc: "Tarefas únicas feitas na própria ilha." },
-    { id: "presentes", label: "Presentes", desc: "Entregue para ela. Podem ser refeitas para ganhar Bundle of Thanks." },
-    { id: "pesca", label: "Pesca", desc: "Peixes do oceano pesados (heavy). Podem ser repetidas sem espera." }
+    { id: "casa", label: "Hermit Home", must: true },
+    { id: "ilha", label: "Arrumar a ilha" },
+    { id: "presentes", label: "Presentes" },
+    { id: "pesca", label: "Pesca" }
   ],
 
   tasks: [
@@ -53,13 +50,13 @@ window.PEARL = {
     },
     {
       id: "frutas", group: "ilha", title: "Arbustos adubados", icon: "berrybush", once: true,
-      needs: [[{ icon: "berrybush", name: "Berry Bush", qty: 8 }, { icon: "juicyberry", name: "Juicy Berry Bush", qty: 8 }], [{ icon: "manure", name: "Manure" }, { icon: "rot", name: "Rot" }]],
+      needs: [[{ icon: "berrybush", name: "Berry Bush", qty: 8 }, { icon: "juicyberry", name: "Juicy Berry Bush", qty: 8 }], [{ icon: "manure", name: "Manure", qty: 8 }, { icon: "rot", name: "Rot", qty: 8 }]],
       how: "Adube uma planta da ilha com pelo menos 8 Berry Bushes ou Juicy Berry Bushes não secos por lá. Os arbustos que já existem na ilha contam depois de adubados.",
       tip: "Leve uns 8 fertilizantes (Manure, Rot, Guano...)."
     },
     {
       id: "lureplant", group: "ilha", title: "Fora, Lureplant!", icon: "lureplant", once: true, season: "Primavera",
-      needs: [[{ icon: "lureplant", name: "Lureplant" }]],
+      needs: [[{ icon: "lureplant", name: "Lureplant" }]], carry: false,
       how: "Mate uma Lureplant perto da ilha. Se a tarefa nunca foi feita, um Meat Bulb aparece na ilha no começo da Primavera. Lureplants plantadas por jogadores não contam."
     },
     {
@@ -137,11 +134,9 @@ window.PEARL = {
     { lv: 9, icon: "bottle", text: "Novas receitas na Bottle Exchange." },
     { lv: 10, icon: "pearlspearl", text: "Pearl's Pearl! (exige as 3 reformas da Hermit Home)." }
   ],
-  levelNote: "Cada nível também aumenta em 10% a chance de a Moon Rock de um Meteor ser um Suspicious Boulder. Repetir tarefas dá Bundle of Thanks (3 Shell Bells, + Honey depois da tarefa das flores).",
 
-  // Tudo para fechar a amizade em uma viagem até o começo da Primavera, sem pescar
+  // Lista de viagem antiga: só serve para converter o progresso de quem marcou itens nela
   trip: {
-    desc: "Para fechar tudo em uma viagem até o começo da Primavera sem pescar (casa x3, flores, varal, Lureplant, salvados, chuva, arbustos e cadeira):",
     items: [
       { icon: "cookiecutter", name: "Cookie Cutter Shell", qty: 10 },
       { icon: "boards", name: "Boards", qty: 17 },

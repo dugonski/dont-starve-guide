@@ -33,6 +33,16 @@
   window.BOSSES.forEach(function (b) { BY_ID[b.id] = b; });
   var PROG = {};
   var FIGHTS = window.FIGHTS, GEAR = window.GEAR;
+  // Itens das missões da Pearl entram na mesma mochila dos bosses
+  var P = window.PEARL, QUEST_BY_ID = {};
+  function questItem(icon) { return icon === "winch" ? "pinchinwinch" : icon; }
+  P.tasks.forEach(function (t) {
+    QUEST_BY_ID[t.id] = t;
+    [].concat.apply(t.tools || [], t.needs).forEach(function (o) {
+      var id = questItem(o.icon);
+      if (!GEAR[id] && !window.ITEMS[id]) GEAR[id] = { name: o.name, img: "quest/" + o.icon };
+    });
+  });
   window.PROGRESSION.forEach(function (p, i) { PROG[p.id] = { tier: p.tier, prereqs: p.prereqs || [], season: p.season || "", order: i }; });
   // Bosses na ordem de progressão (qualquer boss sem entrada vai para o fim)
   var ORDERED = window.BOSSES.slice().sort(function (a, b) {
@@ -40,19 +50,29 @@
   });
 
   var $ = function (id) { return document.getElementById(id); };
-  var viewEl = $("view"), quests = $("quests"), ribbons = $("ribbons"), nav = $("nav"), search = $("search");
+  var viewEl = $("view"), ribbons = $("ribbons"), nav = $("nav"), search = $("search");
   var panel = $("panel"), worldDlg = $("world"), worldBtn = $("world-btn");
 
   // view: home | objetivos | missoes | boss. season: aba da tela inicial (vazio = Todos)
-  var ui = { view: "home", bossId: null, season: "", cat: "all", q: "", item: null };
+  // goal/slot/swap: objetivo aberto, espaço escolhido do inventário e se a lista de troca está aberta. quest: missão aberta
+  var ui = { view: "home", bossId: null, season: "", cat: "all", q: "", item: null, goal: null, slot: null, swap: false, quest: null };
 
   /* ================= Armazenamento (localStorage) ================= */
-  function newWorld(name) { return { name: name, season: "", bosses: {}, bag: {} }; }
+  function newWorld(name) { return { name: name, season: "", bosses: {}, bag: {}, inv: {} }; }
 
   // Antes cada boss marcava os próprios itens ("i:axe"). Agora o mundo tem uma mochila só, com quantidades.
   function migrateItems(w) {
     var changed = false;
     if (!w.bag || typeof w.bag !== "object") w.bag = {};
+    // a lista de viagem da Pearl virou mochila também
+    if (w.pearl && w.pearl.trip) {
+      Object.keys(w.pearl.trip).forEach(function (i) {
+        var it = P.trip.items[i], item = it && questItem(it.icon);
+        if (item && known(item)) w.bag[item] = Math.max(w.bag[item] || 0, it.qty);
+        changed = true;
+      });
+      delete w.pearl.trip;
+    }
     Object.keys(w.bosses || {}).forEach(function (id) {
       var b = w.bosses[id], f = FIGHTS[id] || {};
       Object.keys((b && b.checks) || {}).forEach(function (k) {
@@ -90,12 +110,9 @@
     return w.bosses[id];
   }
   function peek(id) { return world().bosses[id] || { defeated: false, kills: 0, checks: {}, notes: "" }; }
-  function pearl() {
-    var w = world();
-    if (!w.pearl) w.pearl = { done: {}, trip: {} };
-    return w.pearl;
-  }
-  function pearlPeek() { return world().pearl || { done: {}, trip: {} }; }
+  // done: feitas. pick: escolhidas. alt: opção usada quando a missão aceita mais de um item
+  function pearlPeek() { return Object.assign({ done: {}, pick: {}, alt: {} }, world().pearl); }
+  function pearl() { return (world().pearl = pearlPeek()); }
 
   /* ================= Party (mundo compartilhado em tempo real) ================= */
   // Firebase Realtime Database pela API REST e streaming (sem SDK).
@@ -148,8 +165,11 @@
     });
     Object.keys(w.bag || {}).forEach(function (k) { if (w.bag[k] > 0 && KEY_OK.test(k)) f["bag/" + k] = w.bag[k]; });
     var pl = w.pearl || {};
-    ["done", "trip"].forEach(function (s) {
-      Object.keys(pl[s] || {}).forEach(function (k) { if (pl[s][k] && KEY_OK.test(k)) f["pearl/" + s + "/" + k] = true; });
+    ["done", "pick", "alt"].forEach(function (s) {
+      Object.keys(pl[s] || {}).forEach(function (k) { if (pl[s][k] && KEY_OK.test(k)) f["pearl/" + s + "/" + k] = pl[s][k]; });
+    });
+    Object.keys(w.inv || {}).forEach(function (b) {
+      Object.keys(w.inv[b] || {}).forEach(function (k) { if (slotOk(b, k, w.inv[b][k])) f["inv/" + b + "/" + k] = w.inv[b][k]; });
     });
     return f;
   }
@@ -187,7 +207,7 @@
   }
   // Remonta o mundo a partir dos caminhos, aceitando só o que o site conhece
   function applyFlat(w, f) {
-    var bosses = {}, bag = {}, pearlS = { done: {}, trip: {} }, goals = [], season = "";
+    var bosses = {}, bag = {}, inv = {}, pearlS = { done: {}, pick: {}, alt: {}, trip: {} }, goals = [], season = "";
     Object.keys(f).forEach(function (path) {
       var v = f[path], s = path.split("/");
       if (path === "name") { if (String(v).trim()) w.name = String(v).slice(0, 40); }
@@ -203,9 +223,12 @@
       } else if (s[0] === "bag" && known(s[1])) {
         var n = parseInt(v, 10);
         if (n > 0) bag[s[1]] = Math.min(n, MAX_ITEM);
-      } else if (s[0] === "pearl" && (s[1] === "done" || s[1] === "trip") && s[2] && v === true) pearlS[s[1]][s[2]] = true;
+      } else if (s[0] === "inv" && slotOk(s[1], s[2], v)) {
+        (inv[s[1]] || (inv[s[1]] = {}))[s[2]] = v;
+      } else if (s[0] === "pearl" && s[1] === "alt" && known(v)) pearlS.alt[s[2]] = v;
+      else if (s[0] === "pearl" && (s[1] === "done" || s[1] === "pick" || s[1] === "trip") && s[2] && v === true) pearlS[s[1]][s[2]] = true;
     });
-    w.season = season; w.bosses = bosses; w.pearl = pearlS; w.goals = goals; w.bag = bag;
+    w.season = season; w.bosses = bosses; w.pearl = pearlS; w.goals = goals; w.bag = bag; w.inv = inv;
     return migrateItems(w);
   }
 
@@ -398,7 +421,7 @@
   function toggleGoal(id) {
     var g = goalsOf(), i = g.indexOf(id);
     if (i >= 0) g.splice(i, 1);
-    else if (g.length < MAX_GOALS) { g.push(id); }
+    else if (g.length < MAX_GOALS) { g.push(id); ui.goal = id; ui.slot = null; }
     else return;
     world().goals = g;
     save(); renderAll();
@@ -424,17 +447,40 @@
   function needs(id) { return Object.assign({}, FIGHTS[id].summon, FIGHTS[id].fight); }
   function missing(need) { return Object.keys(need).filter(function (i) { return have(i) < need[i]; }); }
   function lacks(n) { return n === 1 ? "Falta 1" : "Faltam " + n; }
-  // Soma dos objetivos: o que se gasta soma, o que se reaproveita conta uma vez
-  function sumNeeds(ids) {
-    var out = {};
-    ids.forEach(function (id) {
-      var n = needs(id);
-      Object.keys(n).forEach(function (i) {
-        var once = window.ITEMS[i] ? n[i] === 1 : GEAR[i].reuse;
-        out[i] = once ? Math.max(out[i] || 0, n[i]) : (out[i] || 0) + n[i];
-      });
+  /* ================= Inventário de cada objetivo =================
+     world.inv[boss][espaço] = "item:quantidade". Espaços: hand, head, body e s0 a s14, como no jogo. */
+  var BAR = 15, EQUIP = [["hand", "Arma"], ["head", "Head"], ["body", "Armor"]];
+  var ALL_SLOTS = EQUIP.map(function (e) { return e[0]; });
+  for (var n = 0; n < BAR; n++) ALL_SLOTS.push("s" + n);
+  function readSlot(v) {
+    var m = /^(\w+):(\d{1,3})$/.exec(v);
+    return m && known(m[1]) && +m[2] > 0 ? { id: m[1], n: +m[2] } : null;
+  }
+  function slotOk(boss, key, v) { return !!BY_ID[boss] && ALL_SLOTS.indexOf(key) >= 0 && !!readSlot(v); }
+  function invOf(boss) { return (world().inv || {})[boss] || {}; }
+  function isEquip(key) { return key[0] !== "s"; }
+  function setSlot(boss, key, id, n) {
+    var w = world(), inv = w.inv || (w.inv = {}), row = inv[boss] || (inv[boss] = {});
+    if (id && n > 0) row[key] = id + ":" + (isEquip(key) ? 1 : Math.min(n, MAX_ITEM)); else delete row[key];
+    if (!Object.keys(row).length) delete inv[boss];
+  }
+  // Quanto de cada item o inventário pede
+  function planned(boss) {
+    var inv = invOf(boss), out = {};
+    ALL_SLOTS.forEach(function (k) {
+      var it = readSlot(inv[k]);
+      if (it) out[it.id] = (out[it.id] || 0) + it.n;
     });
     return out;
+  }
+  // Sugestão do guia: veste a primeira arma e armadura e guarda o resto
+  function suggest(boss) {
+    var next = 0, need = FIGHTS[boss].fight;
+    Object.keys(need).forEach(function (id) {
+      var n = need[id], cat = window.SLOTS.filter(function (c) { return c.items.indexOf(id) >= 0; })[0];
+      if (cat && ALL_SLOTS.indexOf(cat.id) >= 0 && !invOf(boss)[cat.id]) { setSlot(boss, cat.id, id, 1); n--; }
+      if (n > 0) setSlot(boss, "s" + next++, id, n);
+    });
   }
 
   /* ================= Regras de progresso ================= */
@@ -544,20 +590,20 @@
     return "<a " + attrs + ' class="rb rb-' + cls + '"' + (on ? ' aria-current="true"' : "") + "><span>" + label + "</span></a>";
   }
   function renderRibbons() {
-    var html;
-    if (ui.view === "boss" || ui.view === "missoes") {
-      var tier = ui.view === "boss" ? tierOf(BY_ID[ui.bossId]) : null;
+    var html = "";
+    if (ui.view === "boss") {
+      var tier = tierOf(BY_ID[ui.bossId]);
       html = window.TIERS.map(function (t) {
         var list = inTier(t.id);
         var next = list.filter(function (b) { return !peek(b.id).defeated; })[0] || list[0];
         return ribbon(t.id, t.id === tier, 'href="#' + (t.id === tier ? ui.bossId : next.id) + '"', esc(t.label));
-      }).join("") + ribbon("pearl", ui.view === "missoes", 'href="#missoes"', "Pearl");
-    } else {
-      var home = ui.view === "home" && !ui.q, now = ui.season;
-      html = ribbon("todos", home && !now, 'href="#" data-tab=""', "Todos") + SEASONS.map(function (s) {
-        return ribbon(norm(s), home && now === s, 'href="#" data-tab="' + s + '"', s);
+      }).join("") + ribbon("pearl", false, 'href="#missoes"', "Pearl");
+    } else if (ui.view === "home") {
+      html = ribbon("todos", !ui.q && !ui.season, 'href="#" data-tab=""', "Todos") + SEASONS.map(function (s) {
+        return ribbon(norm(s), !ui.q && ui.season === s, 'href="#" data-tab="' + s + '"', s);
       }).join("");
     }
+    ribbons.hidden = !html;
     ribbons.innerHTML = html;
   }
 
@@ -573,35 +619,42 @@
   }
   function group(title, need) {
     var ids = Object.keys(need || {});
-    return ids.length ? "<section><h3>" + title + "</h3><div>" + ids.map(function (i) { return slotBtn(i, need[i]); }).join("") + "</div></section>" : "";
+    return ids.length ? "<section>" + (title ? "<h3>" + title + "</h3>" : "") + "<div>" + ids.map(function (i) { return slotBtn(i, need[i]); }).join("") + "</div></section>" : "";
   }
-  // Linha do item escolhido: contador e como conseguir o que falta
-  function itemRow(all) {
-    var id = ui.item, n = all[id], h = have(id), left = Math.max(0, n - h), g = GEAR[id], how;
-    if (!left) how = '<span class="ok-text">Já está na mochila.</span>';
-    else if (g && g.recipe) {
+  // Como conseguir o que falta de um item
+  function howHtml(id, left) {
+    var g = GEAR[id];
+    if (!left) return '<span class="ok-text">Já está na mochila.</span>';
+    if (g && g.recipe) {
       var times = Math.ceil(left / (g.makes || 1));
-      how = "<span>Fazer " + times * (g.makes || 1) + ":</span>" + Object.keys(g.recipe).map(function (r) {
+      return "<span>Fazer " + times * (g.makes || 1) + ":</span>" + Object.keys(g.recipe).map(function (r) {
         return '<span class="mat">' + itemImg(r) + times * g.recipe[r] + " " + esc(itemName(r)) + "</span>";
       }).join("") + "<span>em: " + esc(g.at) + "</span>";
-    } else how = "<span>" + esc(g ? g.from : window.ITEMS[id].desc) + "</span>";
+    }
+    var text = g ? g.from : window.ITEMS[id].desc;
+    return text ? "<span>" + esc(text) + "</span>" : "";
+  }
+  // Linha do item escolhido: contador e como conseguir
+  function itemRow(all, extra) {
+    var id = ui.item, n = all[id], h = have(id), left = Math.max(0, n - h);
     return '<div class="rc"><div class="cnt"><b>' + esc(itemName(id)) + "</b>" +
       '<button class="bt sq" data-add="-1" aria-label="Tirar 1 da mochila"' + (h ? "" : " disabled") + ">−</button>" +
       '<output aria-live="polite">' + h + " de " + n + "</output>" +
       '<button class="bt sq" data-add="1" aria-label="Pôr mais 1 na mochila">+</button>' +
       '<button class="bt" data-full="' + n + '"' + (left ? "" : " disabled") + ">Tenho tudo</button></div>" +
-      '<div class="how">' + how + "</div></div>";
+      '<div class="how">' + howHtml(id, left) + "</div>" + (extra ? extra(id) : "") + "</div>";
   }
-  // groups: [título, itens] de cada parte do quadro
-  function bagHtml(need, groups, help) {
+  // groups: [título, itens] de cada parte do quadro. opt: { title, note, extra(id) }
+  function bagHtml(need, groups, help, opt) {
+    opt = opt || {};
     var all = Object.assign({}, need, help), miss = missing(need);
     if (!all[ui.item]) ui.item = miss[0] || Object.keys(all)[0];
     var text = miss.slice(0, 5).map(function (i) { return (need[i] - have(i)) + " " + itemName(i); });
     if (miss.length > 5) text.push("mais " + (miss.length - 5));
-    return '<section class="pp tape bag"><h2>Leve na mochila</h2>' +
+    return '<section class="pp tape bag"><h2>' + (opt.title || "Leve na mochila") + "</h2>" +
       (miss.length ? '<p class="miss">' + (miss.length === 1 && need[miss[0]] - have(miss[0]) === 1 ? "Falta " : "Faltam ") + esc(plural(text)) + "</p>"
         : '<p class="miss ok-text">Tudo na mochila, pode ir.</p>') +
-      '<div class="gs">' + groups.map(function (g) { return group(g[0], g[1]); }).join("") + "</div>" + itemRow(all) + '<p class="who">Quantidades sugeridas para 1 jogador</p></section>';
+      '<div class="gs">' + groups.map(function (g) { return group(g[0], g[1]); }).join("") + "</div>" + itemRow(all, opt.extra) + (opt.note ? '<p class="who">' + opt.note + "</p>" : "") + "</section>";
   }
 
   /* ================= Tela inicial ================= */
@@ -656,8 +709,22 @@
     return '<li><label class="ck"><input type="checkbox" data-check="' + key + '"' + (on ? " checked" : "") + '><span class="box"></span><span>' + esc(text) + "</span></label></li>";
   }
 
+  function lockHtml(b) {
+    var lock = missingPrereqs(b);
+    return lock.length ? '<p class="pp strip lock">Derrote antes: ' + lock.map(function (id) { return '<a href="#' + id + '">' + esc(BY_ID[id].name) + "</a>"; }).join(", ") + "</p>" : "";
+  }
+  function stepsHtml(b) {
+    return '<section class="pp strip ps"><h3>Como invocar</h3><ol class="steps">' + b.steps.map(function (s, i) {
+      var on = !!peek(b.id).checks["s" + i];
+      return '<li><label><input type="checkbox" class="visually-hidden" data-check="s' + i + '"' + (on ? " checked" : "") + "><b>" + (i + 1) + "</b><span>" + esc(s) + "</span></label></li>";
+    }).join("") + "</ol></section>";
+  }
+  function reqsHtml(b) {
+    return '<h3>Antes de ir</h3><ul class="cks">' + b.requirements.map(function (r, i) { return checkRow(b, "r" + i, r); }).join("") + "</ul>";
+  }
+
   function bossHtml(b) {
-    var f = FIGHTS[b.id], p = peek(b.id), pre = PROG[b.id].prereqs, lock = missingPrereqs(b);
+    var f = FIGHTS[b.id], p = peek(b.id), pre = PROG[b.id].prereqs;
     var goal = goalsOf().indexOf(b.id) >= 0, full = !goal && goalsOf().length >= MAX_GOALS;
     var hp = (b.hp.match(/^[\d.]+(?: \/ [\d.]+)*(?: cada| \+ [\d.]+ \+ [\d.]+)?/) || [b.hp])[0];
     var tier = window.TIERS.find(function (t) { return t.id === tierOf(b); });
@@ -673,16 +740,13 @@
             (goal ? "Tirar dos objetivos" : "Pôr nos objetivos") + "</button></div>" +
         "<small>" + esc(b.where) + "</small></div></div>" +
 
-      (lock.length ? '<p class="pp strip lock">Derrote antes: ' + lock.map(function (id) { return '<a href="#' + id + '">' + esc(BY_ID[id].name) + "</a>"; }).join(", ") + "</p>" : "") +
+      lockHtml(b) +
 
-      bagHtml(needs(b.id), [["Invocar", f.summon], ["Lutar", f.fight], ["Ajuda", f.help]], f.help) +
+      bagHtml(needs(b.id), [["Invocar", f.summon], ["Lutar", f.fight], ["Ajuda", f.help]], f.help, { note: "Quantidades sugeridas para 1 jogador" }) +
 
-      '<section class="pp strip ps"><h3>Como invocar</h3><ol class="steps">' + b.steps.map(function (s, i) {
-        var on = !!p.checks["s" + i];
-        return '<li><label><input type="checkbox" class="visually-hidden" data-check="s' + i + '"' + (on ? " checked" : "") + "><b>" + (i + 1) + "</b><span>" + esc(s) + "</span></label></li>";
-      }).join("") + "</ol></section>" +
+      stepsHtml(b) +
 
-      '<div class="two"><section class="pp gray"><h3>Antes de ir</h3><ul class="cks">' + b.requirements.map(function (r, i) { return checkRow(b, "r" + i, r); }).join("") + "</ul>" +
+      '<div class="two"><section class="pp gray">' + reqsHtml(b) +
         (b.tip ? '<p class="tip">' + esc(b.tip) + "</p>" : "") + "</section>" +
       '<section class="pp gray"><h3>Recompensas</h3><ul class="drops">' + b.drops.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" +
         '<dl><dt>Quando</dt><dd>' + esc(b.when) + "</dd><dt>Reaparece</dt><dd>" + esc(b.respawn) + "</dd>" +
@@ -696,51 +760,119 @@
       }).join("") + "</nav></div>";
   }
 
-  /* ================= Objetivos (até 3 bosses, com uma mochila só) ================= */
-  // Próxima coisa a fazer para o boss
-  function nextStep(b) {
-    var p = peek(b.id), lock = missingPrereqs(b), miss = missing(needs(b.id));
-    if (p.defeated) return "Derrotado. Pode trocar por outro.";
-    if (lock.length) return "Derrote antes: " + plural(namesOf(lock));
-    if (miss.length) return "Conseguir " + itemName(miss[0]);
-    for (var i = 0; i < b.steps.length; i++) if (!p.checks["s" + i]) return b.steps[i];
-    return "Tudo feito, é só lutar.";
+  /* ================= Objetivos: invocação e inventário de até 3 bosses ================= */
+  function currentGoal() {
+    var g = goalsOf();
+    if (g.indexOf(ui.goal) >= 0) return ui.goal;
+    return g.filter(function (id) { return !peek(id).defeated; })[0] || g[0] || null;
   }
+  function goalStatus(id) {
+    if (peek(id).defeated) return '<em class="st-derrotado">Derrotado</em>';
+    var n = missing(FIGHTS[id].summon || {}).length + missing(planned(id)).length;
+    return n ? '<em class="st-faltam">' + lacks(n) + "</em>" : Object.keys(invOf(id)).length ? '<em class="st-pronto">Pronto</em>' : '<em>Sem itens</em>';
+  }
+
+  function invSlot(boss, key, left) {
+    var it = readSlot(invOf(boss)[key]), cls = "s no", inner = "", label = "vazio";
+    if (it) {
+      // o que você já tem vai enchendo os espaços na ordem
+      var h = Math.min(it.n, left[it.id] === undefined ? have(it.id) : left[it.id]);
+      left[it.id] = (left[it.id] === undefined ? have(it.id) : left[it.id]) - h;
+      cls = "s " + (h >= it.n ? "ok" : "no");
+      inner = itemImg(it.id) + (it.n > 1 || h < it.n ? "<u>" + (h < it.n ? h + "/" : "") + it.n + "</u>" : "");
+      label = itemName(it.id) + ", levar " + it.n + ", tem " + h;
+    }
+    var name = isEquip(key) ? EQUIP.filter(function (e) { return e[0] === key; })[0][1] : "Espaço " + (+key.slice(1) + 1);
+    return '<button class="' + cls + (ui.slot === key ? " sel" : "") + '" data-slot="' + key + '" aria-pressed="' + (ui.slot === key) +
+      '" aria-label="' + esc(name + ": " + label) + '">' + inner + "</button>";
+  }
+  function pickerHtml(boss) {
+    var has = planned(boss);
+    var cats = window.SLOTS.filter(function (c) { return !isEquip(ui.slot) || c.id === ui.slot; });
+    return '<div class="cat">' + cats.map(function (c) {
+      return "<section><h3>" + c.label + "</h3><div>" + c.items.map(function (id) {
+        return '<button class="sn" data-put="' + id + '"><span class="s">' + itemImg(id) + (has[id] ? '<span class="box on"></span>' : "") + "</span><b>" +
+          esc(itemName(id)) + "</b>" + (GEAR[id] && GEAR[id].stat ? "<small>" + esc(GEAR[id].stat) + "</small>" : "") + "</button>";
+      }).join("") + "</div></section>";
+    }).join("") + "</div>";
+  }
+  function invHtml(b) {
+    var inv = invOf(b.id), used = Object.keys(inv).length, left = {}, it = ui.slot && readSlot(inv[ui.slot]), below = "";
+    var equip = EQUIP.map(function (e) { return '<div class="eq"><small>' + e[1] + "</small>" + invSlot(b.id, e[0], left) + "</div>"; }).join("");
+    var row = ALL_SLOTS.slice(EQUIP.length).map(function (k) { return invSlot(b.id, k, left); }).join("");
+    if (it) {
+      var need = planned(b.id)[it.id], h = have(it.id), g = GEAR[it.id];
+      below = '<section class="pp tape bag"><h2>' + esc(itemName(it.id)) + "</h2>" + (g && g.stat ? '<p class="stat">' + esc(g.stat) + "</p>" : "") +
+        '<div class="cnt">' + (isEquip(ui.slot) ? "" : '<span class="stp"><span>Levar</span><button class="bt sq" data-plan="-1" aria-label="Levar 1 a menos"' + (it.n > 1 ? "" : " disabled") + ">−</button><output>" + it.n +
+          '</output><button class="bt sq" data-plan="1" aria-label="Levar mais 1">+</button></span>') +
+          '<span class="stp"><span>Já tenho</span><button class="bt sq" data-own="-1" aria-label="Tenho 1 a menos"' + (h ? "" : " disabled") + ">−</button><output>" + h + (need > it.n ? " de " + need : "") +
+          '</output><button class="bt sq" data-own="1" aria-label="Tenho mais 1">+</button></span>' +
+          '<button class="bt" data-act="inv-swap" aria-expanded="' + ui.swap + '">Trocar</button><button class="bt" data-act="inv-drop">Tirar</button></div>' +
+        '<div class="how">' + howHtml(it.id, Math.max(0, need - h)) + "</div>" + (ui.swap ? pickerHtml(b.id) : "") + "</section>";
+    } else if (ui.slot) below = '<section class="pp tape bag"><h2>Escolha um item</h2>' + pickerHtml(b.id) + "</section>";
+    return '<section class="inv"><div class="hh"><h2>Inventário</h2><p>' + (used ? "" : "Toque em um espaço para escolher o item") + "</p>" +
+      (used ? '<button class="bt light" data-act="inv-clear">Esvaziar</button>' : '<button class="bt light" data-act="inv-suggest">Usar a sugestão do guia</button>') +
+      '</div><div class="invbar"><div class="slots">' + row + '</div><div class="eqs">' + equip + "</div></div></section>" + below;
+  }
+  function invAction(d) {
+    var boss = currentGoal(), it = ui.slot && readSlot(invOf(boss)[ui.slot]);
+    if (d.put) {
+      // já entra com a quantidade sugerida para esse boss, se houver
+      var hint = Object.assign({}, FIGHTS[boss].help, FIGHTS[boss].fight)[d.put] || 1;
+      var other = (planned(boss)[d.put] || 0) - (it && it.id === d.put ? it.n : 0);
+      setSlot(boss, ui.slot, d.put, Math.max(1, hint - other));
+      ui.swap = false;
+    }
+    else if (d.plan) setSlot(boss, ui.slot, it.id, Math.max(1, it.n + parseInt(d.plan, 10)));
+    else if (d.own) return setHave(it.id, have(it.id) + parseInt(d.own, 10));
+    else if (d.act === "inv-swap") { ui.swap = !ui.swap; renderView(); return; }
+    else if (d.act === "inv-drop") setSlot(boss, ui.slot);
+    else if (d.act === "inv-suggest") { suggest(boss); ui.slot = null; }
+    else if (d.act === "inv-clear") {
+      if (!confirm("Esvaziar o inventário de " + BY_ID[boss].name + "?")) return;
+      delete world().inv[boss];
+      ui.slot = null;
+    }
+    save(); renderAll();
+    // a lista fechou e a página encolheu: volta para o inventário
+    if (d.put) viewEl.querySelector(".inv").scrollIntoView({ block: "nearest" });
+  }
+
   function goalsHtml() {
-    var goals = goalsOf(), open = goals.filter(function (id) { return !peek(id).defeated; });
-    var rows = goals.map(function (id) {
-      var b = BY_ID[id];
-      return '<article class="pp card hot goal' + (peek(id).defeated ? " dead" : "") + '">' + face(b) + '<h2><a href="#' + id + '">' + esc(b.name) + "</a></h2>" + statusHtml(b) +
-        '<button class="bt sq" data-goal="' + id + '" aria-label="Tirar ' + esc(b.name) + ' dos objetivos" title="Tirar dos objetivos">×</button>' +
-        '<p class="todo">' + esc(nextStep(b)) + "</p></article>";
-    }).join("");
+    var goals = goalsOf(), id = currentGoal(), b = id && BY_ID[id], sum = b && FIGHTS[id].summon;
     var picker = goals.length >= MAX_GOALS ? "" : '<select id="goal-pick" aria-label="Adicionar objetivo"><option value="">Escolher um boss</option>' +
       window.TIERS.map(function (t) {
         return '<optgroup label="' + esc(t.label) + '">' + inTier(t.id).filter(function (b) { return goals.indexOf(b.id) < 0 && !peek(b.id).defeated; }).map(function (b) {
           return '<option value="' + b.id + '">' + esc(b.name) + (missingPrereqs(b).length ? " (bloqueado)" : "") + "</option>";
         }).join("") + "</optgroup>";
       }).join("") + "</select>";
-    var need = sumNeeds(open);
-    return '<div class="hh"><h2>Objetivos</h2><p>' + (goals.length ? goals.length + " de " + MAX_GOALS : "Escolha até " + MAX_GOALS + " bosses e veja tudo que falta em uma mochila só") + "</p>" + picker + "</div>" +
-      '<div class="gls">' + rows + "</div>" +
-      (open.length ? bagHtml(need, [["Para " + esc(plural(namesOf(open))), need]]) : "");
+    var html = '<div class="hh"><h2>Objetivos</h2><p>' + (b ? goals.length + " de " + MAX_GOALS : "Escolha até " + MAX_GOALS + " bosses para planejar a luta") + "</p>" + picker + "</div>";
+    if (!b) return html;
+    return '<div class="gls">' + html + '<div class="tabs">' + goals.map(function (g) {
+      return '<button class="pp ' + (g === id ? "strip" : "gray") + '" data-show-goal="' + g + '" aria-pressed="' + (g === id) + '">' + face(BY_ID[g]) + "<span><b>" + esc(BY_ID[g].name) + "</b>" + goalStatus(g) + "</span></button>";
+    }).join("") + "</div>" +
+      '<div class="act"><a class="bt light" href="#' + id + '">Ver ficha completa</a><button class="bt light" data-defeat="' + id + '">' + (peek(id).defeated ? "Desmarcar derrotado" : "Derrotei") + "</button>" +
+        '<button class="bt light" data-goal="' + id + '">Tirar dos objetivos</button></div>' +
+      lockHtml(b) +
+      '<div class="two' + (sum ? "" : " one") + '">' + (sum ? bagHtml(sum, [["", sum]], null, { title: "Para invocar" }) : "") +
+        '<section class="pp gray">' + reqsHtml(b) + "<dl><dt>Onde</dt><dd>" + esc(b.where) + "</dd><dt>Quando</dt><dd>" + esc(b.when) + "</dd></dl></section></div>" +
+      stepsHtml(b) + invHtml(b) + "</div>";
   }
 
   /* ================= Render geral ================= */
   function renderView() {
-    quests.hidden = ui.view !== "missoes";
-    viewEl.hidden = !quests.hidden;
-    if (ui.view === "missoes") { renderQuests(); return; }
     // guarda o foco do teclado, porque a tela é redesenhada a cada clique
     var el = document.activeElement, sel = null;
     if (el && viewEl.contains(el)) {
-      ["item", "add", "full", "defeat", "goal", "kill", "check", "season"].some(function (k) {
+      ["item", "add", "full", "defeat", "goal", "kill", "check", "season", "showGoal", "slot", "put", "plan", "own", "pick", "quest", "openQuest", "alt"].some(function (k) {
         if (el.dataset[k] === undefined) return false;
-        sel = k === "full" ? "[data-full]" : "[data-" + k + '="' + el.dataset[k] + '"]';
+        sel = k === "full" ? "[data-full]" : "[data-" + k.replace(/[A-Z]/g, "-$&").toLowerCase() + '="' + el.dataset[k] + '"]';
         return true;
       });
     }
-    viewEl.innerHTML = ui.view === "boss" ? bossHtml(BY_ID[ui.bossId]) : ui.view === "objetivos" ? goalsHtml() : homeHtml();
+    var more = !!viewEl.querySelector(".q-extra[open]");
+    viewEl.innerHTML = ui.view === "boss" ? bossHtml(BY_ID[ui.bossId]) : ui.view === "objetivos" ? goalsHtml() : ui.view === "missoes" ? pearlHtml() : homeHtml();
+    if (more && viewEl.querySelector(".q-extra")) viewEl.querySelector(".q-extra").open = true;
     var back = sel && viewEl.querySelector(sel);
     if (back) back.focus({ preventScroll: true });
   }
@@ -753,95 +885,104 @@
   }
 
   /* ================= Missões da Pearl ================= */
-  var P = window.PEARL;
-  var QUEST_BY_ID = {};
-  P.tasks.forEach(function (t) { QUEST_BY_ID[t.id] = t; });
-
   function qIcon(icon, alt) {
     return '<img src="assets/img/quest/' + icon + '.webp" alt="' + esc(alt || "") + '" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
   }
-  function pearlState() {
-    var d = pearlPeek().done, n = 0;
-    P.tasks.forEach(function (t) { if (d[t.id]) n++; });
-    var house = !!(d.casa1 && d.casa2 && d.casa3);
-    return { count: n, level: Math.min(10, n), house: house, ready: n >= 10 && house };
-  }
-  function questLocked(t) { return t.after && !pearlPeek().done[t.after]; }
+  function isMust(t) { return P.groups.some(function (g) { return g.id === t.group && g.must; }); }
+  function isPicked(t) { var d = pearlPeek(); return isMust(t) || !!d.pick[t.id] || !!d.done[t.id]; }
   function questMatches(t) {
     if (!ui.q) return true;
     var names = [].concat.apply([], t.needs).concat(t.tools || []).map(function (o) { return o.name; });
-    var hay = norm([t.title, t.how, t.tip || "", t.repeat || ""].concat(names).join(" "));
-    return hay.indexOf(norm(ui.q)) >= 0;
+    return norm([t.title, t.how, t.tip || "", t.repeat || ""].concat(names).join(" ")).indexOf(norm(ui.q)) >= 0;
+  }
+  // Dentro de um grupo basta um item: vale o que você escolheu, senão o que já tem, senão o primeiro
+  function chosen(t, i) {
+    var row = t.needs[i], alt = pearlPeek().alt[t.id + i];
+    return row.filter(function (o) { return questItem(o.icon) === alt; })[0] ||
+      row.filter(function (o) { return have(questItem(o.icon)) >= (o.qty || 1); })[0] || row[0];
+  }
+  // Itens das missões escolhidas que ainda não foram feitas
+  function pearlNeeds() {
+    var out = { need: {}, help: {}, use: {} }, done = pearlPeek().done;
+    P.tasks.forEach(function (t) {
+      if (done[t.id] || !isPicked(t)) return;
+      if (t.carry !== false) t.needs.forEach(function (row, i) {
+        var o = chosen(t, i), id = questItem(o.icon);
+        out.need[id] = (out.need[id] || 0) + (o.qty || 1);
+        (out.use[id] = out.use[id] || []).push({ task: t, row: i });
+      });
+      (t.tools || []).forEach(function (o) {
+        var id = questItem(o.icon);
+        out.help[id] = o.qty || 1;
+        (out.use[id] = out.use[id] || []).push({ task: t });
+      });
+    });
+    Object.keys(out.need).forEach(function (id) { delete out.help[id]; });
+    return out;
+  }
+  function toggleQuest(id) {
+    var p = pearl();
+    if (p.done[id]) {
+      delete p.done[id];
+      // desfazer uma reforma desfaz as seguintes
+      P.tasks.forEach(function (t) { if (t.after && !p.done[t.after]) delete p.done[t.id]; });
+    } else p.done[id] = p.pick[id] = true;
+    save(); renderAll();
   }
 
-  function questCard(t) {
-    var done = !!pearlPeek().done[t.id], locked = questLocked(t) && !done;
-    var now = t.season && world().season === t.season && !done;
+  function questDetail(t) {
+    var done = !!pearlPeek().done[t.id], locked = !done && t.after && !pearlPeek().done[t.after];
     function chip(o) {
-      return '<span class="q-opt" title="' + esc(o.name) + '">' + qIcon(o.icon) + "<span>" + esc(o.name) +
-        (o.qty > 1 ? " <b>×" + o.qty + "</b>" : "") + "</span></span>";
+      return '<span class="q-opt">' + qIcon(o.icon) + "<span>" + esc(o.name) + (o.qty > 1 ? " <b>×" + o.qty + "</b>" : "") + "</span></span>";
     }
-    // grupos ligados por "+" (todos necessários); dentro do grupo, "ou" (basta um)
+    // "+" liga o que é necessário junto; "ou" separa opções
     var needs = t.needs.map(function (row) {
-      return '<div class="q-row">' + row.map(function (o, i) { return (i ? '<span class="q-or">ou</span>' : "") + chip(o); }).join("") + "</div>";
+      return '<div class="q-row">' + row.map(chip).join('<span class="q-or">ou</span>') + "</div>";
     }).join('<span class="q-plus" aria-label="e">+</span>');
-    var onlyAlts = t.needs.length === 1 && t.needs[0].length > 1;
-    var tools = t.tools ? '<p class="q-mode small">Ajuda:</p><div class="q-opts tools">' + t.tools.map(chip).join("") + "</div>" : "";
-    return '<article class="pp quest' + (done ? " done" : "") + (locked ? " locked" : "") + (now ? " now" : "") + '" data-quest-card="' + t.id + '">' +
-      '<header class="q-head"><span class="q-icon">' + qIcon(t.icon, t.title) + "</span>" +
-        "<div><h3>" + esc(t.title) + "</h3>" +
-        '<div class="tags"><span class="tag">' + (t.once ? "Uma vez" : "Repetível") + "</span>" +
-          (t.season ? '<span class="tag season-' + t.season.toLowerCase() + '">' + esc(t.season) + "</span>" : "") +
-          (now ? '<span class="tag now-tag">Estação atual</span>' : "") + "</div></div>" +
-        '<label class="q-check" title="' + (locked ? "Faça a etapa anterior antes" : "Marcar como feita") + '">' +
-          '<input type="checkbox" data-quest="' + t.id + '"' + (done ? " checked" : "") + (locked ? " disabled" : "") + ">" +
-          '<span class="box" aria-hidden="true"></span><span class="visually-hidden">Feita</span></label>' +
-      "</header>" +
-      (locked ? '<p class="lock-note"><b>Faça antes:</b> ' + esc(QUEST_BY_ID[t.after].title) + "</p>" : "") +
-      '<p class="q-mode">' + (onlyAlts ? "Qualquer uma destas opções:" : (t.needs.length > 1 ? "Precisa de tudo:" : "Precisa de:")) + "</p>" +
-      '<div class="q-opts">' + needs + "</div>" + tools +
-      '<p class="q-how">' + esc(t.how) + "</p>" +
-      (t.repeat ? '<p class="q-note"><b>Repetir:</b> ' + esc(t.repeat) + "</p>" : "") +
-      (t.tip ? '<p class="q-tip"><b>Dica:</b> ' + esc(t.tip) + "</p>" : "") +
-      "</article>";
+    return '<div class="md"><div class="q-opts">' + needs + "</div><p>" + esc(t.how) + "</p>" +
+      (t.tools ? '<div class="q-opts"><b>Ajuda:</b>' + t.tools.map(chip).join("") + "</div>" : "") +
+      (t.tip ? "<p><b>Dica:</b> " + esc(t.tip) + "</p>" : "") +
+      (t.once ? "" : "<p><b>Repetir:</b> " + esc(t.repeat || "Quantas vezes quiser.") + " Rende um Bundle of Thanks.</p>") +
+      (locked ? '<p class="miss">Faça antes: ' + esc(QUEST_BY_ID[t.after].title) + "</p>" : "") +
+      '<button class="bt" data-quest="' + t.id + '" aria-pressed="' + done + '"' + (locked ? " disabled" : "") + ">" + (done ? "Feita" : "Já fiz") + "</button></div>";
+  }
+  function questRow(t) {
+    var done = !!pearlPeek().done[t.id], on = isPicked(t), open = ui.quest === t.id;
+    var tag = done ? "Feita" : t.season || "";
+    return '<li class="mr' + (on ? " on" : "") + (done ? " ft" : "") + '"><label class="tick"><input type="checkbox" data-pick="' + t.id + '"' + (on ? " checked" : "") + (done || isMust(t) ? " disabled" : "") +
+        ' aria-label="Fazer: ' + esc(t.title) + '"><span class="box"></span></label>' +
+      '<button data-open-quest="' + t.id + '" aria-expanded="' + open + '">' + qIcon(t.icon) + "<span>" + esc(t.title) + "</span>" + (tag ? "<em>" + tag + "</em>" : "") + "<i></i></button>" +
+      (open ? questDetail(t) : "") + "</li>";
   }
 
-  function renderQuests() {
-    var st = pearlState(), d = pearlPeek(), trip = d.trip;
-    var name = st.level >= 8 ? "Pearl" : "Crabby Hermit";
-    var left = Math.max(0, 10 - st.count);
-    var goal;
-    if (st.ready) {
-      goal = '<p class="q-goal ok">' + qIcon("pearlspearl") + "<span><b>Pearl's Pearl recebida.</b> O Crab King já pode ser enfrentado. " +
-        '<a class="mini-btn" href="#crabking">Ver Crab King</a></span></p>';
-    } else if (st.count >= 10) {
-      goal = '<p class="q-goal warn">' + qIcon("hermithome") + "<span>Amizade no nível 10. Falta terminar as reformas da <b>Hermit Home</b> para receber a Pearl's Pearl.</span></p>";
-    } else {
-      goal = '<p class="q-goal">' + qIcon("pearlspearl") + "<span>Falta" + (left === 1 ? "" : "m") + " <b>" + left + "</b> tarefa" + (left === 1 ? "" : "s") +
-        " para a Pearl's Pearl" + (st.house ? "." : " (incluindo as reformas da Hermit Home).") + "</span></p>";
-    }
+  function pearlHtml() {
+    var d = pearlPeek().done, count = P.tasks.filter(function (t) { return d[t.id]; }).length;
+    var house = d.casa1 && d.casa2 && d.casa3, level = Math.min(10, count);
+    var picked = P.tasks.filter(isPicked).length, more = 10 - picked, items = pearlNeeds();
+    var next = level < 10 ? "Nível " + (level + 1) + ": " + esc(P.levels[level].text)
+      : house ? "Pearl's Pearl recebida. O <a href=\"#crabking\">Crab King</a> já pode ser enfrentado."
+      : "Falta terminar as reformas da Hermit Home para receber a Pearl's Pearl.";
 
-    var levels = P.levels.map(function (l) {
-      return '<li class="lv' + (st.level >= l.lv ? " got" : "") + (st.level + 1 === l.lv ? " next" : "") + '">' +
-        '<span class="lv-n">' + l.lv + "</span>" + qIcon(l.icon) + "<p>" + esc(l.text) + "</p></li>";
+    var list = P.groups.map(function (g) {
+      var rows = P.tasks.filter(function (t) { return t.group === g.id && questMatches(t); });
+      return rows.length ? "<h3>" + esc(g.label) + (g.must ? " <small>obrigatórias</small>" : "") + "</h3><ul>" + rows.map(questRow).join("") + "</ul>" : "";
     }).join("");
 
-    var groups = P.groups.map(function (g) {
-      var all = P.tasks.filter(function (t) { return t.group === g.id; });
-      var shown = all.filter(questMatches);
-      if (!shown.length) return "";
-      var n = all.filter(function (t) { return d.done[t.id]; }).length;
-      return '<section class="tier"><header class="tier-head"><h2>' + esc(g.label) + "</h2><p>" + esc(g.desc) + "</p>" +
-        '<div class="tier-progress">' + bar(n, all.length) + "<b>" + n + "/" + all.length + "</b></div></header>" +
-        '<div class="quest-grid">' + shown.map(questCard).join("") + "</div></section>";
-    }).join("");
-
-    var tripN = P.trip.items.filter(function (_, i) { return trip[i]; }).length;
-    var tripList = P.trip.items.map(function (it, i) {
-      var on = !!trip[i];
-      return '<li class="check' + (on ? " on" : "") + '"><label><input type="checkbox" data-trip="' + i + '"' + (on ? " checked" : "") + '>' +
-        '<span class="box" aria-hidden="true"></span>' + qIcon(it.icon) + "<span>" + esc(it.name) + " <b>×" + it.qty + "</b></span></label></li>";
-    }).join("");
+    var bag = Object.keys(items.need).length ? bagHtml(items.need, [["", items.need], ["Ajuda", items.help]], items.help, {
+      title: "Leve para a ilha",
+      extra: function (id) {
+        var uses = items.use[id], alts = [];
+        uses.forEach(function (u) {
+          if (u.row === undefined) return;
+          u.task.needs[u.row].forEach(function (o) {
+            var other = questItem(o.icon);
+            if (other !== id) alts.push('<button class="mat" data-alt="' + u.task.id + u.row + ":" + other + '">' + qIcon(o.icon) + esc(o.name) + "</button>");
+          });
+        });
+        return '<p class="how">Para: ' + esc(plural(uses.map(function (u) { return u.task.title; }))) + "</p>" +
+          (alts.length ? '<div class="how"><span>Também serve:</span>' + alts.join("") + "</div>" : "");
+      }
+    }) : '<section class="pp tape bag"><h2>Leve para a ilha</h2><p class="miss ok-text">Nada para levar.</p></section>';
 
     var dec = P.decoration;
     var decHtml = '<details class="pp q-extra"><summary>Depois do Lunar Rift: Decoração do território da Pearl</summary>' +
@@ -852,47 +993,16 @@
       '<h3>Principais fontes de pontos</h3><ul class="q-list">' + dec.sources.map(function (r) {
         return "<li>" + qIcon(r.icon) + '<span>' + esc(r.text) + '</span><b class="pts">+' + esc(r.pts) + "</b></li>";
       }).join("") + "</ul>" +
-      '<p class="q-note"><b>Atenção:</b> ' + esc(dec.penalties) + "</p></details>";
+      "<p><b>Atenção:</b> " + esc(dec.penalties) + "</p></details>";
 
-    quests.innerHTML =
-      '<section class="pp gray pearl-hero">' +
-        '<figure class="photo">' + qIcon("pearl", "Pearl") + "</figure>" +
-        '<div class="pearl-info"><h2>' + esc(name) + (name !== "Crabby Hermit" ? ' <small>(Crabby Hermit)</small>' : "") + "</h2>" +
-          "<p>" + esc(P.intro) + "</p>" +
-          '<div class="pearl-meter"><span>Amizade</span>' + bar(st.level, 10) + "<b>Nível " + st.level + "/10</b></div>" +
-          goal +
-          '<p class="q-note"><b>Onde:</b> ' + esc(P.where) + "</p>" +
-        "</div>" +
-      "</section>" +
-      '<section class="tier"><header class="tier-head"><h2>Recompensas por nível</h2><p>' + esc(P.levelNote) + "</p></header>" +
-        '<ol class="pp gray levels">' + levels + "</ol></section>" +
-      (groups || '<p class="empty">Nenhuma missão com esse nome.</p>') +
-      '<section class="tier"><header class="tier-head"><h2>Lista para uma viagem</h2><p>' + esc(P.trip.desc) + "</p>" +
-        '<div class="tier-progress">' + bar(tripN, P.trip.items.length) + "<b>" + tripN + "/" + P.trip.items.length + "</b></div></header>" +
-        '<div class="pp trip-box"><ul class="checklist trip">' + tripList + "</ul>" +
-        '<button class="mini-btn" data-act="clear-trip">Desmarcar lista</button></div></section>' +
-      decHtml;
+    return '<div class="hh"><h2>' + (level >= 8 ? "Pearl" : "Crabby Hermit") + "</h2><p>" +
+        (more > 0 ? "Escolha mais " + more + (more === 1 ? " missão" : " missões") + " para chegar ao nível 10" : picked + " missões escolhidas, dá para chegar ao nível 10") + "</p></div>" +
+      '<div class="p2"><section class="pp ml"><h2>Missões</h2>' + (list || "<p>Nenhuma missão com esse nome.</p>") +
+        '<p class="where">' + esc(P.where) + "</p></section><div>" + bag +
+      '<section class="pp gray trl"><h3>Amizade: nível ' + level + " de 10</h3><ol>" + P.levels.map(function (l) {
+        return '<li class="' + (level >= l.lv ? "got" : level + 1 === l.lv ? "nx" : "") + '" title="' + esc(l.text) + '"><span class="s ' + (level >= l.lv ? "ok" : "no") + '">' + qIcon(l.icon, l.text) + "</span><b>" + l.lv + "</b></li>";
+      }).join("") + "</ol><p>" + next + "</p></section></div></div>" + decHtml;
   }
-
-  quests.addEventListener("change", function (e) {
-    var q = e.target.closest("[data-quest]"), tr = e.target.closest("[data-trip]");
-    if (q) {
-      var p = pearl();
-      if (q.checked) p.done[q.dataset.quest] = true;
-      else {
-        delete p.done[q.dataset.quest];
-        // desfazer uma reforma desfaz as seguintes
-        P.tasks.forEach(function (t) { if (t.after && !p.done[t.after]) delete p.done[t.id]; });
-      }
-    } else if (tr) {
-      var pt = pearl();
-      if (tr.checked) pt.trip[tr.dataset.trip] = true; else delete pt.trip[tr.dataset.trip];
-    } else return;
-    save(); renderQuests();
-  });
-  quests.addEventListener("click", function (e) {
-    if (e.target.closest('[data-act="clear-trip"]')) { pearl().trip = {}; save(); renderQuests(); }
-  });
 
   /* ================= Ações ================= */
   function toggleDefeat(id) {
@@ -934,9 +1044,10 @@
     } else if (act === "reset") {
       if (!confirm('Zerar todo o progresso do mundo "' + w.name + '"?' + (w.party ? " Isso zera para todos da party." : ""))) return;
       w.bosses = {};
-      w.pearl = { done: {}, trip: {} };
+      w.pearl = { done: {}, pick: {}, alt: {} };
       w.goals = [];
       w.bag = {};
+      w.inv = {};
     } else if (act === "export") {
       download("dst-progresso-" + slug(w.name) + ".json", { app: "dst-boss-checklist", version: 1, world: w });
       return;
@@ -964,14 +1075,21 @@
           clean.bosses[id] = { defeated: !!s.defeated, kills: Math.max(0, parseInt(s.kills, 10) || 0), checks: checks, notes: String(s.notes || "").slice(0, 2000) };
         });
         if (w.pearl && typeof w.pearl === "object") {
-          var pd = {}, pt = {};
+          var pd = {}, pt = {}, pk = {}, pa = {};
           Object.keys(w.pearl.done || {}).forEach(function (k) { if (QUEST_BY_ID[k] && w.pearl.done[k] === true) pd[k] = true; });
           Object.keys(w.pearl.trip || {}).forEach(function (k) { if (/^\d+$/.test(k) && w.pearl.trip[k] === true) pt[k] = true; });
-          clean.pearl = { done: pd, trip: pt };
+          Object.keys(w.pearl.pick || {}).forEach(function (k) { if (QUEST_BY_ID[k] && w.pearl.pick[k] === true) pk[k] = true; });
+          Object.keys(w.pearl.alt || {}).forEach(function (k) { if (KEY_OK.test(k) && known(w.pearl.alt[k])) pa[k] = w.pearl.alt[k]; });
+          clean.pearl = { done: pd, pick: pk, alt: pa, trip: pt };
         }
         Object.keys(w.bag || {}).forEach(function (k) {
           var n = parseInt(w.bag[k], 10);
           if (known(k) && n > 0) clean.bag[k] = Math.min(n, MAX_ITEM);
+        });
+        Object.keys(w.inv || {}).forEach(function (b) {
+          Object.keys(w.inv[b] || {}).forEach(function (k) {
+            if (slotOk(b, k, w.inv[b][k])) (clean.inv[b] || (clean.inv[b] = {}))[k] = w.inv[b][k];
+          });
         });
         migrateItems(clean);
         if (Array.isArray(w.goals)) {
@@ -994,7 +1112,7 @@
     ui.view = BY_ID[h] ? "boss" : h === "objetivos" || h === "missoes" ? h : "home";
     ui.bossId = BY_ID[h] ? h : null;
     if (was !== ui.view + ui.bossId) {
-      ui.item = null;
+      ui.item = ui.slot = ui.quest = null;
       if (ui.view !== "home") { ui.q = search.value = ""; }
     }
     document.title = (ui.bossId ? BY_ID[h].name + " – " : "") + "Don't Starve Together: Bosses";
@@ -1036,7 +1154,7 @@
   });
   search.addEventListener("input", function () {
     ui.q = search.value;
-    if (ui.view === "missoes") { renderQuests(); return; }
+    if (ui.view === "missoes") { renderView(); return; }
     if (ui.view !== "home") { history.pushState(null, "", location.pathname + location.search); readHash(); }
     renderTop(); renderRibbons(); renderView();
   });
@@ -1061,6 +1179,12 @@
       save(); renderAll();
     }
     else if (d.season) { world().season = d.season; save(); renderAll(); }
+    else if (d.showGoal) { ui.goal = d.showGoal; ui.item = ui.slot = null; renderView(); }
+    else if (d.slot) { ui.swap = false; ui.slot = ui.slot === d.slot ? null : d.slot; renderView(); }
+    else if (d.put || d.plan || d.own || (d.act && d.act.slice(0, 4) === "inv-")) invAction(d);
+    else if (d.openQuest) { ui.quest = ui.quest === d.openQuest ? null : d.openQuest; renderView(); }
+    else if (d.quest) toggleQuest(d.quest);
+    else if (d.alt) { var a = d.alt.split(":"); pearl().alt[a[0]] = a[1]; ui.item = a[1]; save(); renderAll(); }
     else if (d.act === "clear-boss") { bp(ui.bossId).checks = {}; save(); renderAll(); }
   });
   viewEl.addEventListener("change", function (e) {
@@ -1068,8 +1192,13 @@
     if (t.id === "cat") { ui.cat = t.value; renderView(); }
     else if (t.id === "goal-pick") { if (t.value) toggleGoal(t.value); }
     else if (t.dataset.defeat) toggleDefeat(t.dataset.defeat);
+    else if (t.dataset.pick) {
+      var pk = pearl().pick;
+      if (t.checked) pk[t.dataset.pick] = true; else delete pk[t.dataset.pick];
+      save(); renderAll();
+    }
     else if (t.dataset.check) {
-      var p = bp(ui.bossId);
+      var p = bp(ui.bossId || currentGoal());
       if (t.checked) p.checks[t.dataset.check] = true; else delete p.checks[t.dataset.check];
       save(); renderAll();
     }
