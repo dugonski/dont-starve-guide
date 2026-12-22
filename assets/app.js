@@ -54,8 +54,8 @@
   var panel = $("panel"), worldDlg = $("world"), worldBtn = $("world-btn");
 
   // view: home | objetivos | missoes | boss. season: aba da tela inicial (vazio = Todos)
-  // goal/slot/swap: objetivo aberto, espaço escolhido do inventário e se a lista de troca está aberta. quest: missão aberta
-  var ui = { view: "home", bossId: null, season: "", cat: "all", q: "", item: null, goal: null, slot: null, swap: false, quest: null };
+  // goal: objetivo aberto. slot/group/swap: ilha do inventário (espaço clicado, categoria aberta e se é troca). quest: missão aberta
+  var ui = { view: "home", bossId: null, season: "", cat: "all", q: "", item: null, goal: null, slot: null, group: null, swap: false, quest: null };
 
   /* ================= Armazenamento (localStorage) ================= */
   function newWorld(name) { return { name: name, season: "", bosses: {}, bag: {}, inv: {} }; }
@@ -786,33 +786,57 @@
     return '<button class="' + cls + (ui.slot === key ? " sel" : "") + '" data-slot="' + key + '" aria-pressed="' + (ui.slot === key) +
       '" aria-label="' + esc(name + ": " + label) + '">' + inner + "</button>";
   }
+  // Ilha de escolha: as categorias ficam junto do espaço e as opções abrem em cima delas
   function pickerHtml(boss) {
-    var has = planned(boss);
-    var cats = window.SLOTS.filter(function (c) { return !isEquip(ui.slot) || c.id === ui.slot; });
-    return '<div class="cat">' + cats.map(function (c) {
-      return "<section><h3>" + c.label + "</h3><div>" + c.items.map(function (id) {
-        return '<button class="sn" data-put="' + id + '"><span class="s">' + itemImg(id) + (has[id] ? '<span class="box on"></span>' : "") + "</span><b>" +
-          esc(itemName(id)) + "</b>" + (GEAR[id] && GEAR[id].stat ? "<small>" + esc(GEAR[id].stat) + "</small>" : "") + "</button>";
-      }).join("") + "</div></section>";
-    }).join("") + "</div>";
+    var has = planned(boss), only = isEquip(ui.slot), open = only ? ui.slot : ui.group;
+    var cat = window.SLOTS.filter(function (c) { return c.id === open; })[0];
+    return (cat ? '<section class="pp strip opts" aria-label="' + cat.label + '"><h3>' + cat.label + "</h3><div>" + cat.items.map(function (id) {
+      return '<button class="sn" data-put="' + id + '"><span class="s">' + itemImg(id) + (has[id] ? '<span class="box on"></span>' : "") + "</span><b>" +
+        esc(itemName(id)) + "</b>" + (GEAR[id] && GEAR[id].stat ? "<small>" + esc(GEAR[id].stat) + "</small>" : "") + "</button>";
+    }).join("") + "</div></section>" : "") +
+      (only ? "" : '<div class="pp strip cats">' + window.SLOTS.map(function (c) {
+        return '<button data-group="' + c.id + '" aria-expanded="' + (c.id === open) + '" aria-label="' + c.label + '"><span class="s">' + c.icon.map(itemImg).join("") + "</span><b>" + c.label.replace(" slot", "") + "</b></button>";
+      }).join("") + "</div>");
+  }
+  function slotDetail(boss, it) {
+    var need = planned(boss)[it.id], h = have(it.id), g = GEAR[it.id];
+    return '<section class="pp strip det"><h2>' + esc(itemName(it.id)) + "</h2>" + (g && g.stat ? '<p class="stat">' + esc(g.stat) + "</p>" : "") +
+      '<div class="cnt">' + (isEquip(ui.slot) ? "" : '<span class="stp"><span>Levar</span><button class="bt sq" data-plan="-1" aria-label="Levar 1 a menos"' + (it.n > 1 ? "" : " disabled") + ">−</button><output>" + it.n +
+        '</output><button class="bt sq" data-plan="1" aria-label="Levar mais 1">+</button></span>') +
+        '<span class="stp"><span>Já tenho</span><button class="bt sq" data-own="-1" aria-label="Tenho 1 a menos"' + (h ? "" : " disabled") + ">−</button><output>" + h + (need > it.n ? " de " + need : "") +
+        '</output><button class="bt sq" data-own="1" aria-label="Tenho mais 1">+</button></span></div>' +
+      '<div class="how">' + howHtml(it.id, Math.max(0, need - h)) + "</div>" +
+      '<div class="cnt"><button class="bt" data-act="inv-swap">Trocar</button><button class="bt" data-act="inv-drop">Tirar</button></div></section>';
+  }
+  // Põe a ilha logo acima do espaço clicado, sem sair do livro. show: rola a tela se o topo ficou escondido
+  function placeIsland(show) {
+    var isl = viewEl.querySelector(".isl");
+    if (!isl) return;
+    var el = viewEl.querySelector('[data-slot="' + ui.slot + '"]');
+    var box = isl.parentNode.getBoundingClientRect(), r = (el.closest(".eq") || el).getBoundingClientRect();
+    var mid = r.left + r.width / 2 - box.left;
+    isl.style.bottom = box.bottom - r.top + 18 + "px";
+    isl.style.left = Math.max(0, Math.min(mid - isl.offsetWidth / 2, box.width - isl.offsetWidth)) + "px";
+    isl.lastChild.style.left = mid - isl.offsetLeft - 12 + "px";
+    var top = isl.getBoundingClientRect().top;
+    if (show && top < 8) window.scrollBy(0, top - 8);
+  }
+  function closeIsland() {
+    var key = ui.slot;
+    ui.slot = ui.group = null;
+    ui.swap = false;
+    renderView();
+    var el = viewEl.querySelector('[data-slot="' + key + '"]');
+    if (el) el.focus({ preventScroll: true });
   }
   function invHtml(b) {
-    var inv = invOf(b.id), used = Object.keys(inv).length, left = {}, it = ui.slot && readSlot(inv[ui.slot]), below = "";
+    var inv = invOf(b.id), used = Object.keys(inv).length, left = {}, it = ui.slot && readSlot(inv[ui.slot]);
     var equip = EQUIP.map(function (e) { return '<div class="eq"><small>' + e[1] + "</small>" + invSlot(b.id, e[0], left) + "</div>"; }).join("");
     var row = ALL_SLOTS.slice(EQUIP.length).map(function (k) { return invSlot(b.id, k, left); }).join("");
-    if (it) {
-      var need = planned(b.id)[it.id], h = have(it.id), g = GEAR[it.id];
-      below = '<section class="pp tape bag"><h2>' + esc(itemName(it.id)) + "</h2>" + (g && g.stat ? '<p class="stat">' + esc(g.stat) + "</p>" : "") +
-        '<div class="cnt">' + (isEquip(ui.slot) ? "" : '<span class="stp"><span>Levar</span><button class="bt sq" data-plan="-1" aria-label="Levar 1 a menos"' + (it.n > 1 ? "" : " disabled") + ">−</button><output>" + it.n +
-          '</output><button class="bt sq" data-plan="1" aria-label="Levar mais 1">+</button></span>') +
-          '<span class="stp"><span>Já tenho</span><button class="bt sq" data-own="-1" aria-label="Tenho 1 a menos"' + (h ? "" : " disabled") + ">−</button><output>" + h + (need > it.n ? " de " + need : "") +
-          '</output><button class="bt sq" data-own="1" aria-label="Tenho mais 1">+</button></span>' +
-          '<button class="bt" data-act="inv-swap" aria-expanded="' + ui.swap + '">Trocar</button><button class="bt" data-act="inv-drop">Tirar</button></div>' +
-        '<div class="how">' + howHtml(it.id, Math.max(0, need - h)) + "</div>" + (ui.swap ? pickerHtml(b.id) : "") + "</section>";
-    } else if (ui.slot) below = '<section class="pp tape bag"><h2>Escolha um item</h2>' + pickerHtml(b.id) + "</section>";
+    var island = ui.slot ? '<div class="isl">' + (it && !ui.swap ? slotDetail(b.id, it) : pickerHtml(b.id)) + "<i></i></div>" : "";
     return '<section class="inv"><div class="hh"><h2>Inventário</h2><p>' + (used ? "" : "Toque em um espaço para escolher o item") + "</p>" +
       (used ? '<button class="bt light" data-act="inv-clear">Esvaziar</button>' : '<button class="bt light" data-act="inv-suggest">Usar a sugestão do guia</button>') +
-      '</div><div class="invbar"><div class="slots">' + row + '</div><div class="eqs">' + equip + "</div></div></section>" + below;
+      '</div><div class="invbar"><div class="slots">' + row + '</div><div class="eqs">' + equip + "</div></div>" + island + "</section>";
   }
   function invAction(d) {
     var boss = currentGoal(), it = ui.slot && readSlot(invOf(boss)[ui.slot]);
@@ -821,12 +845,18 @@
       var hint = Object.assign({}, FIGHTS[boss].help, FIGHTS[boss].fight)[d.put] || 1;
       var other = (planned(boss)[d.put] || 0) - (it && it.id === d.put ? it.n : 0);
       setSlot(boss, ui.slot, d.put, Math.max(1, hint - other));
-      ui.swap = false;
+      save(); renderAll();
+      return closeIsland();
     }
     else if (d.plan) setSlot(boss, ui.slot, it.id, Math.max(1, it.n + parseInt(d.plan, 10)));
     else if (d.own) return setHave(it.id, have(it.id) + parseInt(d.own, 10));
-    else if (d.act === "inv-swap") { ui.swap = !ui.swap; renderView(); return; }
-    else if (d.act === "inv-drop") setSlot(boss, ui.slot);
+    else if (d.act === "inv-swap") {
+      ui.swap = true;
+      ui.group = window.SLOTS.filter(function (c) { return c.items.indexOf(it.id) >= 0; })[0].id;
+      renderView(); placeIsland(true);
+      return;
+    }
+    else if (d.act === "inv-drop") { setSlot(boss, ui.slot); save(); renderAll(); return closeIsland(); }
     else if (d.act === "inv-suggest") { suggest(boss); ui.slot = null; }
     else if (d.act === "inv-clear") {
       if (!confirm("Esvaziar o inventário de " + BY_ID[boss].name + "?")) return;
@@ -834,8 +864,6 @@
       ui.slot = null;
     }
     save(); renderAll();
-    // a lista fechou e a página encolheu: volta para o inventário
-    if (d.put) viewEl.querySelector(".inv").scrollIntoView({ block: "nearest" });
   }
 
   function goalsHtml() {
@@ -864,15 +892,19 @@
     // guarda o foco do teclado, porque a tela é redesenhada a cada clique
     var el = document.activeElement, sel = null;
     if (el && viewEl.contains(el)) {
-      ["item", "add", "full", "defeat", "goal", "kill", "check", "season", "showGoal", "slot", "put", "plan", "own", "pick", "quest", "openQuest", "alt"].some(function (k) {
+      ["item", "add", "full", "defeat", "goal", "kill", "check", "season", "showGoal", "slot", "group", "put", "plan", "own", "pick", "quest", "openQuest", "alt"].some(function (k) {
         if (el.dataset[k] === undefined) return false;
         sel = k === "full" ? "[data-full]" : "[data-" + k.replace(/[A-Z]/g, "-$&").toLowerCase() + '="' + el.dataset[k] + '"]';
         return true;
       });
     }
+    var opts = viewEl.querySelector(".opts"), scrolled = opts && [opts.getAttribute("aria-label"), opts.lastChild.scrollTop];
     var more = !!viewEl.querySelector(".q-extra[open]");
     viewEl.innerHTML = ui.view === "boss" ? bossHtml(BY_ID[ui.bossId]) : ui.view === "objetivos" ? goalsHtml() : ui.view === "missoes" ? pearlHtml() : homeHtml();
     if (more && viewEl.querySelector(".q-extra")) viewEl.querySelector(".q-extra").open = true;
+    placeIsland();
+    opts = viewEl.querySelector(".opts");
+    if (scrolled && opts && opts.getAttribute("aria-label") === scrolled[0]) opts.lastChild.scrollTop = scrolled[1];
     var back = sel && viewEl.querySelector(sel);
     if (back) back.focus({ preventScroll: true });
   }
@@ -1180,7 +1212,12 @@
     }
     else if (d.season) { world().season = d.season; save(); renderAll(); }
     else if (d.showGoal) { ui.goal = d.showGoal; ui.item = ui.slot = null; renderView(); }
-    else if (d.slot) { ui.swap = false; ui.slot = ui.slot === d.slot ? null : d.slot; renderView(); }
+    else if (d.slot) {
+      ui.swap = false; ui.group = null;
+      ui.slot = ui.slot === d.slot ? null : d.slot;
+      renderView(); placeIsland(true);
+    }
+    else if (d.group) { ui.group = ui.group === d.group ? null : d.group; renderView(); placeIsland(true); }
     else if (d.put || d.plan || d.own || (d.act && d.act.slice(0, 4) === "inv-")) invAction(d);
     else if (d.openQuest) { ui.quest = ui.quest === d.openQuest ? null : d.openQuest; renderView(); }
     else if (d.quest) toggleQuest(d.quest);
@@ -1209,6 +1246,13 @@
     bp(id).notes = e.target.value.slice(0, 2000);
     save();
   });
+
+  // Fecha a ilha do inventário ao clicar fora ou apertar Esc
+  document.addEventListener("click", function (e) {
+    if (ui.slot && !e.target.closest(".isl, [data-slot]")) { ui.slot = ui.group = null; ui.swap = false; renderView(); }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ui.slot && !worldDlg.open) closeIsland(); });
+  window.addEventListener("resize", function () { placeIsland(); });
 
   // Mantém várias abas do navegador sincronizadas
   window.addEventListener("storage", function (e) {

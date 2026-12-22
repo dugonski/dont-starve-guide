@@ -6,7 +6,7 @@ Ferramenta de fã para acompanhar a progressão de bosses em *Don't Starve Toget
 - **Bosses** (tela inicial): abre em **Todos**, separado por fase (Começo → Endgame), com filtro por categoria (sazonais, superfície, oceano…). Cada cartão já mostra os itens da luta e quantos faltam. As outras fitas na lateral são as estações, com os bosses que só aparecem nela primeiro.
 - **Ficha do boss** (`#klaus`, por exemplo): vida, dicas de combate e o quadro **Leve na mochila**, com o que é preciso para invocar, para lutar e o que ajuda. Toque em um item para contar quantos você já tem e ver a receita do que falta. As quantidades são sugestões para 1 jogador.
 - **Uma mochila por mundo**: o que você marca em um boss vale para todos.
-- **Objetivos** (`#objetivos`): escolha até 3 bosses. Cada um mostra os itens para invocar, os requisitos e os passos e, embaixo, um inventário vazio como o do jogo (15 espaços, arma, head e armor). Toque em um espaço para escolher o item por categoria: armas, head slot, armor slot, cura e misc.
+- **Objetivos** (`#objetivos`): escolha até 3 bosses. Cada um mostra os itens para invocar, os requisitos e os passos e, embaixo, um inventário vazio como o do jogo (15 espaços, arma, head e armor). Toque em um espaço para abrir, logo acima dele, as categorias (armas, head slot, armor slot, cura e misc) e as opções de cada uma.
 - **Pré-requisitos**: bosses que dependem de outros ficam bloqueados até você derrotá-los.
 - **Busca** por boss ou por item.
 - **Vários mundos**: cada save tem seu próprio progresso, estação, mochila e coleção de bosses derrotados.

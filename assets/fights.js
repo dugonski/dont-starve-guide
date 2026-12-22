@@ -17,7 +17,7 @@
  *   help   – ajuda bastante, mas não é obrigatório (não conta como "falta")
  *   tips   – o que saber durante a luta
  *
- * SLOTS: categorias do inventário dos objetivos, com os itens de cada uma.
+ * SLOTS: categorias do inventário dos objetivos, com os itens de cada uma e os 3 que formam o ícone dela.
  *
  * As quantidades de "fight" são sugestões com folga para 1 jogador de Wilson,
  * estimadas pela vida e pelo dano do boss na Don't Starve Wiki (dezembro de 2026).
@@ -112,11 +112,11 @@ window.GEAR = {
 };
 
 window.SLOTS = [
-  { id: "hand", label: "Armas", items: ["hambat", "darksword", "glasscutter", "thuleciteclub", "tentaclespike", "spear", "morningstar", "bsword", "shadowreaper", "blowdart", "boomerang"] },
-  { id: "head", label: "Head slot", items: ["helmet", "thulecitecrown", "dreadhelm", "beehat", "bhelm", "vcowl", "bonehelm", "beequeencrown", "enlightenedcrown", "tam", "minerhat", "moggles", "beefalohat", "goggles"] },
-  { id: "body", label: "Armor slot", items: ["logsuit", "marblesuit", "thulecitesuit", "dreadarmor", "nightarmor", "barmor", "vrobe", "bonearmor", "scalemail", "magiluminescence", "lifeamulet", "nightmareamulet", "backpack", "piggyback", "krampussack"] },
-  { id: "cura", label: "Cura", items: ["pierogi", "dragonpie", "surfnturf", "fishsticks", "honeyham", "trailmix", "baconeggs", "jellybeans", "honeypoultice", "healingsalve", "greencap", "boostershot"] },
-  { id: "misc", label: "Misc", items: ["flute", "weatherpain", "cane", "thermal", "lantern", "torch", "umbrella", "lazyexplorer", "telelocator", "icestaff", "firestaff", "waterballoon", "wall", "telltaleheart", "pinecone", "boatpatch", "anchor", "axe", "pickaxe", "hammer"] }
+  { id: "hand", label: "Armas", icon: ["darksword", "hambat", "glasscutter"], items: ["hambat", "darksword", "glasscutter", "thuleciteclub", "tentaclespike", "spear", "morningstar", "bsword", "shadowreaper", "blowdart", "boomerang"] },
+  { id: "head", label: "Head slot", icon: ["thulecitecrown", "helmet", "beehat"], items: ["helmet", "thulecitecrown", "dreadhelm", "beehat", "bhelm", "vcowl", "bonehelm", "beequeencrown", "enlightenedcrown", "tam", "minerhat", "moggles", "beefalohat", "goggles"] },
+  { id: "body", label: "Armor slot", icon: ["marblesuit", "logsuit", "thulecitesuit"], items: ["logsuit", "marblesuit", "thulecitesuit", "dreadarmor", "nightarmor", "barmor", "vrobe", "bonearmor", "scalemail", "magiluminescence", "lifeamulet", "nightmareamulet", "backpack", "piggyback", "krampussack"] },
+  { id: "cura", label: "Cura", icon: ["dragonpie", "pierogi", "healingsalve"], items: ["pierogi", "dragonpie", "surfnturf", "fishsticks", "honeyham", "trailmix", "baconeggs", "jellybeans", "honeypoultice", "healingsalve", "greencap", "boostershot"] },
+  { id: "misc", label: "Misc", icon: ["weatherpain", "flute", "cane"], items: ["flute", "weatherpain", "cane", "thermal", "lantern", "torch", "umbrella", "lazyexplorer", "telelocator", "icestaff", "firestaff", "waterballoon", "wall", "telltaleheart", "pinecone", "boatpatch", "anchor", "axe", "pickaxe", "hammer"] }
 ];
 
 window.FIGHTS = {
