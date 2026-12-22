@@ -3,7 +3,7 @@
 Ferramenta de fã para acompanhar a progressão de bosses em *Don't Starve Together*, no estilo visual do jogo: marque itens, passos de invocação e bosses derrotados enquanto joga.
 
 ## Recursos
-- **Bosses da estação** (tela inicial): as fitas na lateral trocam a estação. Os bosses que só aparecem nela vêm primeiro, e cada cartão já mostra os itens da luta e quantos faltam. A fita **Todos** separa por fase (Começo → Endgame) e tem filtros.
+- **Bosses** (tela inicial): abre em **Todos**, separado por fase (Começo → Endgame), com filtro por categoria (sazonais, superfície, oceano…). Cada cartão já mostra os itens da luta e quantos faltam. As outras fitas na lateral são as estações, com os bosses que só aparecem nela primeiro.
 - **Ficha do boss** (`#klaus`, por exemplo): vida, dicas de combate e o quadro **Leve na mochila**, com o que é preciso para invocar, para lutar e o que ajuda. Toque em um item para contar quantos você já tem e ver a receita do que falta. As quantidades são sugestões para 1 jogador.
 - **Uma mochila por mundo**: o que você marca em um boss vale para todos.
 - **Objetivos** (`#objetivos`): escolha até 3 bosses e veja tudo que falta somado em uma mochila só.

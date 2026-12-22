@@ -43,8 +43,8 @@
   var viewEl = $("view"), quests = $("quests"), ribbons = $("ribbons"), nav = $("nav"), search = $("search");
   var panel = $("panel"), worldDlg = $("world"), worldBtn = $("world-btn");
 
-  // view: home | objetivos | missoes | boss. season: aba da tela inicial (null = estação atual do mundo)
-  var ui = { view: "home", bossId: null, season: null, status: "all", cat: "all", q: "", item: null };
+  // view: home | objetivos | missoes | boss. season: aba da tela inicial (vazio = Todos)
+  var ui = { view: "home", bossId: null, season: "", cat: "all", q: "", item: null };
 
   /* ================= Armazenamento (localStorage) ================= */
   function newWorld(name) { return { name: name, season: "", bosses: {}, bag: {} }; }
@@ -531,8 +531,6 @@
   }
 
   /* ================= Topo e fitas da moldura ================= */
-  function currentSeason() { return ui.season === null ? world().season : ui.season; }
-
   function renderTop() {
     var w = world(), tab = ui.view === "boss" ? "home" : ui.view;
     nav.innerHTML = [["home", "./", "Bosses"], ["objetivos", "#objetivos", "Objetivos"], ["missoes", "#missoes", "Pearl"]].map(function (v) {
@@ -555,10 +553,10 @@
         return ribbon(t.id, t.id === tier, 'href="#' + (t.id === tier ? ui.bossId : next.id) + '"', esc(t.label));
       }).join("") + ribbon("pearl", ui.view === "missoes", 'href="#missoes"', "Pearl");
     } else {
-      var home = ui.view === "home" && !ui.q, now = currentSeason();
-      html = SEASONS.map(function (s) {
+      var home = ui.view === "home" && !ui.q, now = ui.season;
+      html = ribbon("todos", home && !now, 'href="#" data-tab=""', "Todos") + SEASONS.map(function (s) {
         return ribbon(norm(s), home && now === s, 'href="#" data-tab="' + s + '"', s);
-      }).join("") + ribbon("todos", home && !now, 'href="#" data-tab=""', "Todos");
+      }).join("");
     }
     ribbons.innerHTML = html;
   }
@@ -621,10 +619,8 @@
     return '<div class="gr">' + list.map(function (b) { return cardHtml(b, hot && hot(b)); }).join("") + "</div>";
   }
 
-  var FILTERS = [["all", "Todos"], ["pronto", "Prontos"], ["faltam", "Faltam itens"], ["bloqueado", "Bloqueados"], ["derrotado", "Derrotados"]];
-
   function homeHtml() {
-    var q = norm(ui.q.trim()), s = currentSeason();
+    var q = norm(ui.q.trim()), s = ui.season;
     if (q) {
       var found = ORDERED.filter(function (b) { return haystack(b).indexOf(q) >= 0; });
       return '<div class="hh"><h2>Busca</h2><p>' + (found.length === 1 ? "1 boss" : found.length + " bosses") + " com “" + esc(ui.q.trim()) + "”</p></div>" + cards(found);
@@ -641,19 +637,17 @@
         (rest.length ? '<h3 class="sub">Em qualquer estação</h3>' + cards(rest) : "");
     }
     var dead = ORDERED.filter(function (b) { return peek(b.id).defeated; }).length;
-    var html = '<div class="hh"><h2>Todos</h2><p>' + dead + " de " + ORDERED.length + ' derrotados</p></div><div class="flt">' +
-      FILTERS.map(function (f) {
-        return '<button class="chip" data-status="' + f[0] + '" aria-pressed="' + (ui.status === f[0]) + '">' + f[1] + "</button>";
-      }).join("") + '<select id="cat" aria-label="Categoria">' + window.CATEGORIES.map(function (c) {
+    var html = '<div class="hh"><h2>Todos</h2><p>' + dead + " de " + ORDERED.length + ' derrotados</p>' +
+      '<select id="cat" aria-label="Categoria">' + window.CATEGORIES.map(function (c) {
         return '<option value="' + c.id + '"' + (c.id === ui.cat ? " selected" : "") + ">" + esc(c.id === "all" ? "Todas as categorias" : c.label) + "</option>";
       }).join("") + "</select></div>";
     var body = window.TIERS.map(function (t) {
       var list = inTier(t.id).filter(function (b) {
-        return (ui.status === "all" || status(b) === ui.status) && (ui.cat === "all" || b.category === ui.cat);
+        return ui.cat === "all" || b.category === ui.cat;
       });
       return list.length ? '<h3 class="sub">' + esc(t.label) + " <small>" + esc(t.desc) + "</small></h3>" + cards(list) : "";
     }).join("");
-    return html + (body || '<p class="none">Nenhum boss com esses filtros.</p>');
+    return html + (body || '<p class="none">Nenhum boss nesta categoria.</p>');
   }
 
   /* ================= Ficha do boss ================= */
@@ -740,7 +734,7 @@
     // guarda o foco do teclado, porque a tela é redesenhada a cada clique
     var el = document.activeElement, sel = null;
     if (el && viewEl.contains(el)) {
-      ["item", "add", "full", "defeat", "goal", "kill", "check", "status", "season"].some(function (k) {
+      ["item", "add", "full", "defeat", "goal", "kill", "check", "season"].some(function (k) {
         if (el.dataset[k] === undefined) return false;
         sel = k === "full" ? "[data-full]" : "[data-" + k + '="' + el.dataset[k] + '"]';
         return true;
@@ -1016,11 +1010,11 @@
   panel.addEventListener("click", function (e) {
     var t;
     if ((t = e.target.closest("[data-act]"))) return panelAction(t.dataset.act);
-    if ((t = e.target.closest("[data-season]"))) { world().season = t.dataset.season; ui.season = null; save(); renderAll(); return; }
+    if ((t = e.target.closest("[data-season]"))) { world().season = t.dataset.season; save(); renderAll(); return; }
     if (e.target.closest("a")) worldDlg.close();
   });
   panel.addEventListener("change", function (e) {
-    if (e.target.id === "world-select") { store.current = e.target.value; ui.season = null; save(); renderAll(); }
+    if (e.target.id === "world-select") { store.current = e.target.value; ui.season = ""; save(); renderAll(); }
     if (e.target.id === "import-file" && e.target.files[0]) { importFile(e.target.files[0]); e.target.value = ""; }
   });
   worldBtn.addEventListener("click", function () { worldDlg.showModal(); });
@@ -1029,7 +1023,7 @@
 
   nav.addEventListener("click", function (e) {
     if (!e.target.closest('[href="#"]')) return;
-    ui.season = null;
+    ui.season = "";
     ui.q = search.value = "";
     if (ui.view === "home") { e.preventDefault(); renderAll(); }
   });
@@ -1066,8 +1060,7 @@
       p.kills = Math.max(1, (p.kills || 0) + parseInt(d.kill, 10));
       save(); renderAll();
     }
-    else if (d.season) { world().season = d.season; ui.season = null; save(); renderAll(); }
-    else if (d.status) { ui.status = d.status; renderView(); }
+    else if (d.season) { world().season = d.season; save(); renderAll(); }
     else if (d.act === "clear-boss") { bp(ui.bossId).checks = {}; save(); renderAll(); }
   });
   viewEl.addEventListener("change", function (e) {

@@ -107,7 +107,7 @@ button { cursor: pointer; }
 .bt:disabled, .mini-btn:disabled { opacity: .45; cursor: default; }
 .bt[aria-pressed="true"] { background: var(--green); }
 .sq { width: 36px; padding: 0; font: 24px/1 DSNome; text-align: center; }
-.light, .hh .chip, .flt .chip { border-color: #a88a54; }
+.light { border-color: #a88a54; }
 .chip.on, .chip[aria-pressed="true"] { background: var(--cream); color: var(--ink); }
 .box { display: inline-block; flex: none; width: 24px; height: 24px; border: 2.5px solid var(--ink); border-radius: 3px 6px 3px 5px; background: #fff6; }
 .tick, .ck, .q-check, .check label { position: relative; cursor: pointer; }
@@ -141,8 +141,6 @@ figure { margin: 0; }
 .now { font: 20px DSNome; letter-spacing: .035em; color: #b7d38c; }
 .sub { margin: 24px 0 12px; font-size: 27px; color: var(--cream); }
 .sub small { margin-left: 8px; font: 20px Bellefair; letter-spacing: 0; color: var(--tan); }
-.flt { display: flex; flex-wrap: wrap; gap: 8px; }
-.flt select { margin-left: auto; }
 .none { padding: 60px 0; text-align: center; color: var(--tan); }
 .gr { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
 .gr + .sub { margin-top: 26px; }
@@ -355,7 +353,7 @@ textarea::placeholder { color: #5a4526; opacity: 1; }
   .hh p { font-size: 20px; line-height: 1.15; }
   .hh .bt, .hh .now { margin-left: 0; }
   .sub small { display: block; margin: 4px 0 0; line-height: 1.15; }
-  .flt select, .hh select { width: 100%; margin: 0; }
+  .hh select { width: 100%; margin: 0; }
   .card { --z: 36px; grid-template-columns: 62px 1fr auto auto; gap: 0 8px; padding: 10px 14px 12px 10px; }
   .card .face { width: 62px; height: 84px; }
   .card h2 { font-size: 32px; }
