@@ -87,7 +87,7 @@ window.BOSSES = [
     ],
     steps: [
       "No Verão, o Antlion aparece no seu ponto fixo do Oasis Desert.",
-      "Dê itens a ele para acalmá-lo (ele troca por recompensas) ou ataque para começar a luta.",
+      "Dê itens a ele para acalmá-lo (ele troca por recompensas) ou entregue uma Thermal Stone fria ou quente para começar a luta.",
       "Se você o ignorar, ele abre Sinkholes perto dos jogadores na superfície e derruba Cave-in Boulders nas Caves."
     ],
     respawn: "Todo Verão",
