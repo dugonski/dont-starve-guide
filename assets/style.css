@@ -216,7 +216,6 @@ dt { font: 18px/1.3 DSNome; letter-spacing: .03em; }
 textarea { width: 100%; padding: 8px 12px; border: 2px solid #1a120b88; border-radius: 3px 7px 4px 8px; background: #fff5; resize: vertical; }
 textarea::placeholder { color: #5a4526; opacity: 1; }
 
-.li { position: sticky; top: 20px; align-self: start; }
 .li h2 { margin-bottom: 4px; font-size: 38px; color: var(--cream); }
 .li a { --z: 46px; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 3px 10px 3px 4px; font: 22px/1.02 DSNome; letter-spacing: .035em; text-decoration: none; color: #efe2bf; }
 .li a:nth-child(even) { background: #ffffff12; }
