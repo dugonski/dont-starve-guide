@@ -12,10 +12,14 @@
  *   img    – imagem em assets/img/<img>.webp (padrão gear/<id>)
  *
  * FIGHTS: para cada boss, com ids de GEAR ou de window.ITEMS:
- *   summon – o que é preciso para invocar ou alcançar
+ *   spawn  – em uma linha, como o boss aparece
+ *   summon – tudo que é preciso para invocar ou alcançar. Quando são muitas etapas,
+ *            é uma lista de [título, itens]; o app junta tudo em um objeto só
+ *   bonus  – [título, itens] que vale levar junto, mas não conta como "falta"
  *   fight  – arma, armadura e cura
  *   help   – ajuda bastante, mas não é obrigatório (não conta como "falta")
  *   tips   – o que saber durante a luta
+ *   plan   – como matar, em ordem (nas lutas que travam o endgame). Na ficha, entra no lugar das tips
  *
  * SLOTS: categorias do inventário dos objetivos, com os itens de cada uma e os 3 que formam o ícone dela.
  *
@@ -122,154 +126,252 @@ window.SLOTS = [
 window.FIGHTS = {
   /* ================= COMEÇO ================= */
   treeguard: {
+    spawn: "Corte Evergreens a partir do dia 4. Cada uma tem 1,33% de chance de acordar um.",
     summon: { axe: 1 }, fight: { hambat: 1, helmet: 1, pierogi: 3 }, help: { pinecone: 5 },
     tips: ["Ele é lento: desvie do golpe e acerte 3 ou 4 vezes.", "Para desistir da luta, plante Pine Cones bem perto dele."]
   },
   spiderqueen: {
+    spawn: "Passe perto de um Spider Den nível 3 que já cresceu demais.",
     fight: { hambat: 1, helmet: 2, pierogi: 4 }, help: { logsuit: 1 },
     tips: ["Mate as aranhas que ela solta antes de voltar a bater nela.", "Ficar perto dela zera a sanidade em uns 30 segundos."]
   },
   deerclops: {
+    spawn: "Vem sozinho no Inverno, por volta do dia 30.",
     fight: { hambat: 1, helmet: 2, pierogi: 6, thermal: 1 }, help: { logsuit: 1, cane: 1 },
     tips: ["Ele ataca a cada 4 segundos: saia de perto quando ele erguer os braços.", "Dois golpes seguidos congelam você. Esquente-se depois do primeiro."]
   },
   moosegoose: {
+    spawn: "Chegue perto de um Moose/Goose Nest na Primavera.",
     fight: { hambat: 1, helmet: 3, pierogi: 8 }, help: { logsuit: 1, umbrella: 1 },
     tips: ["Dá para acertar 3 golpes entre os ataques.", "A cada 3 ataques ela grita e derruba sua arma: desequipe antes ou afaste-se."]
   },
   antlion: {
+    spawn: "No Verão, entregue a Thermal Stone a ele no Oasis Desert.",
     summon: { thermal: 1 }, fight: { hambat: 1, helmet: 3, pierogi: 8 }, help: { goggles: 1 },
     tips: ["Entregue uma Thermal Stone fria ou quente para ele virar boss.", "Ele não anda. Saia de cima das Sand Spikes; os Sand Castles em volta somem em uns 15 segundos."]
   },
   bearger: {
+    spawn: "Vem sozinho no Outono, a partir do segundo.",
     fight: { hambat: 1, helmet: 3, pierogi: 8 }, help: { logsuit: 1, cane: 1 },
     tips: ["Cada golpe dele derruba o que está na sua mão: pegue a arma de volta.", "Não fuja no meio do ataque, porque ele corre atrás e bate no chão."]
   },
   lordfruitflies: {
+    spawn: "Deixe 15 plantas crescerem juntas, depois do dia 35.",
+    summon: { seeds: 15, gardenhoe: 1, digamajig: 1 },
     fight: { hambat: 1, helmet: 1, pierogi: 2 },
     tips: ["Dá só 25 de dano, mas é rápido e chama Fruit Flies.", "As Fruit Flies têm 100 de vida: 2 golpes de Ham Bat em cada."]
   },
 
   /* ================= MEIO DE JOGO ================= */
   klaus: {
+    spawn: "No Inverno, use a Deer Antler no Loot Stash.",
     summon: { deerantler: 1 }, fight: { hambat: 1, helmet: 4, logsuit: 1, pierogi: 12, thermal: 1 }, help: { cane: 1, flute: 1 },
     tips: ["Dá para acertar 3 golpes entre os ataques, ou 4 com o Walking Cane.", "Não mate os Gem Deer: ele fica enfurecido, com 2,7x mais vida e dano."]
   },
   eyeofterror: {
+    spawn: "Ponha o Terrarium no chão e toque nele à noite.",
     summon: { terrarium: 1 }, fight: { hambat: 1, helmet: 2, pierogi: 6 }, help: { cane: 1 },
     tips: ["Quebre os Eggs of Terror antes que virem Suspicious Peepers.", "Abaixo de 3.250 de vida ele investe de 3 a 5 vezes seguidas."]
   },
   malbatross: {
+    spawn: "Navegue até um Shoal de Deep Bass.",
     summon: { boat: 1 }, fight: { hambat: 1, helmet: 3, pierogi: 8, boatpatch: 4 }, help: { anchor: 1, flute: 1, seafishingrod: 1 },
     tips: ["Acerte 5 ou 6 golpes e corra para o outro lado do barco.", "Use um barco ancorado e sem Mast: ele destrói os mastros."]
   },
   shadowpieces: {
+    spawn: "Conserte as 3 Marble Sculptures e minere uma na Lua Nova.",
     summon: { suspiciousmarble: 3, pickaxe: 1 }, fight: { hambat: 1, helmet: 5, logsuit: 2, pierogi: 14 }, help: { cane: 1, lantern: 1, hammer: 1 },
-    tips: ["Cada peça que morre deixa as outras mais fortes. No nível 3 não dá para desviar sem bônus de velocidade.", "O Rook aparece atrás de você, e o Bishop vira um enxame em volta de você."]
+    tips: ["Cada peça que morre deixa as outras mais fortes. No nível 3 não dá para desviar sem bônus de velocidade.", "O Rook aparece atrás de você, e o Bishop vira um enxame em volta de você."],
+    plan: [
+      "Lute em um lugar aberto, com estrada por perto se der, e leve luz: é noite de Lua Nova.",
+      "Comece pelo Knight. No nível 1 ele tem 900 de vida; no 3 seria o mais rápido dos três, com 150 de dano a cada 2 segundos.",
+      "Depois o Bishop, já no nível 2 (2.500 de vida). Quando ele virar um enxame de morcegos, saia de dentro; bata quando ele se juntar de novo.",
+      "Deixe o Rook por último. No nível 3 ele tem 10.000 de vida e dá 165 de dano, mas só ataca a cada 5 segundos.",
+      "O Rook some e surge atrás de você. Ande assim que ele sumir e bata logo depois do golpe.",
+      "No nível 3, só dá para desviar com velocidade extra: Walking Cane, Magiluminescence ou estrada. Uma Bone Armor carregada anula cada golpe do Rook.",
+      "Mantenha as três a menos de 25 unidades (uns 6 tiles) umas das outras quando uma morrer. Longe disso, elas não sobem de nível e o Shadow Atrium não cai."
+    ]
   },
   reanimatedskeleton: {
+    spawn: "Monte o Odd Skeleton e use o Shadow Atrium nele. Na superfície, só à noite.",
     summon: { fossil: 8, shadowatrium: 1 }, fight: { hambat: 1, helmet: 2, pierogi: 6 }, help: { lantern: 1, logsuit: 1 },
     tips: ["Ele bate com a própria cabeça a cada 4 segundos, só na direção do alvo.", "Com pouca vida, ele prende você em uma cerca de ossos por alguns segundos."]
   },
   nightmarewerepig: {
+    spawn: "Nas Caves, faça os 3 Cracked Pillars vibrarem ao mesmo tempo.",
     summon: { pickaxe: 1, pickaxe_axe: 1 }, fight: { hambat: 1, helmet: 4, pierogi: 12 }, help: { cane: 1, nightmareamulet: 1, lantern: 1 },
-    tips: ["Para o salto, corra na diagonal em direção a ele. Depois de 3 erros ele cansa e abre a guarda.", "No começo, mate as Parasitic Shadelings. Só dá para acertá-las com a sanidade baixa."]
+    tips: ["Para o salto, corra na diagonal em direção a ele. Depois de 3 erros ele cansa e abre a guarda.", "No começo, mate as Parasitic Shadelings. Só dá para acertá-las com a sanidade baixa."],
+    plan: [
+      "Fique com a sanidade baixa e mate as Parasitic Shadelings (100 de vida) quando ele as jogar longe. Até lá, ele não toma dano.",
+      "No salto, corra na diagonal em direção a ele. Cada erro cansa; com 3, ele cai de joelhos por 5 a 10 segundos.",
+      "Bata sem parar enquanto ele descansa. Se você não bater, ele recupera 20 de vida a cada 0,4 segundo.",
+      "Abaixo de metade da vida, ele começa a esmagar o chão. Fique ao lado de um Cracked Pillar e saia na hora: o golpe quebra o pilar e solta 3 ou 4 Dreadstones.",
+      "Quebre os 3 pilares antes de matá-lo, porque nada mais consegue quebrá-los."
+    ]
   },
   scrappywerepig: {
+    spawn: "Vasculhe 3 vezes a Teetering Junk Pile, 10 dias depois do Nightmare Werepig.",
     fight: { hambat: 1, helmet: 4, logsuit: 1, pierogi: 12 }, help: { cane: 1 },
     tips: ["Cada ferramenta que ele pega quebra depois de 3 usos.", "Faça-o acertar Junk Piles e Fences para quebrar as armas mais rápido."]
   },
   greatdepthsworm: {
+    spawn: "Depois do dia 25, pode vir em um Cave Worm Attack (5% de chance, que vai subindo).",
     fight: { hambat: 1, helmet: 2, pierogi: 8 }, help: { lantern: 1, cane: 1 },
     tips: ["Jogue itens na frente dele: ele para para comer e você bate.", "Ser engolido tira bastante vida, mas não mata."]
   },
   dragonfly: {
+    spawn: "Já está na arena dela, no Desert.",
     fight: { hambat: 1, helmet: 6, logsuit: 2, pierogi: 20, wall: 20 }, help: { flute: 1, waterballoon: 5, cane: 1 },
     tips: ["Cerque com Stone Walls as poças de magma para segurar as Lavae.", "Enfurecida, ela dá dano em dobro: use a Pan Flute ou 5 Water Balloons."]
   },
   beequeen: {
+    spawn: "Martele a Gigantic Beehive.",
     summon: { hammer: 1 }, fight: { hambat: 1, beehat: 5, logsuit: 3, pierogi: 20 }, help: { flute: 2, cane: 1 },
     tips: ["O Beekeeper Hat segura o dano dela e das Grumble Bees.", "Quando ela gritar e as abelhas acelerarem, toque a Pan Flute."]
   },
   frostjaw: {
+    spawn: "Pesque 3 Deep Bass no Ice Fishing Hole do Ice Sheet.",
     summon: { boat: 1, seafishingrod: 1 }, fight: { hambat: 1, helmet: 3, pierogi: 8 }, help: { thermal: 1, cane: 1 },
     tips: ["Ande em volta dele: os golpes não acertam os lados.", "Acerte 5 golpes se ele atacou uma vez, ou 6 se atacou duas."]
   },
   toadstool: {
+    spawn: "Corte o Toadstool Cap nas Caves.",
     summon: { axe: 1 }, fight: { darksword: 8, helmet: 8, logsuit: 3, pierogi: 20 }, help: { flute: 1, lantern: 1 },
     tips: ["A Spore Cloud estraga comida e Ham Bats: use Dark Swords e guarde a comida em uma Ice Box perto dali.", "Corte os Sporecaps logo. A Pan Flute faz ele dormir enquanto você corta."]
   },
 
   /* ================= AVANÇADO ================= */
   ancientguardian: {
+    spawn: "Já está na arena do Labyrinth, nas Ruins.",
     fight: { hambat: 1, helmet: 3, logsuit: 3, pierogi: 10 }, help: { lantern: 1, cane: 1 },
-    tips: ["Faça-o bater nos pilares e ataque enquanto ele está atordoado.", "As Light Flowers apagam no meio da luta: leve outra luz."]
+    tips: ["Faça-o bater nos pilares e ataque enquanto ele está atordoado.", "As Light Flowers apagam no meio da luta: leve outra luz."],
+    plan: [
+      "Entre com Lantern ou Miner Hat. As fogueiras são destruídas, e as Light Flowers apagam.",
+      "Fique com um pilar entre vocês. Quando ele investir, saia para o lado: ao bater no pilar, ele fica atordoado de 1,5 a 6 segundos.",
+      "Bata só enquanto ele estiver atordoado. De perto, ele dá uma cabeçada quase sem aviso.",
+      "Abaixo de 60% da vida ele pula em cima de você. Se você desviar, ele fica parado por 3,6 segundos: é a melhor hora de bater.",
+      "Saia de perto dos Shadow Tentacles que brotam dele: dão 60 de dano e somem em 30 segundos. Espere sumirem antes de abrir o baú."
+    ]
   },
   twinsofterror: {
+    spawn: "Corrompa o Terrarium com o Nightmare Fuel e ative à noite.",
     summon: { terrarium: 1, nightmarefuel: 1 }, fight: { hambat: 1, helmet: 6, logsuit: 2, pierogi: 18 }, help: { flute: 1, cane: 1 },
     tips: ["Toque a Pan Flute assim que eles aparecerem: os dois dormem.", "Acorde um só e leve-o para longe, para lutar contra um de cada vez."]
   },
   fuelweaver: {
+    spawn: "No Atrium, ponha a chave no Ancient Gateway e dê vida ao Odd Skeleton.",
     summon: { ancientkey: 1, fossil: 8, shadowatrium: 1 }, fight: { hambat: 1, helmet: 5, logsuit: 3, pierogi: 15, weatherpain: 2 },
     help: { lazyexplorer: 1, nightmareamulet: 1, cane: 1 },
-    tips: ["Abaixo de 10.000 de vida, mate os Woven Shadows: cada um que ele come cura 400.", "O escudo só cai depois das 6 Unseen Hands, e só dá para acertá-las com a sanidade baixa."]
+    tips: ["Abaixo de 10.000 de vida, mate os Woven Shadows: cada um que ele come cura 400.", "O escudo só cai depois das 6 Unseen Hands, e só dá para acertá-las com a sanidade baixa."],
+    plan: [
+      "Fique na arena: se você sair ou morrer, ele se desfaz e a luta acaba.",
+      "Até 10.000 de vida, bata e recue. A gaiola de ossos prende quem está a até 3 tiles: escape com The Lazy Explorer ou espere ela sumir.",
+      "Abaixo de 10.000, pare de bater nele e mate os Woven Shadows primeiro. Eles têm 1 de vida: use o Walking Cane, ou Weather Pain se forem muitos.",
+      "Quando o escudo subir, ponha o Nightmare Amulet para ficar insano e quebre as 6 Unseen Hands em volta do portal.",
+      "Tire o Amulet e recupere a sanidade logo: abaixo de 40% ele controla você por 3,5 segundos.",
+      "Pegue a Ancient Key e o Shadow Thurible do chão. Minutos depois, as Ruins se regeneram."
+    ]
   },
   crabking: {
-    summon: { boat: 1, redgem: 9 }, fight: { hambat: 1, helmet: 4, pierogi: 12, boatpatch: 8 }, help: { anchor: 1, pearlspearl: 1, pinchinwinch: 1 },
+    spawn: "No mar, encaixe as 9 Gems nele.",
+    summon: { boat: 1, redgem: 9 }, fight: { hambat: 1, helmet: 4, pierogi: 12, boatpatch: 8 }, help: { anchor: 1 },
+    bonus: ["Para liberar o Celestial Champion", { pearlspearl: 1, pinchinwinch: 1 }],
     tips: ["Misture as cores: 5 ou mais gemas iguais deixam a luta bem mais difícil.", "Quando ele se cercar de gelo para se curar, quebre um espinho só: a barreira toda cai."]
   },
   celestialchampion: {
-    summon: { iridescentgem: 1, astraldetector: 1, altarpieces: 3, inactivetribute: 1, sanctum: 2, restrainedstatic: 1, scrap: 8, moongleam: 15, moonshard: 30, celestialorb: 1, doodad: 2 },
-    fight: { hambat: 1, helmet: 8, logsuit: 3, pierogi: 25 }, help: { cane: 1, nightmareamulet: 1, pinchinwinch: 1 },
+    spawn: "Monte os 3 altares na Lunar Island e construa o Lunar Siphonator.",
+    summon: [
+      ["Achar os altares", { iridescentgem: 1, astraldetector: 1, pickaxe: 1, boat: 1 }],
+      ["Crab King", { pearlspearl: 1, pinchinwinch: 1 }],
+      ["Montar na Lunar Island", { sanctum: 2, altarpieces: 3, inactivetribute: 1 }],
+      ["Entrar na Moonstorm", { goggles: 1, bugnet: 1 }],
+      ["Lunar Siphonator", { scrap: 8, doodad: 2, moongleam: 15, infusedshard: 30, restrainedstatic: 1, celestialorb: 1 }]
+    ],
+    fight: { hambat: 1, helmet: 8, logsuit: 3, pierogi: 25 }, help: { cane: 1, nightmareamulet: 1 },
     tips: ["São 3 fases seguidas, com 37.000 de vida no total.", "Na 1ª fase, quando ele fincar os pés e brilhar, pare de bater: ele só toma 20% do dano e chama Gestalts."]
   },
   miserytoadstool: {
+    spawn: "Exploda o Canary no Toadstool Cap e corte com o Axe.",
     summon: { canary: 1, birdcage: 1, axe: 1 }, fight: { darksword: 15, helmet: 15, logsuit: 5, pierogi: 40 }, help: { flute: 2, lantern: 1 },
     tips: ["São 99.999 de vida: cerca de 1.500 golpes de Dark Sword. Melhor ir em grupo.", "Um jogador corta os Sporecaps enquanto os outros batem nele."]
   },
 
   /* ================= ENDGAME ================= */
   crystaldeerclops: {
+    spawn: "Derrote um Deerclops com uma Lunar Rift ativa.",
+    summon: { lunarrift: 1 },
     fight: { bsword: 1, bhelm: 1, barmor: 1, pierogi: 8 }, help: { torch: 1, cane: 1 },
     tips: ["Saia do círculo de gelo em volta dele: ele deixa você lento.", "Depois que ele lançar os 2 cristais das costas, ponha fogo nele para atordoá-lo."]
   },
   armoredbearger: {
+    spawn: "Derrote um Bearger com uma Lunar Rift ativa.",
+    summon: { lunarrift: 1 },
     fight: { bsword: 1, bhelm: 1, barmor: 1, pierogi: 10 }, help: { cane: 1 },
     tips: ["Não fique atrás dele: ele cai sentado em cima de você.", "Acerte 2 golpes de dano planar logo depois da sentada para atordoá-lo."]
   },
   possessedvarg: {
+    spawn: "Derrote um Varg com uma Lunar Rift ativa.",
+    summon: { lunarrift: 1 },
     fight: { bsword: 1, bhelm: 1, barmor: 1, pierogi: 6 }, help: { cane: 1 },
     tips: ["Bata com dano planar enquanto ele sopra as chamas frias: isso o atordoa.", "Os Hounds que ele chama voltam como Horror Hounds depois de mortos."]
   },
   celestialrevenant: {
-    summon: { extrapolator: 76, phasmo: 6 }, fight: { bsword: 1, bhelm: 1, barmor: 1, pierogi: 10 }, help: { cane: 1 },
+    spawn: "Complete a Hermit Island e entregue 6 Gestalts presos.",
+    summon: [
+      ["Tirar a Crabby Hermit da ilha", { uninhabitedmap: 1 }],
+      ["Completar a ilha e prender 6 Gestalts", { extrapolator: 76, phasmo: 6 }]
+    ],
+    fight: { bsword: 1, bhelm: 1, barmor: 1, pierogi: 10 }, help: { cane: 1 },
     tips: ["Se você parar de bater, ele recupera 200 de vida a cada 2 segundos.", "Quando ele cair, prenda-o logo no Phasmo-Encapsulator, senão ele volta com 2.000 de vida."]
   },
   warbot: {
+    spawn: "Prenda o Celestial Revenant e entregue ao Grainy Transmission.",
     summon: { phasmo: 1 }, fight: { bsword: 2, bhelm: 2, barmor: 1, pierogi: 15 }, help: { cane: 1, warbotkit: 1, warbotparts: 3 },
     tips: ["Ele pula 3 vezes no lugar antes de cair em você: saia na hora.", "Abaixo de 9.000 de vida, ande sem parar para fugir do raio, que também cura ele."]
   },
   celestialscion: {
+    spawn: "Surge quando o Enlightened W.A.R.B.O.T. é destruído.",
     fight: { bsword: 2, bhelm: 2, barmor: 2, pierogi: 15 }, help: { cane: 1 },
     tips: ["Na Supernova, esconda-se atrás de uma das 3 pernas do W.A.R.B.O.T.", "Não deixe os campos de luz do golpe dele cobrirem as três pernas."]
   },
   blightedbatilisk: {
-    summon: { possessedatrium: 1, fossil: 8 }, fight: { bsword: 1, vcowl: 1, vrobe: 1, pierogi: 6 }, help: { kingsstaff: 1, lantern: 1 },
+    spawn: "Leve o Fuelweaver amigável até o Hound Batilisk.",
+    summon: [
+      ["Começar o Atrium Ritual (uma vez)", { shadowrift: 1, keystone: 1, ancientkey: 1 }],
+      ["Corromper o boss", { possessedatrium: 1, fossil: 8, thurible: 1 }]
+    ],
+    fight: { bsword: 1, vcowl: 1, vrobe: 1, pierogi: 6 }, help: { kingsstaff: 1, lantern: 1 },
     tips: ["Abaixo de metade da vida ele se divide em dois.", "Com um King's Staff corrompido você não precisa do Fuelweaver amigável."]
   },
   blightedrockmaster: {
-    summon: { possessedatrium: 1, fossil: 8 }, fight: { bsword: 1, vcowl: 1, vrobe: 1, pierogi: 8 }, help: { kingsstaff: 1, lantern: 1 },
+    spawn: "Leve o Fuelweaver amigável até o Rock Master, nas Rocky Plains.",
+    summon: [
+      ["Começar o Atrium Ritual (uma vez)", { shadowrift: 1, keystone: 1, ancientkey: 1 }],
+      ["Corromper o boss", { possessedatrium: 1, fossil: 8, thurible: 1 }]
+    ],
+    fight: { bsword: 1, vcowl: 1, vrobe: 1, pierogi: 8 }, help: { kingsstaff: 1, lantern: 1 },
     tips: ["O golpe dele é comprido e estreito: desvie para o lado, não para trás.", "As investidas vêm em dupla. Abaixo de metade da vida, vêm até 5 seguidas."]
   },
   blightedworm: {
-    summon: { possessedatrium: 1, fossil: 8 }, fight: { bsword: 1, vcowl: 1, vrobe: 1, pierogi: 10 }, help: { kingsstaff: 1, lantern: 1 },
+    spawn: "Leve o Fuelweaver amigável até o Great Depths Worm.",
+    summon: [
+      ["Começar o Atrium Ritual (uma vez)", { shadowrift: 1, keystone: 1, ancientkey: 1 }],
+      ["Corromper o boss", { possessedatrium: 1, fossil: 8, thurible: 1 }]
+    ],
+    fight: { bsword: 1, vcowl: 1, vrobe: 1, pierogi: 10 }, help: { kingsstaff: 1, lantern: 1 },
     tips: ["Jogue itens na frente dele para ele parar e comer.", "Se ele engolir você, saem 3 Dread Mites."]
   },
   shroudedqueen: {
-    summon: { dreadstone: 5, keystone: 1, ancientkey: 1, larynx: 1, claw: 1, guts: 1 }, fight: { bsword: 2, vcowl: 2, vrobe: 2, pierogi: 20 }, help: { cane: 1 },
+    spawn: "Ponha os 3 itens Blighted nos círculos do Ancient Gateway.",
+    summon: [
+      ["Começar o Atrium Ritual (uma vez)", { shadowrift: 1, keystone: 1, ancientkey: 1 }],
+      ["Colocar nos 3 círculos", { larynx: 1, claw: 1, guts: 1 }]
+    ],
+    fight: { bsword: 2, vcowl: 2, vrobe: 2, pierogi: 20 }, help: { cane: 1 },
     tips: ["O golpe dela lança 3 sombras para a frente: fique ao lado, não de frente.", "Nada de projéteis nas fases em que ela ergue os braços: eles viram Swarming Horrors."]
   },
   umbral: {
+    spawn: "Surge logo depois da Shrouded Queen.",
     fight: { bsword: 2, vcowl: 2, vrobe: 2, pierogi: 20 }, help: { cane: 1 },
     tips: ["Ela vem logo depois da Shrouded Queen: guarde cura e armadura.", "Use os segundos em que ela ainda é uma poça para se curar."]
   }

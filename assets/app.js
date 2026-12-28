@@ -33,6 +33,13 @@
   window.BOSSES.forEach(function (b) { BY_ID[b.id] = b; });
   var PROG = {};
   var FIGHTS = window.FIGHTS, GEAR = window.GEAR;
+  // summon em etapas ([título, itens]) vira um objeto só, e as etapas ficam em f.stages
+  Object.keys(FIGHTS).forEach(function (id) {
+    var f = FIGHTS[id];
+    if (!Array.isArray(f.summon)) { f.summon = f.summon || {}; return; }
+    f.stages = f.summon;
+    f.summon = Object.assign.apply(null, [{}].concat(f.stages.map(function (s) { return s[1]; })));
+  });
   // Itens das missões da Pearl entram na mesma mochila dos bosses
   var P = window.PEARL, QUEST_BY_ID = {};
   function questItem(icon) { return icon === "winch" ? "pinchinwinch" : icon; }
@@ -439,12 +446,11 @@
     save(); renderAll();
   }
   function itemName(id) { return (GEAR[id] || window.ITEMS[id] || { name: id }).name; }
+  function isState(id) { return !!(window.ITEMS[id] || {}).state; }
   function itemImg(id) {
     var src = window.ITEMS[id] ? "items/" + id : (GEAR[id] && GEAR[id].img) || "gear/" + id;
     return '<img src="assets/img/' + src + '.webp" alt="" width="64" height="64">';
   }
-  // Tudo que é obrigatório para o boss: invocar + lutar
-  function needs(id) { return Object.assign({}, FIGHTS[id].summon, FIGHTS[id].fight); }
   function missing(need) { return Object.keys(need).filter(function (i) { return have(i) < need[i]; }); }
   function lacks(n) { return n === 1 ? "Falta 1" : "Faltam " + n; }
   /* ================= Inventário de cada objetivo =================
@@ -490,11 +496,12 @@
   function status(b) {
     if (peek(b.id).defeated) return "derrotado";
     if (missingPrereqs(b).length) return "bloqueado";
-    return missing(needs(b.id)).length ? "faltam" : "pronto";
+    return missing(FIGHTS[b.id].summon).length ? "faltam" : "pronto";
   }
+  // Conta só o que falta para o boss aparecer
   function statusHtml(b) {
-    var st = status(b);
-    var text = { derrotado: "Derrotado", bloqueado: "Bloqueado", pronto: "Pronto" }[st] || lacks(missing(needs(b.id)).length);
+    var st = status(b), need = FIGHTS[b.id].summon;
+    var text = { derrotado: "Derrotado", bloqueado: "Bloqueado", pronto: Object.keys(need).length ? "Pronto" : "Sem item" }[st] || lacks(missing(need).length);
     return '<em class="st-' + st + '">' + text + "</em>";
   }
   function seasonOf(b) { return PROG[b.id] ? PROG[b.id].season : ""; }
@@ -526,8 +533,8 @@
   function plural(list) { return list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " e " + list[list.length - 1]; }
   function namesOf(ids) { return ids.map(function (id) { return BY_ID[id] ? BY_ID[id].name : id; }); }
   function haystack(b) {
-    var f = FIGHTS[b.id], items = Object.keys(Object.assign({}, f.summon, f.fight, f.help)).map(itemName);
-    return norm([b.name, items.join(" "), b.where, b.when, b.summary, f.tips.join(" "), b.requirements.join(" "),
+    var f = FIGHTS[b.id], items = Object.keys(Object.assign({}, f.summon, f.fight, f.help, f.bonus && f.bonus[1])).map(itemName);
+    return norm([b.name, f.spawn, items.join(" "), b.where, b.when, b.summary, f.tips.join(" "), (f.plan || []).join(" "), b.requirements.join(" "),
       b.steps.join(" "), b.drops.join(" "), catLabel(b.category), peek(b.id).notes].join(" "));
   }
 
@@ -610,16 +617,16 @@
   /* ================= Quadros de item ================= */
   function slot(id, n) {
     var h = Math.min(have(id), n), ok = h >= n;
-    return '<span class="s ' + (ok ? "ok" : "no") + '">' + itemImg(id) + (n > 1 || !ok ? "<u>" + h + "/" + n + "</u>" : "") + "</span>";
+    return '<span class="s ' + (ok ? "ok" : "no") + '" title="' + esc(itemName(id)) + '">' + itemImg(id) + (n > 1 || !(ok || isState(id)) ? "<u>" + h + "/" + n + "</u>" : "") + "</span>";
   }
-  function slotBtn(id, n) {
+  function slotBtn(id, n, sel) {
     var ok = have(id) >= n;
-    return '<button class="sn' + (ui.item === id ? " sel" : "") + '" data-item="' + id + '" aria-pressed="' + (ui.item === id) +
-      '" aria-label="' + esc(itemName(id)) + ", " + (ok ? "completo" : "tem " + have(id) + " de " + n) + '">' + slot(id, n) + "<b>" + esc(itemName(id)) + "</b></button>";
+    return '<button class="sn' + (sel === id ? " sel" : "") + '" data-item="' + id + '" aria-pressed="' + (sel === id) +
+      '" aria-label="' + esc(itemName(id)) + ", " + (ok ? (isState(id) ? "feito" : "completo") : isState(id) ? "ainda não" : "tem " + have(id) + " de " + n) + '">' + slot(id, n) + "<b>" + esc(itemName(id)) + "</b></button>";
   }
-  function group(title, need) {
+  function group(title, need, sel) {
     var ids = Object.keys(need || {});
-    return ids.length ? "<section>" + (title ? "<h3>" + title + "</h3>" : "") + "<div>" + ids.map(function (i) { return slotBtn(i, need[i]); }).join("") + "</div></section>" : "";
+    return ids.length ? "<section>" + (title ? "<h3>" + title + "</h3>" : "") + "<div>" + ids.map(function (i) { return slotBtn(i, need[i], sel); }).join("") + "</div></section>" : "";
   }
   // Como conseguir o que falta de um item
   function howHtml(id, left) {
@@ -635,38 +642,61 @@
     return text ? "<span>" + esc(text) + "</span>" : "";
   }
   // Linha do item escolhido: contador e como conseguir
-  function itemRow(all, extra) {
-    var id = ui.item, n = all[id], h = have(id), left = Math.max(0, n - h);
-    return '<div class="rc"><div class="cnt"><b>' + esc(itemName(id)) + "</b>" +
-      '<button class="bt sq" data-add="-1" aria-label="Tirar 1 da mochila"' + (h ? "" : " disabled") + ">−</button>" +
-      '<output aria-live="polite">' + h + " de " + n + "</output>" +
-      '<button class="bt sq" data-add="1" aria-label="Pôr mais 1 na mochila">+</button>' +
-      '<button class="bt" data-full="' + n + '"' + (left ? "" : " disabled") + ">Tenho tudo</button></div>" +
-      '<div class="how">' + howHtml(id, left) + "</div>" + (extra ? extra(id) : "") + "</div>";
+  function listHtml(steps) {
+    return '<ol class="steps">' + steps.map(function (s, i) { return "<li><b>" + (i + 1) + "</b><span>" + esc(s) + "</span></li>"; }).join("") + "</ol>";
   }
-  // groups: [título, itens] de cada parte do quadro. opt: { title, note, extra(id) }
+  // Passo a passo do item escolhido; fecha sozinho quando ele já está na mochila
+  function guideHtml(id, left) {
+    var g = window.GUIDES[id], f = g && g.boss && FIGHTS[g.boss];
+    if (!g) return "";
+    return '<details class="guia"' + (left ? " open" : "") + "><summary>" + (isState(id) ? "Como ativar" : "Como conseguir") + "</summary>" + listHtml(g.steps) +
+      (g.bring ? '<div class="how"><span>Gasta:</span>' + Object.keys(g.bring).map(function (i) {
+        return '<span class="mat">' + itemImg(i) + g.bring[i] + " " + esc(itemName(i)) + "</span>";
+      }).join("") + "</div>" : "") +
+      (f ? '<h4>Como matar: <a href="#' + g.boss + '">' + esc(BY_ID[g.boss].name) + "</a></h4>" + listHtml(f.plan || f.tips) : "") + "</details>";
+  }
+  function itemRow(id, all, extra) {
+    var n = all[id], h = have(id), left = Math.max(0, n - h);
+    if (isState(id)) return '<div class="rc"><div class="cnt"><b>' + esc(itemName(id)) + '</b><button class="bt" data-of="' + id + '" ' +
+      (h ? 'data-add="-1">Desmarcar' : 'data-full="1">Já ativei') + "</button></div>" + guideHtml(id, left) + "</div>";
+    return '<div class="rc"><div class="cnt"><b>' + esc(itemName(id)) + "</b>" +
+      '<button class="bt sq" data-add="-1" data-of="' + id + '" aria-label="Tirar 1 da mochila"' + (h ? "" : " disabled") + ">−</button>" +
+      '<output aria-live="polite">' + h + " de " + n + "</output>" +
+      '<button class="bt sq" data-add="1" data-of="' + id + '" aria-label="Pôr mais 1 na mochila">+</button>' +
+      '<button class="bt" data-full="' + n + '" data-of="' + id + '"' + (left ? "" : " disabled") + ">Tenho tudo</button></div>" +
+      '<div class="how">' + howHtml(id, left) + "</div>" + (extra ? extra(id) : "") + guideHtml(id, left) + "</div>";
+  }
+  // groups: [título, itens] de cada parte do quadro. opt: { title, note, tips, stages, extra(id) }
   function bagHtml(need, groups, help, opt) {
     opt = opt || {};
     var all = Object.assign({}, need, help), miss = missing(need);
-    if (!all[ui.item]) ui.item = miss[0] || Object.keys(all)[0];
-    var text = miss.slice(0, 5).map(function (i) { return (need[i] - have(i)) + " " + itemName(i); });
+    var sel = all[ui.item] ? ui.item : miss[0] || Object.keys(all)[0];
+    var text = miss.slice(0, 5).map(function (i) { return (isState(i) ? "" : need[i] - have(i) + " ") + itemName(i); });
     if (miss.length > 5) text.push("mais " + (miss.length - 5));
     return '<section class="pp tape bag"><h2>' + (opt.title || "Leve na mochila") + "</h2>" +
-      (miss.length ? '<p class="miss">' + (miss.length === 1 && need[miss[0]] - have(miss[0]) === 1 ? "Falta " : "Faltam ") + esc(plural(text)) + "</p>"
+      (miss.length ? '<p class="miss">' + (miss.length === 1 && !isState(miss[0]) && need[miss[0]] - have(miss[0]) === 1 ? "Falta " : "Faltam ") + esc(plural(text)) + "</p>"
         : '<p class="miss ok-text">Tudo na mochila, pode ir.</p>') +
-      '<div class="gs">' + groups.map(function (g) { return group(g[0], g[1]); }).join("") + "</div>" + itemRow(all, opt.extra) + (opt.note ? '<p class="who">' + opt.note + "</p>" : "") + "</section>";
+      (opt.tips ? '<div class="tips">' + opt.tips.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>" : "") +
+      (Object.keys(all).some(function (i) { return window.GUIDES[i]; }) ? '<p class="who">Toque em um item para ver como conseguir</p>' : "") +
+      '<div class="gs' + (opt.stages ? " etapas" : "") + '">' + groups.map(function (g) { return group(g[0], g[1], sel); }).join("") + "</div>" + itemRow(sel, all, opt.extra) + (opt.note ? '<p class="who">' + opt.note + "</p>" : "") + "</section>";
+  }
+
+  // Quadro do que é preciso para o boss aparecer, separado por etapa quando são muitas
+  function summonHtml(b) {
+    var f = FIGHTS[b.id], groups = (f.stages || [["", f.summon]]).concat(f.bonus ? [f.bonus] : []);
+    if (!Object.keys(f.summon).length) return "";
+    return bagHtml(f.summon, groups, f.bonus && f.bonus[1], { title: "Para invocar", stages: groups.length > 1 || groups[0][0] });
   }
 
   /* ================= Tela inicial ================= */
   function cardHtml(b, hot) {
-    var f = FIGHTS[b.id], dead = peek(b.id).defeated, lock = missingPrereqs(b);
-    function slots(o) { return Object.keys(o || {}).map(function (i) { return slot(i, o[i]); }).join(""); }
+    var f = FIGHTS[b.id], dead = peek(b.id).defeated, lock = missingPrereqs(b), ids = Object.keys(f.summon), few = ids.length < 4;
     return '<article class="pp card' + (hot ? " hot" : "") + (dead ? " dead" : "") + '">' + face(b) +
       '<h2><a href="#' + b.id + '">' + esc(b.name) + "</a></h2>" + statusHtml(b) +
       '<label class="tick" title="Marcar como derrotado"><input type="checkbox" data-defeat="' + b.id + '"' + (dead ? " checked" : "") +
         ' aria-label="' + esc(b.name) + ' derrotado"><span class="box"></span></label>' +
-      '<div class="its">' + (lock.length && !dead ? "<p>Derrote antes: " + esc(plural(namesOf(lock))) + "</p>"
-        : slots(f.summon) + (f.summon ? "<hr>" : "") + slots(f.fight)) + "</div></article>";
+      '<p class="spawn">' + esc(f.spawn) + (lock.length && !dead ? ' <span class="pre">Antes: ' + esc(plural(namesOf(lock))) + "</span>" : "") + "</p>" +
+      '<div class="its">' + ids.map(function (i) { return few ? '<span class="it">' + slot(i, f.summon[i]) + esc(itemName(i)) + "</span>" : slot(i, f.summon[i]); }).join("") + "</div></article>";
   }
   function cards(list, hot) {
     return '<div class="gr">' + list.map(function (b) { return cardHtml(b, hot && hot(b)); }).join("") + "</div>";
@@ -726,34 +756,35 @@
   function bossHtml(b) {
     var f = FIGHTS[b.id], p = peek(b.id), pre = PROG[b.id].prereqs;
     var goal = goalsOf().indexOf(b.id) >= 0, full = !goal && goalsOf().length >= MAX_GOALS;
-    var hp = (b.hp.match(/^[\d.]+(?: \/ [\d.]+)*(?: cada| \+ [\d.]+ \+ [\d.]+)?/) || [b.hp])[0];
+    var hp = (b.hp.match(/^[\d.]+(?: \/ [\d.]+)*(?: cada| a [\d.]+| \+ [\d.]+ \+ [\d.]+)?/) || [b.hp])[0];
     var tier = window.TIERS.find(function (t) { return t.id === tierOf(b); });
 
     return '<div class="bd"><div class="sheet">' +
       '<div class="t"><div class="photo">' + face(b) + '</div><div class="pp gray inf">' +
         "<h2>" + esc(b.name) + '</h2><p class="hp" title="Vida: ' + esc(b.hp) + '"><img src="assets/img/ui/vida.webp" alt="Vida" width="62" height="62"><span>' + esc(hp || b.hp) + "</span></p>" +
-        '<div class="tips">' + f.tips.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>" +
+        '<p class="spawn">' + esc(f.spawn) + "</p>" +
         '<div class="act"><button class="bt" data-defeat="' + b.id + '" aria-pressed="' + p.defeated + '">' + (p.defeated ? "Derrotado" : "Derrotei") + "</button>" +
           (p.defeated ? '<span class="kills"><button class="bt sq" data-kill="-1" aria-label="Tirar uma vitória">−</button><output>' + p.kills + (p.kills === 1 ? " vitória" : " vitórias") +
             '</output><button class="bt sq" data-kill="1" aria-label="Somar uma vitória">+</button></span>' : "") +
           '<button class="bt" data-goal="' + b.id + '"' + (full ? ' disabled title="Você já tem ' + MAX_GOALS + ' objetivos"' : "") + ">" +
             (goal ? "Tirar dos objetivos" : "Pôr nos objetivos") + "</button></div>" +
-        "<small>" + esc(b.where) + "</small></div></div>" +
+        "<small>" + esc(b.where) + " · " + esc(b.when) + "</small></div></div>" +
 
       lockHtml(b) +
 
-      bagHtml(needs(b.id), [["Invocar", f.summon], ["Lutar", f.fight], ["Ajuda", f.help]], f.help, { note: "Quantidades sugeridas para 1 jogador" }) +
+      summonHtml(b) + stepsHtml(b) +
 
-      stepsHtml(b) +
+      '<section class="pp gray req">' + reqsHtml(b) + (b.tip ? '<p class="tip">' + esc(b.tip) + "</p>" : "") + "</section>" +
 
-      '<div class="two"><section class="pp gray">' + reqsHtml(b) +
-        (b.tip ? '<p class="tip">' + esc(b.tip) + "</p>" : "") + "</section>" +
-      '<section class="pp gray"><h3>Recompensas</h3><ul class="drops">' + b.drops.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" +
-        '<dl><dt>Quando</dt><dd>' + esc(b.when) + "</dd><dt>Reaparece</dt><dd>" + esc(b.respawn) + "</dd>" +
-        (pre.length ? "<dt>Depois de</dt><dd>" + pre.map(function (id) { return '<a href="#' + id + '">' + esc(BY_ID[id].name) + "</a>"; }).join(", ") + "</dd>" : "") + "</dl></section></div>" +
+      bagHtml(f.fight, [["Levar", f.fight], ["Ajuda", f.help]], f.help, { title: "Para lutar", tips: f.plan ? null : f.tips, note: "Quantidades sugeridas para 1 jogador" }) +
+      (f.plan ? '<section class="pp strip ps plan"><h3>Como matar</h3>' + listHtml(f.plan) + "</section>" : "") +
+
+      '<div class="two"><section class="pp gray"><h3>Recompensas</h3><ul class="drops">' + b.drops.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" +
+        '<dl><dt>Reaparece</dt><dd>' + esc(b.respawn) + "</dd>" +
+        (pre.length ? "<dt>Depois de</dt><dd>" + pre.map(function (id) { return '<a href="#' + id + '">' + esc(BY_ID[id].name) + "</a>"; }).join(", ") + "</dd>" : "") + "</dl></section>" +
 
       '<section class="pp notes"><h3><label for="notes">Anotações</label></h3><textarea id="notes" data-notes="' + b.id + '" rows="2" placeholder="Ex.: Loot Stash ao norte do pântano">' + esc(p.notes || "") + "</textarea>" +
-        '<button class="bt" data-act="clear-boss">Desmarcar passos</button></section></div>' +
+        '<button class="bt" data-act="clear-boss">Desmarcar passos</button></section></div></div>' +
 
       '<nav class="li" aria-label="' + esc(tier.label) + '"><h2>' + esc(tier.label) + "</h2>" + inTier(tier.id).map(function (x) {
         return '<a href="#' + x.id + '"' + (x === b ? ' aria-current="page"' : "") + ">" + '<span class="s">' + face(x) + "</span><span>" + esc(x.name) + "</span>" + statusHtml(x) + "</a>";
@@ -768,7 +799,7 @@
   }
   function goalStatus(id) {
     if (peek(id).defeated) return '<em class="st-derrotado">Derrotado</em>';
-    var n = missing(FIGHTS[id].summon || {}).length + missing(planned(id)).length;
+    var n = missing(FIGHTS[id].summon).length + missing(planned(id)).length;
     return n ? '<em class="st-faltam">' + lacks(n) + "</em>" : Object.keys(invOf(id)).length ? '<em class="st-pronto">Pronto</em>' : '<em>Sem itens</em>';
   }
 
@@ -867,7 +898,7 @@
   }
 
   function goalsHtml() {
-    var goals = goalsOf(), id = currentGoal(), b = id && BY_ID[id], sum = b && FIGHTS[id].summon;
+    var goals = goalsOf(), id = currentGoal(), b = id && BY_ID[id], sum = b && summonHtml(b);
     var picker = goals.length >= MAX_GOALS ? "" : '<select id="goal-pick" aria-label="Adicionar objetivo"><option value="">Escolher um boss</option>' +
       window.TIERS.map(function (t) {
         return '<optgroup label="' + esc(t.label) + '">' + inTier(t.id).filter(function (b) { return goals.indexOf(b.id) < 0 && !peek(b.id).defeated; }).map(function (b) {
@@ -882,7 +913,7 @@
       '<div class="act"><a class="bt light" href="#' + id + '">Ver ficha completa</a><button class="bt light" data-defeat="' + id + '">' + (peek(id).defeated ? "Desmarcar derrotado" : "Derrotei") + "</button>" +
         '<button class="bt light" data-goal="' + id + '">Tirar dos objetivos</button></div>' +
       lockHtml(b) +
-      '<div class="two' + (sum ? "" : " one") + '">' + (sum ? bagHtml(sum, [["", sum]], null, { title: "Para invocar" }) : "") +
+      '<div class="two' + (sum ? "" : " one") + '">' + sum +
         '<section class="pp gray">' + reqsHtml(b) + "<dl><dt>Onde</dt><dd>" + esc(b.where) + "</dd><dt>Quando</dt><dd>" + esc(b.when) + "</dd></dl></section></div>" +
       stepsHtml(b) + invHtml(b) + "</div>";
   }
@@ -890,8 +921,9 @@
   /* ================= Render geral ================= */
   function renderView() {
     // guarda o foco do teclado, porque a tela é redesenhada a cada clique
-    var el = document.activeElement, sel = null;
+    var el = document.activeElement, sel = null, bag = -1;
     if (el && viewEl.contains(el)) {
+      bag = Array.prototype.indexOf.call(viewEl.querySelectorAll(".bag"), el.closest(".bag"));
       ["item", "add", "full", "defeat", "goal", "kill", "check", "season", "showGoal", "slot", "group", "put", "plan", "own", "pick", "quest", "openQuest", "alt"].some(function (k) {
         if (el.dataset[k] === undefined) return false;
         sel = k === "full" ? "[data-full]" : "[data-" + k.replace(/[A-Z]/g, "-$&").toLowerCase() + '="' + el.dataset[k] + '"]';
@@ -905,7 +937,7 @@
     placeIsland();
     opts = viewEl.querySelector(".opts");
     if (scrolled && opts && opts.getAttribute("aria-label") === scrolled[0]) opts.lastChild.scrollTop = scrolled[1];
-    var back = sel && viewEl.querySelector(sel);
+    var back = sel && (viewEl.querySelectorAll(".bag")[bag] || viewEl).querySelector(sel);
     if (back) back.focus({ preventScroll: true });
   }
   function renderAll() {
@@ -1196,10 +1228,10 @@
     if (!t) return;
     var d = t.dataset;
     if (d.item) { ui.item = d.item; renderView(); }
-    else if (d.add) setHave(ui.item, have(ui.item) + parseInt(d.add, 10));
+    else if (d.add) { ui.item = d.of; setHave(d.of, have(d.of) + parseInt(d.add, 10)); }
     else if (d.full) {
       // completa o item e já mostra o próximo que falta
-      var id = ui.item;
+      var id = d.of;
       ui.item = null;
       setHave(id, Math.max(have(id), parseInt(d.full, 10)));
     }
