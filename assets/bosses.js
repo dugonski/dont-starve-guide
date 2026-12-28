@@ -457,7 +457,7 @@ window.BOSSES = [
     name: "Shadow Pieces",
     category: "shadow",
     icon: "newmoon",
-    hp: "Nível 3: 7.500 a 10.000",
+    hp: "7.500 a 10.000 (nível 3)",
     where: "Superfície – Marble Sculptures ou Chess Pieces",
     when: "Lua Nova",
     summary: "Shadow Knight, Shadow Bishop e Shadow Rook: peças de xadrez possuídas pelas sombras, que ficam mais fortes quando uma delas morre.",
@@ -468,7 +468,7 @@ window.BOSSES = [
       "Um Pickaxe (esculturas) ou um Hammer (Chess Pieces)"
     ],
     steps: [
-      "Conserte as Marble Sculptures com a Suspicious Marble espalhada por perto.",
+      "Tire a camada de mármore das Marble Sculptures com o Pickaxe e conserte cada uma com a sua Suspicious Marble.",
       "Na Lua Nova, minere a escultura (ou martele a Chess Piece) que estiver tremendo.",
       "A Shadow Piece correspondente sai. Esculturas e peças a até 15 unidades também quebram e liberam as suas.",
       "Quando uma peça morre, as outras próximas sobem de nível. No nível 3 elas soltam o Shadow Atrium."
@@ -543,7 +543,7 @@ window.BOSSES = [
     steps: [
       "Comece o Atrium Ritual para receber o Possessed Shadow Atrium.",
       "Nas Caves, use o Possessed Shadow Atrium em um Odd Skeleton montado para chamar o Ancient Fuelweaver amigável.",
-      "Leve o Fuelweaver (ou use um King's Staff corrompido) até o Hound Batilisk para corrompê-lo."
+      "Com o Shadow Thurible na mão, leve o Fuelweaver até o Hound Batilisk para corrompê-lo. Um King's Staff corrompido faz o mesmo sozinho."
     ],
     respawn: "A Big Bat Cave cria um novo Hound Batilisk em 10 dias",
     drops: ["Blighted Larynx (item do ritual)", "Sketch da figura"],
@@ -566,7 +566,7 @@ window.BOSSES = [
     ],
     steps: [
       "Encontre o Rock Master nas Rocky Plains (só existe um por vez).",
-      "Traga o Ancient Fuelweaver amigável para perto dele, ou use um King's Staff corrompido.",
+      "Com o Shadow Thurible na mão, traga o Ancient Fuelweaver amigável para perto dele, ou use um King's Staff corrompido.",
       "Ele vira o Blighted Rock Master."
     ],
     respawn: "Um novo Rock Master surge em 10–20 dias",
@@ -589,7 +589,7 @@ window.BOSSES = [
     ],
     steps: [
       "Espere um Cave Worm Attack: depois do ritual, ele sempre vem como Great Depths Worm.",
-      "Corrompa o Great Depths Worm com o Ancient Fuelweaver amigável ou com o King's Staff corrompido.",
+      "Corrompa o Great Depths Worm com o Ancient Fuelweaver amigável, guiado pelo Shadow Thurible, ou com o King's Staff corrompido.",
       "Ele vira o Blighted Great Depths Worm."
     ],
     respawn: "O Great Depths Worm continua aparecendo até um Blighted ser derrotado",
@@ -605,9 +605,9 @@ window.BOSSES = [
     where: "Caves – arena do ritual, a partir do Ancient Gateway",
     when: "Com a Shadow Rift ativa",
     summary: "Charlie fundida às sombras. É o desfecho da história do Atrium.",
-    items: ["dreadstone", "keystone", "ancientkey", "possessedatrium", "larynx", "claw", "guts"],
+    items: ["shadowrift", "keystone", "ancientkey", "possessedatrium", "larynx", "claw", "guts"],
     requirements: [
-      "Ter derrotado o Ancient Fuelweaver e aberto a Shadow Rift (5 Dreadstones para a Beckoning Hand)",
+      "Shadow Rifts ativas",
       "A Keystone, que fica no Reliquary da Key Room",
       "A Ancient Key",
       "Os 3 itens do ritual: Blighted Larynx, Blighted Claw e Blighted Guts"
@@ -761,7 +761,7 @@ window.BOSSES = [
     summary: "A carcaça de um Deerclops possuída por um Incursive Gestalt e coberta de cristais.",
     items: [],
     requirements: [
-      "Uma Lunar Rift ativa no mundo. A primeira abre 5 dias depois de entregar o Enlightened Shard",
+      "Uma Lunar Rift aberta na hora em que ele morrer",
       "Derrotar um Deerclops"
     ],
     steps: [
@@ -784,7 +784,7 @@ window.BOSSES = [
     summary: "A carcaça de um Bearger reanimada por um Incursive Gestalt e blindada de cristal.",
     items: [],
     requirements: [
-      "Uma Lunar Rift ativa no mundo. A primeira abre 5 dias depois de entregar o Enlightened Shard",
+      "Uma Lunar Rift aberta na hora em que ele morrer",
       "Derrotar um Bearger"
     ],
     steps: [
@@ -807,7 +807,7 @@ window.BOSSES = [
     summary: "A carcaça de um Varg (ou Gingerbread Varg) reanimada por um Incursive Gestalt, cuspindo chamas frias.",
     items: [],
     requirements: [
-      "Uma Lunar Rift ativa no mundo. A primeira abre 5 dias depois de entregar o Enlightened Shard",
+      "Uma Lunar Rift aberta na hora em que ele morrer",
       "Derrotar um Varg"
     ],
     steps: [

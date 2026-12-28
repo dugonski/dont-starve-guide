@@ -446,6 +446,7 @@
     save(); renderAll();
   }
   function itemName(id) { return (GEAR[id] || window.ITEMS[id] || { name: id }).name; }
+  function isState(id) { return !!(window.ITEMS[id] || {}).state; }
   function itemImg(id) {
     var src = window.ITEMS[id] ? "items/" + id : (GEAR[id] && GEAR[id].img) || "gear/" + id;
     return '<img src="assets/img/' + src + '.webp" alt="" width="64" height="64">';
@@ -533,7 +534,7 @@
   function namesOf(ids) { return ids.map(function (id) { return BY_ID[id] ? BY_ID[id].name : id; }); }
   function haystack(b) {
     var f = FIGHTS[b.id], items = Object.keys(Object.assign({}, f.summon, f.fight, f.help, f.bonus && f.bonus[1])).map(itemName);
-    return norm([b.name, f.spawn, items.join(" "), b.where, b.when, b.summary, f.tips.join(" "), b.requirements.join(" "),
+    return norm([b.name, f.spawn, items.join(" "), b.where, b.when, b.summary, f.tips.join(" "), (f.plan || []).join(" "), b.requirements.join(" "),
       b.steps.join(" "), b.drops.join(" "), catLabel(b.category), peek(b.id).notes].join(" "));
   }
 
@@ -616,12 +617,12 @@
   /* ================= Quadros de item ================= */
   function slot(id, n) {
     var h = Math.min(have(id), n), ok = h >= n;
-    return '<span class="s ' + (ok ? "ok" : "no") + '" title="' + esc(itemName(id)) + '">' + itemImg(id) + (n > 1 || !ok ? "<u>" + h + "/" + n + "</u>" : "") + "</span>";
+    return '<span class="s ' + (ok ? "ok" : "no") + '" title="' + esc(itemName(id)) + '">' + itemImg(id) + (n > 1 || !(ok || isState(id)) ? "<u>" + h + "/" + n + "</u>" : "") + "</span>";
   }
   function slotBtn(id, n, sel) {
     var ok = have(id) >= n;
     return '<button class="sn' + (sel === id ? " sel" : "") + '" data-item="' + id + '" aria-pressed="' + (sel === id) +
-      '" aria-label="' + esc(itemName(id)) + ", " + (ok ? "completo" : "tem " + have(id) + " de " + n) + '">' + slot(id, n) + "<b>" + esc(itemName(id)) + "</b></button>";
+      '" aria-label="' + esc(itemName(id)) + ", " + (ok ? (isState(id) ? "feito" : "completo") : isState(id) ? "ainda não" : "tem " + have(id) + " de " + n) + '">' + slot(id, n) + "<b>" + esc(itemName(id)) + "</b></button>";
   }
   function group(title, need, sel) {
     var ids = Object.keys(need || {});
@@ -641,26 +642,42 @@
     return text ? "<span>" + esc(text) + "</span>" : "";
   }
   // Linha do item escolhido: contador e como conseguir
+  function listHtml(steps) {
+    return '<ol class="steps">' + steps.map(function (s, i) { return "<li><b>" + (i + 1) + "</b><span>" + esc(s) + "</span></li>"; }).join("") + "</ol>";
+  }
+  // Passo a passo do item escolhido; fecha sozinho quando ele já está na mochila
+  function guideHtml(id, left) {
+    var g = window.GUIDES[id], f = g && g.boss && FIGHTS[g.boss];
+    if (!g) return "";
+    return '<details class="guia"' + (left ? " open" : "") + "><summary>" + (isState(id) ? "Como ativar" : "Como conseguir") + "</summary>" + listHtml(g.steps) +
+      (g.bring ? '<div class="how"><span>Gasta:</span>' + Object.keys(g.bring).map(function (i) {
+        return '<span class="mat">' + itemImg(i) + g.bring[i] + " " + esc(itemName(i)) + "</span>";
+      }).join("") + "</div>" : "") +
+      (f ? '<h4>Como matar: <a href="#' + g.boss + '">' + esc(BY_ID[g.boss].name) + "</a></h4>" + listHtml(f.plan || f.tips) : "") + "</details>";
+  }
   function itemRow(id, all, extra) {
     var n = all[id], h = have(id), left = Math.max(0, n - h);
+    if (isState(id)) return '<div class="rc"><div class="cnt"><b>' + esc(itemName(id)) + '</b><button class="bt" data-of="' + id + '" ' +
+      (h ? 'data-add="-1">Desmarcar' : 'data-full="1">Já ativei') + "</button></div>" + guideHtml(id, left) + "</div>";
     return '<div class="rc"><div class="cnt"><b>' + esc(itemName(id)) + "</b>" +
       '<button class="bt sq" data-add="-1" data-of="' + id + '" aria-label="Tirar 1 da mochila"' + (h ? "" : " disabled") + ">−</button>" +
       '<output aria-live="polite">' + h + " de " + n + "</output>" +
       '<button class="bt sq" data-add="1" data-of="' + id + '" aria-label="Pôr mais 1 na mochila">+</button>' +
       '<button class="bt" data-full="' + n + '" data-of="' + id + '"' + (left ? "" : " disabled") + ">Tenho tudo</button></div>" +
-      '<div class="how">' + howHtml(id, left) + "</div>" + (extra ? extra(id) : "") + "</div>";
+      '<div class="how">' + howHtml(id, left) + "</div>" + (extra ? extra(id) : "") + guideHtml(id, left) + "</div>";
   }
   // groups: [título, itens] de cada parte do quadro. opt: { title, note, tips, stages, extra(id) }
   function bagHtml(need, groups, help, opt) {
     opt = opt || {};
     var all = Object.assign({}, need, help), miss = missing(need);
     var sel = all[ui.item] ? ui.item : miss[0] || Object.keys(all)[0];
-    var text = miss.slice(0, 5).map(function (i) { return (need[i] - have(i)) + " " + itemName(i); });
+    var text = miss.slice(0, 5).map(function (i) { return (isState(i) ? "" : need[i] - have(i) + " ") + itemName(i); });
     if (miss.length > 5) text.push("mais " + (miss.length - 5));
     return '<section class="pp tape bag"><h2>' + (opt.title || "Leve na mochila") + "</h2>" +
-      (miss.length ? '<p class="miss">' + (miss.length === 1 && need[miss[0]] - have(miss[0]) === 1 ? "Falta " : "Faltam ") + esc(plural(text)) + "</p>"
+      (miss.length ? '<p class="miss">' + (miss.length === 1 && !isState(miss[0]) && need[miss[0]] - have(miss[0]) === 1 ? "Falta " : "Faltam ") + esc(plural(text)) + "</p>"
         : '<p class="miss ok-text">Tudo na mochila, pode ir.</p>') +
       (opt.tips ? '<div class="tips">' + opt.tips.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>" : "") +
+      (Object.keys(all).some(function (i) { return window.GUIDES[i]; }) ? '<p class="who">Toque em um item para ver como conseguir</p>' : "") +
       '<div class="gs' + (opt.stages ? " etapas" : "") + '">' + groups.map(function (g) { return group(g[0], g[1], sel); }).join("") + "</div>" + itemRow(sel, all, opt.extra) + (opt.note ? '<p class="who">' + opt.note + "</p>" : "") + "</section>";
   }
 
@@ -739,7 +756,7 @@
   function bossHtml(b) {
     var f = FIGHTS[b.id], p = peek(b.id), pre = PROG[b.id].prereqs;
     var goal = goalsOf().indexOf(b.id) >= 0, full = !goal && goalsOf().length >= MAX_GOALS;
-    var hp = (b.hp.match(/^[\d.]+(?: \/ [\d.]+)*(?: cada| \+ [\d.]+ \+ [\d.]+)?/) || [b.hp])[0];
+    var hp = (b.hp.match(/^[\d.]+(?: \/ [\d.]+)*(?: cada| a [\d.]+| \+ [\d.]+ \+ [\d.]+)?/) || [b.hp])[0];
     var tier = window.TIERS.find(function (t) { return t.id === tierOf(b); });
 
     return '<div class="bd"><div class="sheet">' +
@@ -759,7 +776,8 @@
 
       '<section class="pp gray req">' + reqsHtml(b) + (b.tip ? '<p class="tip">' + esc(b.tip) + "</p>" : "") + "</section>" +
 
-      bagHtml(f.fight, [["Levar", f.fight], ["Ajuda", f.help]], f.help, { title: "Para lutar", tips: f.tips, note: "Quantidades sugeridas para 1 jogador" }) +
+      bagHtml(f.fight, [["Levar", f.fight], ["Ajuda", f.help]], f.help, { title: "Para lutar", tips: f.plan ? null : f.tips, note: "Quantidades sugeridas para 1 jogador" }) +
+      (f.plan ? '<section class="pp strip ps plan"><h3>Como matar</h3>' + listHtml(f.plan) + "</section>" : "") +
 
       '<div class="two"><section class="pp gray"><h3>Recompensas</h3><ul class="drops">' + b.drops.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" +
         '<dl><dt>Reaparece</dt><dd>' + esc(b.respawn) + "</dd>" +

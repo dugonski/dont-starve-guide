@@ -171,7 +171,7 @@ figure { margin: 0; }
 .inf { display: grid; grid-template-columns: auto 1fr; gap: 6px 28px; padding: 14px 26px 12px; align-content: center; }
 .inf h2 { font-size: clamp(46px, 5.4vw, 66px); line-height: .9; grid-column: 1 / 3; }
 .hp { display: flex; align-items: center; gap: 12px; max-width: 250px; font: 32px/1 DSNome; letter-spacing: .035em; }
-.inf .spawn { align-self: center; font-size: 24px; line-height: 1.12; }
+.inf .spawn { grid-column: 1 / -1; font-size: 24px; line-height: 1.12; }
 .tips { display: grid; gap: 6px; margin-bottom: 14px; line-height: 1.15; }
 .tips p { padding-left: 16px; text-indent: -16px; }
 .tips p::before { content: "– "; }
@@ -201,13 +201,20 @@ figure { margin: 0; }
 output { font: 21px DSNome; letter-spacing: .03em; min-width: 66px; text-align: center; }
 .how:empty { display: none; }
 .how { margin-top: 8px; gap: 2px 18px; font-size: 21px; line-height: 1.2; text-align: center; min-height: 38px; }
-.who { margin-top: 6px; font-size: 17px; text-align: center; color: #4a3a28; }
+.who { margin: 6px 0; font-size: 17px; text-align: center; color: #4a3a28; }
 .mat { display: inline-flex; align-items: center; gap: 5px; }
 .mat img { width: 36px; height: 36px; }
 
 .ps h3 { margin-bottom: 8px; }
 .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 16px; font-size: 18.5px; line-height: 1.1; }
-.steps label { display: grid; grid-template-columns: auto 1fr; gap: 9px; cursor: pointer; }
+.steps label, .steps li { display: grid; grid-template-columns: auto 1fr; gap: 9px; }
+.steps label { grid-column: 1 / 3; cursor: pointer; }
+.guia { margin-top: 14px; }
+.guia summary, .guia h4 { font: 24px/1.1 DSNome; letter-spacing: .035em; }
+.guia summary { cursor: pointer; }
+.guia h4 { margin: 18px 0 0; }
+.plan .steps, .guia .steps { grid-template-columns: 1fr; gap: 7px; margin-top: 8px; font-size: 20px; line-height: 1.15; }
+.guia .steps b { min-width: 14px; }
 .steps b { font: 25px/1 DSNome; color: var(--red); }
 .steps input:checked ~ span { text-decoration: line-through; opacity: .6; }
 .steps input:checked ~ b { opacity: .6; }

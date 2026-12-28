@@ -19,6 +19,7 @@
  *   fight  – arma, armadura e cura
  *   help   – ajuda bastante, mas não é obrigatório (não conta como "falta")
  *   tips   – o que saber durante a luta
+ *   plan   – como matar, em ordem (nas lutas que travam o endgame). Na ficha, entra no lugar das tips
  *
  * SLOTS: categorias do inventário dos objetivos, com os itens de cada uma e os 3 que formam o ícone dela.
  *
@@ -180,7 +181,16 @@ window.FIGHTS = {
   shadowpieces: {
     spawn: "Conserte as 3 Marble Sculptures e minere uma na Lua Nova.",
     summon: { suspiciousmarble: 3, pickaxe: 1 }, fight: { hambat: 1, helmet: 5, logsuit: 2, pierogi: 14 }, help: { cane: 1, lantern: 1, hammer: 1 },
-    tips: ["Cada peça que morre deixa as outras mais fortes. No nível 3 não dá para desviar sem bônus de velocidade.", "O Rook aparece atrás de você, e o Bishop vira um enxame em volta de você."]
+    tips: ["Cada peça que morre deixa as outras mais fortes. No nível 3 não dá para desviar sem bônus de velocidade.", "O Rook aparece atrás de você, e o Bishop vira um enxame em volta de você."],
+    plan: [
+      "Lute em um lugar aberto, com estrada por perto se der, e leve luz: é noite de Lua Nova.",
+      "Comece pelo Knight. No nível 1 ele tem 900 de vida; no 3 seria o mais rápido dos três, com 150 de dano a cada 2 segundos.",
+      "Depois o Bishop, já no nível 2 (2.500 de vida). Quando ele virar um enxame de morcegos, saia de dentro; bata quando ele se juntar de novo.",
+      "Deixe o Rook por último. No nível 3 ele tem 10.000 de vida e dá 165 de dano, mas só ataca a cada 5 segundos.",
+      "O Rook some e surge atrás de você. Ande assim que ele sumir e bata logo depois do golpe.",
+      "No nível 3, só dá para desviar com velocidade extra: Walking Cane, Magiluminescence ou estrada. Uma Bone Armor carregada anula cada golpe do Rook.",
+      "Mantenha as três a menos de 25 unidades (uns 6 tiles) umas das outras quando uma morrer. Longe disso, elas não sobem de nível e o Shadow Atrium não cai."
+    ]
   },
   reanimatedskeleton: {
     spawn: "Monte o Odd Skeleton e use o Shadow Atrium nele. Na superfície, só à noite.",
@@ -190,7 +200,14 @@ window.FIGHTS = {
   nightmarewerepig: {
     spawn: "Nas Caves, faça os 3 Cracked Pillars vibrarem ao mesmo tempo.",
     summon: { pickaxe: 1, pickaxe_axe: 1 }, fight: { hambat: 1, helmet: 4, pierogi: 12 }, help: { cane: 1, nightmareamulet: 1, lantern: 1 },
-    tips: ["Para o salto, corra na diagonal em direção a ele. Depois de 3 erros ele cansa e abre a guarda.", "No começo, mate as Parasitic Shadelings. Só dá para acertá-las com a sanidade baixa."]
+    tips: ["Para o salto, corra na diagonal em direção a ele. Depois de 3 erros ele cansa e abre a guarda.", "No começo, mate as Parasitic Shadelings. Só dá para acertá-las com a sanidade baixa."],
+    plan: [
+      "Fique com a sanidade baixa e mate as Parasitic Shadelings (100 de vida) quando ele as jogar longe. Até lá, ele não toma dano.",
+      "No salto, corra na diagonal em direção a ele. Cada erro cansa; com 3, ele cai de joelhos por 5 a 10 segundos.",
+      "Bata sem parar enquanto ele descansa. Se você não bater, ele recupera 20 de vida a cada 0,4 segundo.",
+      "Abaixo de metade da vida, ele começa a esmagar o chão. Fique ao lado de um Cracked Pillar e saia na hora: o golpe quebra o pilar e solta 3 ou 4 Dreadstones.",
+      "Quebre os 3 pilares antes de matá-lo, porque nada mais consegue quebrá-los."
+    ]
   },
   scrappywerepig: {
     spawn: "Vasculhe 3 vezes a Teetering Junk Pile, 10 dias depois do Nightmare Werepig.",
@@ -227,7 +244,14 @@ window.FIGHTS = {
   ancientguardian: {
     spawn: "Já está na arena do Labyrinth, nas Ruins.",
     fight: { hambat: 1, helmet: 3, logsuit: 3, pierogi: 10 }, help: { lantern: 1, cane: 1 },
-    tips: ["Faça-o bater nos pilares e ataque enquanto ele está atordoado.", "As Light Flowers apagam no meio da luta: leve outra luz."]
+    tips: ["Faça-o bater nos pilares e ataque enquanto ele está atordoado.", "As Light Flowers apagam no meio da luta: leve outra luz."],
+    plan: [
+      "Entre com Lantern ou Miner Hat. As fogueiras são destruídas, e as Light Flowers apagam.",
+      "Fique com um pilar entre vocês. Quando ele investir, saia para o lado: ao bater no pilar, ele fica atordoado de 1,5 a 6 segundos.",
+      "Bata só enquanto ele estiver atordoado. De perto, ele dá uma cabeçada quase sem aviso.",
+      "Abaixo de 60% da vida ele pula em cima de você. Se você desviar, ele fica parado por 3,6 segundos: é a melhor hora de bater.",
+      "Saia de perto dos Shadow Tentacles que brotam dele: dão 60 de dano e somem em 30 segundos. Espere sumirem antes de abrir o baú."
+    ]
   },
   twinsofterror: {
     spawn: "Corrompa o Terrarium com o Nightmare Fuel e ative à noite.",
@@ -238,7 +262,15 @@ window.FIGHTS = {
     spawn: "No Atrium, ponha a chave no Ancient Gateway e dê vida ao Odd Skeleton.",
     summon: { ancientkey: 1, fossil: 8, shadowatrium: 1 }, fight: { hambat: 1, helmet: 5, logsuit: 3, pierogi: 15, weatherpain: 2 },
     help: { lazyexplorer: 1, nightmareamulet: 1, cane: 1 },
-    tips: ["Abaixo de 10.000 de vida, mate os Woven Shadows: cada um que ele come cura 400.", "O escudo só cai depois das 6 Unseen Hands, e só dá para acertá-las com a sanidade baixa."]
+    tips: ["Abaixo de 10.000 de vida, mate os Woven Shadows: cada um que ele come cura 400.", "O escudo só cai depois das 6 Unseen Hands, e só dá para acertá-las com a sanidade baixa."],
+    plan: [
+      "Fique na arena: se você sair ou morrer, ele se desfaz e a luta acaba.",
+      "Até 10.000 de vida, bata e recue. A gaiola de ossos prende quem está a até 3 tiles: escape com The Lazy Explorer ou espere ela sumir.",
+      "Abaixo de 10.000, pare de bater nele e mate os Woven Shadows primeiro. Eles têm 1 de vida: use o Walking Cane, ou Weather Pain se forem muitos.",
+      "Quando o escudo subir, ponha o Nightmare Amulet para ficar insano e quebre as 6 Unseen Hands em volta do portal.",
+      "Tire o Amulet e recupere a sanidade logo: abaixo de 40% ele controla você por 3,5 segundos.",
+      "Pegue a Ancient Key e o Shadow Thurible do chão. Minutos depois, as Ruins se regeneram."
+    ]
   },
   crabking: {
     spawn: "No mar, encaixe as 9 Gems nele.",
@@ -267,19 +299,19 @@ window.FIGHTS = {
   /* ================= ENDGAME ================= */
   crystaldeerclops: {
     spawn: "Derrote um Deerclops com uma Lunar Rift ativa.",
-    summon: [["Abrir as Lunar Rifts (uma vez)", { enlightenedshard: 1 }]],
+    summon: { lunarrift: 1 },
     fight: { bsword: 1, bhelm: 1, barmor: 1, pierogi: 8 }, help: { torch: 1, cane: 1 },
     tips: ["Saia do círculo de gelo em volta dele: ele deixa você lento.", "Depois que ele lançar os 2 cristais das costas, ponha fogo nele para atordoá-lo."]
   },
   armoredbearger: {
     spawn: "Derrote um Bearger com uma Lunar Rift ativa.",
-    summon: [["Abrir as Lunar Rifts (uma vez)", { enlightenedshard: 1 }]],
+    summon: { lunarrift: 1 },
     fight: { bsword: 1, bhelm: 1, barmor: 1, pierogi: 10 }, help: { cane: 1 },
     tips: ["Não fique atrás dele: ele cai sentado em cima de você.", "Acerte 2 golpes de dano planar logo depois da sentada para atordoá-lo."]
   },
   possessedvarg: {
     spawn: "Derrote um Varg com uma Lunar Rift ativa.",
-    summon: [["Abrir as Lunar Rifts (uma vez)", { enlightenedshard: 1 }]],
+    summon: { lunarrift: 1 },
     fight: { bsword: 1, bhelm: 1, barmor: 1, pierogi: 6 }, help: { cane: 1 },
     tips: ["Bata com dano planar enquanto ele sopra as chamas frias: isso o atordoa.", "Os Hounds que ele chama voltam como Horror Hounds depois de mortos."]
   },
@@ -305,8 +337,8 @@ window.FIGHTS = {
   blightedbatilisk: {
     spawn: "Leve o Fuelweaver amigável até o Hound Batilisk.",
     summon: [
-      ["Começar o Atrium Ritual (uma vez)", { dreadstone: 5, keystone: 1, ancientkey: 1 }],
-      ["Corromper o boss", { possessedatrium: 1, fossil: 8 }]
+      ["Começar o Atrium Ritual (uma vez)", { shadowrift: 1, keystone: 1, ancientkey: 1 }],
+      ["Corromper o boss", { possessedatrium: 1, fossil: 8, thurible: 1 }]
     ],
     fight: { bsword: 1, vcowl: 1, vrobe: 1, pierogi: 6 }, help: { kingsstaff: 1, lantern: 1 },
     tips: ["Abaixo de metade da vida ele se divide em dois.", "Com um King's Staff corrompido você não precisa do Fuelweaver amigável."]
@@ -314,8 +346,8 @@ window.FIGHTS = {
   blightedrockmaster: {
     spawn: "Leve o Fuelweaver amigável até o Rock Master, nas Rocky Plains.",
     summon: [
-      ["Começar o Atrium Ritual (uma vez)", { dreadstone: 5, keystone: 1, ancientkey: 1 }],
-      ["Corromper o boss", { possessedatrium: 1, fossil: 8 }]
+      ["Começar o Atrium Ritual (uma vez)", { shadowrift: 1, keystone: 1, ancientkey: 1 }],
+      ["Corromper o boss", { possessedatrium: 1, fossil: 8, thurible: 1 }]
     ],
     fight: { bsword: 1, vcowl: 1, vrobe: 1, pierogi: 8 }, help: { kingsstaff: 1, lantern: 1 },
     tips: ["O golpe dele é comprido e estreito: desvie para o lado, não para trás.", "As investidas vêm em dupla. Abaixo de metade da vida, vêm até 5 seguidas."]
@@ -323,8 +355,8 @@ window.FIGHTS = {
   blightedworm: {
     spawn: "Leve o Fuelweaver amigável até o Great Depths Worm.",
     summon: [
-      ["Começar o Atrium Ritual (uma vez)", { dreadstone: 5, keystone: 1, ancientkey: 1 }],
-      ["Corromper o boss", { possessedatrium: 1, fossil: 8 }]
+      ["Começar o Atrium Ritual (uma vez)", { shadowrift: 1, keystone: 1, ancientkey: 1 }],
+      ["Corromper o boss", { possessedatrium: 1, fossil: 8, thurible: 1 }]
     ],
     fight: { bsword: 1, vcowl: 1, vrobe: 1, pierogi: 10 }, help: { kingsstaff: 1, lantern: 1 },
     tips: ["Jogue itens na frente dele para ele parar e comer.", "Se ele engolir você, saem 3 Dread Mites."]
@@ -332,7 +364,7 @@ window.FIGHTS = {
   shroudedqueen: {
     spawn: "Ponha os 3 itens Blighted nos círculos do Ancient Gateway.",
     summon: [
-      ["Começar o Atrium Ritual (uma vez)", { dreadstone: 5, keystone: 1, ancientkey: 1 }],
+      ["Começar o Atrium Ritual (uma vez)", { shadowrift: 1, keystone: 1, ancientkey: 1 }],
       ["Colocar nos 3 círculos", { larynx: 1, claw: 1, guts: 1 }]
     ],
     fight: { bsword: 2, vcowl: 2, vrobe: 2, pierogi: 20 }, help: { cane: 1 },
