@@ -732,20 +732,19 @@ window.BOSSES = [
     where: "Lunar Island – Celestial Fissures",
     when: "O ano todo",
     summary: "O avatar da Lua e o boss final da primeira parte da história lunar. Luta em três fases.",
-    items: ["iridescentgem", "astraldetector", "altarpieces", "pearlspearl", "inactivetribute", "pinchinwinch", "sanctum", "restrainedstatic", "scrap", "moongleam", "moonshard", "celestialorb", "doodad"],
+    items: ["iridescentgem", "astraldetector", "altarpieces", "pearlspearl", "inactivetribute", "pinchinwinch", "sanctum", "restrainedstatic", "scrap", "moongleam", "infusedshard", "celestialorb", "doodad"],
     requirements: [
-      "Astral Detector, liberado no Ancient Archive",
-      "As 3 Celestial Altar Pieces (mineradas das Inviting Formations na Lunar Island)",
-      "Inactive Celestial Tribute (do Crab King com a Pearl's Pearl)",
-      "Celestial Sanctum (2 partes, achadas com o Astral Detector)",
-      "Para o Lunar Siphonator: 1 Restrained Static, 8 Scrap, 15 Moongleams, 30 Moon Shards, Celestial Orb e 2 Electrical Doodads"
+      "Ter derrotado o Crab King com a Pearl's Pearl encaixada",
+      "Chegar à Lunar Island de barco, levando as peças dos altares",
+      "Montar os 3 altares a até 5 tiles um do outro"
     ],
     steps: [
-      "Ative o Ancient Archive com uma Iridescent Gem e libere o Astral Detector.",
-      "Ache e junte as peças do Celestial Altar, do Celestial Tribute e do Celestial Sanctum.",
-      "Na Lunar Island, monte cada estrutura sobre uma Celestial Fissure, em triângulo.",
-      "Aparece a Mysterious Energy e começa a Moonstorm. Encontre o Wagstaff nela para ganhar o blueprint do Lunar Siphonator.",
-      "Construa o Lunar Siphonator sobre a Mysterious Energy e melhore até o fim: o Celestial Champion aparece."
+      "Ative o Ancient Archive com uma Iridescent Gem e libere o Astral Detector na Fountain of Knowledge azul.",
+      "Com o Astral Detector, ache as 2 partes do Celestial Sanctum. Na Lunar Island, mine as Inviting Formations para pegar as 3 Celestial Altar Pieces.",
+      "Derrote o Crab King com a Pearl's Pearl e puxe o Inactive Celestial Tribute do mar com o Pinchin' Winch.",
+      "Na Lunar Island, monte os 3 altares em Celestial Fissures próximas. Aparece a Mysterious Energy e começa a Moonstorm.",
+      "Entre na Moonstorm: o Wagstaff dá o blueprint do Lunar Siphonator. Ajude-o para ganhar a Restrained Static e junte Moongleams e Infused Moon Shards.",
+      "Construa o Lunar Siphonator sobre a Mysterious Energy e complete as 3 etapas: o Celestial Champion aparece."
     ],
     respawn: "Pode ser chamado de novo com o Lunar Siphonator",
     drops: ["Enlightened Shard", "Moon Shard x13–26", "Moon Rock x8–14", "Infused Moon Shard x6–12", "Sketch da Celestial Champion Figure"],
@@ -762,7 +761,7 @@ window.BOSSES = [
     summary: "A carcaça de um Deerclops possuída por um Incursive Gestalt e coberta de cristais.",
     items: [],
     requirements: [
-      "Uma Lunar Rift ativa no mundo",
+      "Uma Lunar Rift ativa no mundo. A primeira abre 5 dias depois de entregar o Enlightened Shard",
       "Derrotar um Deerclops"
     ],
     steps: [
@@ -785,7 +784,7 @@ window.BOSSES = [
     summary: "A carcaça de um Bearger reanimada por um Incursive Gestalt e blindada de cristal.",
     items: [],
     requirements: [
-      "Uma Lunar Rift ativa no mundo",
+      "Uma Lunar Rift ativa no mundo. A primeira abre 5 dias depois de entregar o Enlightened Shard",
       "Derrotar um Bearger"
     ],
     steps: [
@@ -808,7 +807,7 @@ window.BOSSES = [
     summary: "A carcaça de um Varg (ou Gingerbread Varg) reanimada por um Incursive Gestalt, cuspindo chamas frias.",
     items: [],
     requirements: [
-      "Uma Lunar Rift ativa no mundo",
+      "Uma Lunar Rift ativa no mundo. A primeira abre 5 dias depois de entregar o Enlightened Shard",
       "Derrotar um Varg"
     ],
     steps: [
@@ -836,7 +835,7 @@ window.BOSSES = [
       "6 Phasmo-Encapsulators com Gestalts presos"
     ],
     steps: [
-      "Depois dos 3 mutantes, o Notional Fabricator aparece na Hermit Island e o Grainy Transmission dá as instruções.",
+      "Depois dos 3 mutantes, o Notional Fabricator aparece na Hermit Island. Dê à Crabby Hermit o Map of Totally Uninhabited Island para ela se mudar.",
       "Preencha a ilha com Substrate Extrapolators até surgir o Undisclosed Construct.",
       "Capture Gestalts com Phasmo-Encapsulators e entregue-os.",
       "Ao colocar o 6º Phasmo-Encapsulator, o Celestial Revenant aparece."
