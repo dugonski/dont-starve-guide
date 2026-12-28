@@ -3,6 +3,7 @@
  * Aparece quando o item é escolhido no quadro "Para invocar" ou "Para lutar".
  *   steps – o caminho, em ordem
  *   bring – itens gastos no caminho { id: quantidade }
+ *   more  – [endereço, texto] de outra aba que ajuda
  *   boss  – boss que precisa cair; o app junta o "Como matar" dele (plan em fights.js, ou as tips)
  * Fonte: Don't Starve Wiki (dontstarve.wiki.gg), dezembro de 2026.
  */
@@ -216,14 +217,16 @@ window.GUIDES = {
 
   /* ================= Equipamento das rifts ================= */
   brightshade: {
+    more: ["#rifts", "Ver os mobs e contar os componentes na aba Rifts"],
     steps: [
-      "Com uma Lunar Rift aberta, mine os Ryftstals em volta dela: 1 ou 2 Pure Brilliance cada. A Pick/Axe não escorrega.",
+      "Com uma Lunar Rift na 2ª fase, mine os Ryftstals em volta dela: 1 ou 2 Pure Brilliance cada. A Pick/Axe não escorrega.",
       "Perto de um Lunar Altar montado, faça o Brightsmithy Kit: 5 Moon Rock, 5 Moon Shard e 1 Pure Brilliance.",
       "Na 3ª fase da rift, Gestalts infectam plantas, de preferência as que você plantou, e nascem Deadly Brightshades. Cada uma dá 2 Brightshade Husk.",
       "Ela tem 1.000 de vida e revida quando você bate de perto. Ataque de longe com Blow Darts, ou congele com 6 golpes de Ice Staff."
     ]
   },
   void: {
+    more: ["#rifts", "Ver os mobs e contar os componentes na aba Rifts"],
     steps: [
       "Com uma Shadow Rift aberta, mate os Fused Shadelings em volta dela: 2 a 4 Pure Horror cada. Fuja da cauda que sobra, porque ela explode.",
       "Na Ancient Pseudoscience Station, faça o Shadowcraft Plinth Kit: 5 Nightmare Fuel, 2 Dreadstone e 1 Pure Horror.",

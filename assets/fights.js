@@ -112,7 +112,22 @@ window.GEAR = {
   orangegem: { name: "Orange Gem" }, purplegem: { name: "Purple Gem" }, lightbulb: { name: "Light Bulb", img: "quest/lightbulb" },
   fashiongoggles: { name: "Fashion Goggles" }, cutgrass: { name: "Cut Grass" }, cutstone: { name: "Cut Stone", img: "quest/cutstone" },
   boards: { name: "Boards", img: "quest/boards" }, stinger: { name: "Stinger" }, mosquitosack: { name: "Mosquito Sack" }, ice: { name: "Ice" },
-  brilliance: { name: "Pure Brilliance" }, husk: { name: "Brightshade Husk" }, horror: { name: "Pure Horror" }, tatters: { name: "Dark Tatters" }
+  brilliance: { name: "Pure Brilliance" }, husk: { name: "Brightshade Husk" }, horror: { name: "Pure Horror" }, tatters: { name: "Dark Tatters" },
+  moonrock: { name: "Moon Rock", img: "quest/moonrock" }, moonshard: { name: "Moon Shard" }, sparkark: { name: "Spark Ark" },
+
+  // Só na aba Rifts
+  plinthkit: { name: "Shadowcraft Plinth Kit", stat: "bancada dos itens Void", recipe: { horror: 1, dreadstone: 2, nightmarefuel: 5 }, at: "Ancient Pseudoscience Station" },
+  gloomerang: { name: "Gloomerang", stat: "bumerangue, até 27 + 27 planar", recipe: { horror: 4, tatters: 2 }, at: "Shadowcraft Plinth" },
+  shadowmaul: { name: "Shadow Maul", stat: "38 + 10 a 22 planar, rouba vida", recipe: { horror: 5, tatters: 2, dreadstone: 3, possessedatrium: 1 }, at: "Shadowcraft Plinth" },
+  umbralla: { name: "Umbralla", stat: "guarda-chuva", recipe: { horror: 5, tatters: 1 }, at: "Shadowcraft Plinth" },
+  vkit: { name: "Void Repair Kit", stat: "conserta itens Void", recipe: { horror: 1, tatters: 1 }, at: "Shadowcraft Plinth" },
+  smithkit: { name: "Brightsmithy Kit", stat: "bancada dos itens Brightshade", recipe: { brilliance: 1, moonrock: 5, moonshard: 5 }, at: "Lunar Altar" },
+  bstaff: { name: "Brightshade Staff", stat: "projétil que ricocheteia, 50 usos", recipe: { brilliance: 3, husk: 6 }, at: "Brightsmithy" },
+  bbomb: { name: "Brightshade Bomb", stat: "faz 6, 200 planar cada", recipe: { brilliance: 4, husk: 4, infusedshard: 1 }, makes: 6, at: "Brightsmithy" },
+  howlitzer: { name: "Howlitzer", stat: "atira Hound's Tooth, 34 + 34 planar", recipe: { brilliance: 3, husk: 3, moonrock: 3, sparkark: 1 }, at: "Brightsmithy" },
+  smasher: { name: "Brightshade Smasher", stat: "minera e martela", recipe: { brilliance: 1, husk: 2 }, at: "Brightsmithy" },
+  shoevel: { name: "Brightshade Shoevel", stat: "cava e ara", recipe: { brilliance: 1, husk: 2 }, at: "Brightsmithy" },
+  bkit: { name: "Brightshade Repair Kit", stat: "conserta itens Brightshade", recipe: { brilliance: 1, husk: 1 }, at: "Brightsmithy" }
 };
 
 window.SLOTS = [

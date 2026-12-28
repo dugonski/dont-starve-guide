@@ -50,6 +50,11 @@
       if (!GEAR[id] && !window.ITEMS[id]) GEAR[id] = { name: o.name, img: "quest/" + o.icon };
     });
   });
+  // Aba Rifts: receita de cada item que dá para fazer e se ele já vem marcado
+  var RIFTS = window.RIFTS, CRAFT = {};
+  RIFTS.forEach(function (r) {
+    r.gear.forEach(function (g) { CRAFT[g[0]] = { def: !!g[1], cost: (r.cost || {})[g[0]] || GEAR[g[0]].recipe }; });
+  });
   window.PROGRESSION.forEach(function (p, i) { PROG[p.id] = { tier: p.tier, prereqs: p.prereqs || [], season: p.season || "", order: i }; });
   // Bosses na ordem de progressão (qualquer boss sem entrada vai para o fim)
   var ORDERED = window.BOSSES.slice().sort(function (a, b) {
@@ -60,9 +65,9 @@
   var viewEl = $("view"), ribbons = $("ribbons"), nav = $("nav"), search = $("search");
   var panel = $("panel"), worldDlg = $("world"), worldBtn = $("world-btn");
 
-  // view: home | objetivos | missoes | boss. season: aba da tela inicial (vazio = Todos)
-  // goal: objetivo aberto. slot/group/swap: ilha do inventário (espaço clicado, categoria aberta e se é troca). quest: missão aberta
-  var ui = { view: "home", bossId: null, season: "", cat: "all", q: "", item: null, goal: null, slot: null, group: null, swap: false, quest: null };
+  // view: home | objetivos | missoes | rifts | boss. season: aba da tela inicial (vazio = Todos)
+  // goal: objetivo aberto. slot/group/swap: ilha do inventário (espaço clicado, categoria aberta e se é troca). quest: missão aberta. rift: shadow | lunar
+  var ui = { view: "home", bossId: null, season: "", cat: "all", q: "", item: null, goal: null, slot: null, group: null, swap: false, quest: null, rift: null };
 
   /* ================= Armazenamento (localStorage) ================= */
   function newWorld(name) { return { name: name, season: "", bosses: {}, bag: {}, inv: {} }; }
@@ -175,6 +180,7 @@
     ["done", "pick", "alt"].forEach(function (s) {
       Object.keys(pl[s] || {}).forEach(function (k) { if (pl[s][k] && KEY_OK.test(k)) f["pearl/" + s + "/" + k] = pl[s][k]; });
     });
+    Object.keys(w.rifts || {}).forEach(function (k) { if (craftOk(k, w.rifts[k])) f["rifts/" + k] = w.rifts[k]; });
     Object.keys(w.inv || {}).forEach(function (b) {
       Object.keys(w.inv[b] || {}).forEach(function (k) { if (slotOk(b, k, w.inv[b][k])) f["inv/" + b + "/" + k] = w.inv[b][k]; });
     });
@@ -214,7 +220,7 @@
   }
   // Remonta o mundo a partir dos caminhos, aceitando só o que o site conhece
   function applyFlat(w, f) {
-    var bosses = {}, bag = {}, inv = {}, pearlS = { done: {}, pick: {}, alt: {}, trip: {} }, goals = [], season = "";
+    var bosses = {}, bag = {}, inv = {}, pearlS = { done: {}, pick: {}, alt: {}, trip: {} }, rifts = {}, goals = [], season = "";
     Object.keys(f).forEach(function (path) {
       var v = f[path], s = path.split("/");
       if (path === "name") { if (String(v).trim()) w.name = String(v).slice(0, 40); }
@@ -232,10 +238,12 @@
         if (n > 0) bag[s[1]] = Math.min(n, MAX_ITEM);
       } else if (s[0] === "inv" && slotOk(s[1], s[2], v)) {
         (inv[s[1]] || (inv[s[1]] = {}))[s[2]] = v;
+      } else if (s[0] === "rifts" && craftOk(s[1], v)) {
+        rifts[s[1]] = v;
       } else if (s[0] === "pearl" && s[1] === "alt" && known(v)) pearlS.alt[s[2]] = v;
       else if (s[0] === "pearl" && (s[1] === "done" || s[1] === "pick" || s[1] === "trip") && s[2] && v === true) pearlS[s[1]][s[2]] = true;
     });
-    w.season = season; w.bosses = bosses; w.pearl = pearlS; w.goals = goals; w.bag = bag; w.inv = inv;
+    w.season = season; w.bosses = bosses; w.pearl = pearlS; w.goals = goals; w.bag = bag; w.inv = inv; w.rifts = rifts;
     return migrateItems(w);
   }
 
@@ -583,14 +591,98 @@
       "</div>";
   }
 
+  /* ================= Rifts =================
+     world.rifts[item] = "on" | "off": o que a pessoa vai fazer. Sem registro, vale o que já vem marcado em rifts.js */
+  function craftOk(id, v) { return !!CRAFT[id] && (v === "on" || v === "off"); }
+  function isCraft(id) {
+    var v = (world().rifts || {})[id];
+    return v ? v === "on" : CRAFT[id].def && !have(id); // o que já está na mochila não precisa ser feito
+  }
+  function amounts(list) {
+    return Object.keys(list).map(function (i) {
+      return '<span class="mat" title="' + esc(itemName(i)) + '"><b>' + list[i] + "</b>" + itemImg(i).replace('alt=""', 'alt="' + esc(itemName(i)) + '"') + "</span>";
+    }).join("");
+  }
+  function riftFinds(r) {
+    var q = norm(ui.q.trim());
+    function hit(words) { return !q || norm(words.join(" ")).indexOf(q) >= 0; }
+    return {
+      gear: r.gear.filter(function (g) { return hit([itemName(g[0]), GEAR[g[0]].stat].concat(Object.keys(CRAFT[g[0]].cost).map(itemName))); }),
+      mobs: r.mobs.filter(function (m) { return hit([m.name, m.where].concat(m.kill, Object.keys(m.drops).map(itemName))); })
+    };
+  }
+  // Quantos matar para o que falta de um componente, do melhor ao pior caso
+  function killsText(m, i, left) {
+    var lo = Math.ceil(left / m.main[i][1]), hi = Math.ceil(left / m.main[i][0]);
+    return (m.verb || "Mate") + " " + (lo === hi ? lo : lo + " a " + hi) + " " + m.unit[hi > 1 ? 1 : 0] + " para " +
+      (left > 1 ? "os " + left + " " + itemName(i) + " que faltam" : "o " + itemName(i) + " que falta");
+  }
+  function mobHtml(m, need) {
+    var todo = Object.keys(m.drops).filter(function (i) { return have(i) < (need[i] || 0); });
+    return '<article class="pp mob' + (todo.length || m.foe ? "" : " gray") + '" data-mob="' + m.id + '"><img class="pic" src="assets/img/rift/' + m.id + '.webp" alt="" loading="lazy">' +
+      "<div><h3>" + esc(m.name) + "</h3>" + (m.hp ? '<p class="life">' + esc(m.hp) + (m.foe ? "" : " de vida") + "</p>" : "") + "<p>" + esc(m.where) + "</p></div>" +
+      (m.foe ? "" : '<p class="drop">' + Object.keys(m.drops).map(function (i) {
+        return '<span class="mat' + (todo.indexOf(i) >= 0 ? " want" : "") + '">' + itemImg(i) + "<b>" + m.drops[i] + "</b> " + esc(itemName(i)) + "</span>";
+      }).join("") + (m.per ? "<small>" + esc(m.per) + "</small>" : "") + "</p>") +
+      todo.filter(function (i) { return m.main && m.main[i]; }).map(function (i) { return '<p class="miss">' + esc(killsText(m, i, need[i] - have(i))) + "</p>"; }).join("") +
+      // no celular as dicas abrem ao tocar; no computador ficam sempre à vista
+      '<button class="mais" data-open-quest="' + m.id + '" aria-expanded="' + (ui.quest === m.id) + '">' + (m.foe ? "Como lidar" : m.verb ? "Como minerar" : "Como matar") + "<i></i></button>" +
+      '<div class="tips">' + m.kill.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div></article>";
+  }
+  function riftsHtml() {
+    var r = RIFTS.filter(function (x) { return x.id === ui.rift; })[0] || (have("lunarrift") && !have("shadowrift") ? RIFTS[1] : RIFTS[0]);
+    var found = riftFinds(r);
+    // a busca vale para as duas rifts: se nada bate nesta, mostra a outra
+    if (!found.gear.length && !found.mobs.length) RIFTS.forEach(function (x) {
+      var f = riftFinds(x);
+      if (f.gear.length || f.mobs.length) { r = x; found = f; }
+    });
+    var on = have(r.state), need = {}, use = {}, given = {}, rift = {}, rest = {};
+    r.gear.forEach(function (g) {
+      var cost = CRAFT[g[0]].cost;
+      if (isCraft(g[0])) Object.keys(cost).forEach(function (i) {
+        need[i] = (need[i] || 0) + cost[i];
+        (use[i] = use[i] || []).push(itemName(g[0]));
+      });
+    });
+    r.mobs.forEach(function (m) { Object.assign(given, m.drops); });
+    Object.keys(need).forEach(function (i) { (given[i] && i !== "nightmarefuel" ? rift : rest)[i] = need[i]; });
+
+    var bag = Object.keys(need).length ? bagHtml(Object.assign({}, rift, rest), [["Da rift", rift], ["Outros materiais", rest]], {}, {
+      title: "Componentes", done: "Você já tem tudo para fazer o que marcou.",
+      extra: function (id) {
+        return '<p class="how">Para: ' + esc(plural(use[id])) + "</p>";
+      }
+    }) : '<section class="pp tape bag"><h2>Componentes</h2><p class="miss ok-text">Marque o que vai fazer para somar os componentes.</p></section>';
+
+    return '<div class="hh"><h2>Rifts</h2><p>Marque o que vai fazer e veja quem matar para conseguir os componentes</p></div>' +
+      '<div class="tabs duo">' + RIFTS.map(function (x) {
+        return '<button class="pp ' + (x === r ? "strip" : "gray") + '" data-rift="' + x.id + '" aria-pressed="' + (x === r) + '"><span class="face"><img src="assets/img/rift/' + x.id + '.webp" alt=""></span><span><b>' +
+          x.name + "</b><em>" + x.place + ", " + (have(x.state) ? "ativa" : "ainda não ativa") + "</em></span></button>";
+      }).join("") + "</div>" +
+      (on ? "" : '<section class="pp wake"><div class="cnt"><b>' + r.name + ' ainda não ativa neste mundo</b><button class="bt" data-of="' + r.state + '" data-full="1">Já ativei</button></div>' + guideHtml(r.state, 0) + "</section>") +
+      '<div class="p2 rf"><section class="pp ml"><h2>O que fazer</h2>' + (found.gear.length ? "<ul>" + found.gear.map(function (g) {
+        var id = g[0], c = isCraft(id);
+        return '<li class="cr' + (c ? " on" : "") + '"><label class="tick"><input type="checkbox" data-craft="' + id + '"' + (c ? " checked" : "") + '><span class="box"></span>' + itemImg(id) +
+          "<span>" + esc(itemName(id)) + "<small>" + esc(have(id) ? "Você já tem" : GEAR[id].stat) + "</small></span><em>" + amounts(CRAFT[id].cost) + "</em></label></li>";
+      }).join("") + "</ul>" : "<p>Nenhum item com esse nome.</p>") + "</section>" +
+      bag +
+      '<div class="alvos"><h3 class="sub">Quem matar</h3>' +
+        (found.mobs.length ? '<div class="mobs">' + found.mobs.map(function (m) { return mobHtml(m, need); }).join("") + "</div>" : '<p class="none">Nenhum mob com esse nome.</p>') + "</div>" +
+      '<section class="pp gray bosses"><h3>Bosses que também dão</h3><ul class="also">' + r.bosses.map(function (b) {
+          return '<li><a href="#' + b[0] + '">' + face(BY_ID[b[0]]) + "<span>" + esc(BY_ID[b[0]].name) + "</span></a><em>" + amounts(b[1]) + "</em></li>";
+        }).join("") + "</ul></section>" +
+      '<section class="pp gray fases"><h3>Fases da rift</h3>' + listHtml(r.phases) + "<p>" + esc(r.time) + "</p>" +
+        (on ? '<button class="bt" data-of="' + r.state + '" data-add="-1">Desmarcar rift ativa</button>' : "") + "</section></div>";
+  }
+
   /* ================= Topo e fitas da moldura ================= */
   function renderTop() {
     var w = world(), tab = ui.view === "boss" ? "home" : ui.view;
-    nav.innerHTML = [["home", "./", "Bosses"], ["objetivos", "#objetivos", "Objetivos"], ["missoes", "#missoes", "Pearl"]].map(function (v) {
+    nav.innerHTML = [["home", "./", "Bosses"], ["objetivos", "#objetivos", "Objetivos"], ["missoes", "#missoes", "Pearl"], ["rifts", "#rifts", "Rifts"]].map(function (v) {
       return '<a href="' + (v[0] === "home" ? "#" : v[1]) + '"' + (v[0] === tab ? ' aria-current="page"' : "") + ">" + v[2] + "</a>";
     }).join("");
     worldBtn.textContent = [w.name, w.season, w.party && "Party " + w.party].filter(Boolean).join(" · ");
-    search.placeholder = ui.view === "missoes" ? "Missão ou item" : "Boss ou item";
   }
 
   function ribbon(cls, on, attrs, label) {
@@ -653,7 +745,8 @@
       (g.bring ? '<div class="how"><span>Gasta:</span>' + Object.keys(g.bring).map(function (i) {
         return '<span class="mat">' + itemImg(i) + g.bring[i] + " " + esc(itemName(i)) + "</span>";
       }).join("") + "</div>" : "") +
-      (f ? '<h4>Como matar: <a href="#' + g.boss + '">' + esc(BY_ID[g.boss].name) + "</a></h4>" + listHtml(f.plan || f.tips) : "") + "</details>";
+      (f ? '<h4>Como matar: <a href="#' + g.boss + '">' + esc(BY_ID[g.boss].name) + "</a></h4>" + listHtml(f.plan || f.tips) : "") +
+      (g.more && location.hash !== g.more[0] ? '<p class="who"><a href="' + g.more[0] + '">' + esc(g.more[1]) + "</a></p>" : "") + "</details>";
   }
   function itemRow(id, all, extra) {
     var n = all[id], h = have(id), left = Math.max(0, n - h);
@@ -675,7 +768,7 @@
     if (miss.length > 5) text.push("mais " + (miss.length - 5));
     return '<section class="pp tape bag"><h2>' + (opt.title || "Leve na mochila") + "</h2>" +
       (miss.length ? '<p class="miss">' + (miss.length === 1 && !isState(miss[0]) && need[miss[0]] - have(miss[0]) === 1 ? "Falta " : "Faltam ") + esc(plural(text)) + "</p>"
-        : '<p class="miss ok-text">Tudo na mochila, pode ir.</p>') +
+        : '<p class="miss ok-text">' + (opt.done || "Tudo na mochila, pode ir.") + "</p>") +
       (opt.tips ? '<div class="tips">' + opt.tips.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>" : "") +
       (Object.keys(all).some(function (i) { return window.GUIDES[i]; }) ? '<p class="who">Toque em um item para ver como conseguir</p>' : "") +
       '<div class="gs' + (opt.stages ? " etapas" : "") + '">' + groups.map(function (g) { return group(g[0], g[1], sel); }).join("") + "</div>" + itemRow(sel, all, opt.extra) + (opt.note ? '<p class="who">' + opt.note + "</p>" : "") + "</section>";
@@ -924,7 +1017,7 @@
     var el = document.activeElement, sel = null, bag = -1;
     if (el && viewEl.contains(el)) {
       bag = Array.prototype.indexOf.call(viewEl.querySelectorAll(".bag"), el.closest(".bag"));
-      ["item", "add", "full", "defeat", "goal", "kill", "check", "season", "showGoal", "slot", "group", "put", "plan", "own", "pick", "quest", "openQuest", "alt"].some(function (k) {
+      ["item", "add", "full", "defeat", "goal", "kill", "check", "season", "showGoal", "slot", "group", "put", "plan", "own", "pick", "quest", "openQuest", "alt", "rift", "craft"].some(function (k) {
         if (el.dataset[k] === undefined) return false;
         sel = k === "full" ? "[data-full]" : "[data-" + k.replace(/[A-Z]/g, "-$&").toLowerCase() + '="' + el.dataset[k] + '"]';
         return true;
@@ -932,7 +1025,7 @@
     }
     var opts = viewEl.querySelector(".opts"), scrolled = opts && [opts.getAttribute("aria-label"), opts.lastChild.scrollTop];
     var more = !!viewEl.querySelector(".q-extra[open]");
-    viewEl.innerHTML = ui.view === "boss" ? bossHtml(BY_ID[ui.bossId]) : ui.view === "objetivos" ? goalsHtml() : ui.view === "missoes" ? pearlHtml() : homeHtml();
+    viewEl.innerHTML = ui.view === "boss" ? bossHtml(BY_ID[ui.bossId]) : ui.view === "objetivos" ? goalsHtml() : ui.view === "missoes" ? pearlHtml() : ui.view === "rifts" ? riftsHtml() : homeHtml();
     if (more && viewEl.querySelector(".q-extra")) viewEl.querySelector(".q-extra").open = true;
     placeIsland();
     opts = viewEl.querySelector(".opts");
@@ -1109,6 +1202,7 @@
       if (!confirm('Zerar todo o progresso do mundo "' + w.name + '"?' + (w.party ? " Isso zera para todos da party." : ""))) return;
       w.bosses = {};
       w.pearl = { done: {}, pick: {}, alt: {} };
+      w.rifts = {};
       w.goals = [];
       w.bag = {};
       w.inv = {};
@@ -1150,6 +1244,7 @@
           var n = parseInt(w.bag[k], 10);
           if (known(k) && n > 0) clean.bag[k] = Math.min(n, MAX_ITEM);
         });
+        Object.keys(w.rifts || {}).forEach(function (k) { if (craftOk(k, w.rifts[k])) (clean.rifts || (clean.rifts = {}))[k] = w.rifts[k]; });
         Object.keys(w.inv || {}).forEach(function (b) {
           Object.keys(w.inv[b] || {}).forEach(function (k) {
             if (slotOk(b, k, w.inv[b][k])) (clean.inv[b] || (clean.inv[b] = {}))[k] = w.inv[b][k];
@@ -1170,10 +1265,10 @@
     reader.readAsText(file);
   }
 
-  /* ================= Endereços: #klaus, #objetivos, #missoes ================= */
+  /* ================= Endereços: #klaus, #objetivos, #missoes, #rifts ================= */
   function readHash() {
     var h = decodeURIComponent(location.hash.slice(1)), was = ui.view + ui.bossId;
-    ui.view = BY_ID[h] ? "boss" : h === "objetivos" || h === "missoes" ? h : "home";
+    ui.view = BY_ID[h] ? "boss" : h === "objetivos" || h === "missoes" || h === "rifts" ? h : "home";
     ui.bossId = BY_ID[h] ? h : null;
     if (was !== ui.view + ui.bossId) {
       ui.item = ui.slot = ui.quest = null;
@@ -1218,7 +1313,7 @@
   });
   search.addEventListener("input", function () {
     ui.q = search.value;
-    if (ui.view === "missoes") { renderView(); return; }
+    if (ui.view === "missoes" || ui.view === "rifts") { renderView(); return; }
     if (ui.view !== "home") { history.pushState(null, "", location.pathname + location.search); readHash(); }
     renderTop(); renderRibbons(); renderView();
   });
@@ -1253,6 +1348,7 @@
     else if (d.put || d.plan || d.own || (d.act && d.act.slice(0, 4) === "inv-")) invAction(d);
     else if (d.openQuest) { ui.quest = ui.quest === d.openQuest ? null : d.openQuest; renderView(); }
     else if (d.quest) toggleQuest(d.quest);
+    else if (d.rift) { ui.rift = d.rift; ui.item = ui.quest = null; ui.q = search.value = ""; renderView(); }
     else if (d.alt) { var a = d.alt.split(":"); pearl().alt[a[0]] = a[1]; ui.item = a[1]; save(); renderAll(); }
     else if (d.act === "clear-boss") { bp(ui.bossId).checks = {}; save(); renderAll(); }
   });
@@ -1264,6 +1360,11 @@
     else if (t.dataset.pick) {
       var pk = pearl().pick;
       if (t.checked) pk[t.dataset.pick] = true; else delete pk[t.dataset.pick];
+      save(); renderAll();
+    }
+    else if (t.dataset.craft) {
+      var rw = world();
+      (rw.rifts || (rw.rifts = {}))[t.dataset.craft] = t.checked ? "on" : "off";
       save(); renderAll();
     }
     else if (t.dataset.check) {

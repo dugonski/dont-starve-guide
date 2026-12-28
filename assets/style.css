@@ -344,6 +344,52 @@ button.mat { padding: 0 6px; border: 0; background: none; text-decoration: under
 .q-list img { width: 34px; height: 34px; object-fit: contain; }
 .pts { font: 20px DSNome; color: var(--red); }
 
+/* ---------- Rifts ---------- */
+.duo { grid-template-columns: 1fr 1fr; margin-bottom: 22px; }
+.wake { margin-bottom: 22px; }
+.wake .cnt { justify-content: space-between; }
+.wake .guia { margin-top: 6px; }
+.rf { grid-template: none / 440px minmax(0, 1fr); grid-template-areas: "faz comp" "faz fases" "alvos alvos" "bosses bosses"; grid-template-rows: auto 1fr auto auto; }
+.rf > div { display: block; }
+.rf .ml { grid-area: faz; }
+.rf .ml h2 { margin-bottom: 6px; }
+.rf .bag { grid-area: comp; }
+.rf .fases { grid-area: fases; }
+.rf .alvos { grid-area: alvos; }
+.rf .bosses { grid-area: bosses; }
+.rf .sub { margin: 2px 0 14px; }
+.cr { border-radius: 4px; }
+.cr + li { margin-top: 2px; }
+.cr.on { background: #fff4; }
+.cr label { display: grid; grid-template-columns: 24px 40px 1fr auto; gap: 0 10px; align-items: center; min-height: 52px; padding: 3px 6px; line-height: 1.05; }
+.cr label > img { width: 40px; height: 40px; }
+.cr small { display: block; font-size: 17px; color: #4a3a28; }
+.cr em, .also em { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 6px; max-width: 112px; font-style: normal; }
+.also em { flex: none; max-width: 122px; }
+.cr .mat, .also .mat { flex: none; gap: 1px; }
+.cr .mat b, .also .mat b { font: 20px DSNome; white-space: nowrap; }
+.cr .mat img, .also .mat img { width: 26px; height: 26px; }
+.mobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 18px; }
+.mob { display: grid; grid-template-columns: 112px 1fr; gap: 8px 14px; align-content: start; padding: 16px 20px; font-size: 19px; line-height: 1.15; }
+.mob > :nth-child(n + 3) { grid-column: 1 / 3; }
+.mob .pic { width: 112px; height: 112px; object-fit: contain; }
+.mob h3 { margin-bottom: 4px; font-size: 27px; line-height: 1; }
+.life { margin: 3px 0 5px; font: 20px/1.1 DSNome; letter-spacing: .03em; color: var(--red); }
+.drop { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; }
+.drop b { font: 21px DSNome; }
+.drop .mat { opacity: .75; }
+.drop .want { opacity: 1; color: var(--red); }
+.drop small { font-size: 17px; }
+.mob .miss { margin: 0; font-size: 19px; text-align: left; }
+.mob .tips { margin: 0; padding-top: 8px; border-top: 2px dashed #1a120b55; }
+.mais { display: none; }
+.also { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 34px; margin-top: 10px; }
+.also li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.also a { display: flex; align-items: center; gap: 10px; line-height: 1.05; }
+.also .face { flex: none; width: 48px; height: 48px; }
+.fases .steps { grid-template-columns: 1fr; margin: 8px 0; }
+.fases .bt { margin-top: 12px; }
+
 /* ---------- Mundo, party e backup ---------- */
 .world-dlg { width: min(860px, 100%); max-width: none; max-height: 94vh; padding: 20px; border: 0; background: none; overflow: auto; }
 .world-dlg::backdrop { background: rgba(0, 0, 0, .72); }
@@ -387,10 +433,13 @@ button.mat { padding: 0 6px; border: 0; background: none; text-decoration: under
   .rb, .rb:hover, .rb[aria-current] { width: auto; height: auto; padding: 7px 14px 8px; background: #ffffff12; transform: none; color: var(--tan); }
   .rb[aria-current] { background: url(img/ui/tira.webp) 0 / 100% 100%; color: var(--ink); }
 }
+@media (max-width: 1150px) { .mobs, .also { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1000px) {
   .bd { grid-template-columns: 1fr; }
   .gr, .p2 { grid-template-columns: 1fr; }
   .p2 > div { order: -1; }
+  .also { grid-template-columns: minmax(0, 1fr); }
+  .rf { grid-template: none / minmax(0, 1fr); grid-template-areas: "faz" "comp" "alvos" "bosses" "fases"; }
 }
 @media (max-width: 700px) {
   :root { --e: .62px; --z: 66px; }
@@ -401,7 +450,7 @@ button.mat { padding: 0 6px; border: 0; background: none; text-decoration: under
   .hd nav { gap: 16px; order: 3; }
   .hd nav a, #world-btn { font-size: 20px; }
   #world-btn { max-width: 48vw; border: 0; padding-left: 0; }
-  .bs { order: 4; flex: 1; }
+  .bs { order: 4; flex: 1; min-width: 96px; }
   .bs input { width: 100%; height: 38px; padding: 0 12px; }
   .stage, .stage:has(.ab[hidden]) { padding: 42px 22px 40px; }
   .fr { min-height: 400px; padding: 18px 8px 14px; }
@@ -470,6 +519,18 @@ button.mat { padding: 0 6px; border: 0; background: none; text-decoration: under
   .trl ol { --z: 28px; }
   .mr > button { min-height: 46px; gap: 7px; }
   .mr { padding: 0 2px; gap: 0 8px; }
+  .duo { gap: 10px; }
+  .mobs, .also { grid-template-columns: minmax(0, 1fr); }
+  .mob { grid-template-columns: 92px 1fr; padding: 14px 16px; }
+  .mob .pic { width: 92px; height: 92px; }
+  .mais { display: flex; align-items: center; justify-content: space-between; min-height: 42px; margin-bottom: -8px; padding: 4px 4px 0 0; border: 0; border-top: 2px dashed #1a120b55; background: none; font: 21px DSNome; letter-spacing: .03em; text-align: left; }
+  .mais i { width: 9px; height: 9px; margin: 0 4px; border: solid var(--ink); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+  .mais[aria-expanded="true"] i { transform: rotate(-135deg); }
+  .mob .tips { border: 0; }
+  .mais[aria-expanded="false"] + .tips { display: none; }
+  .cr label { grid-template-columns: 24px 34px 1fr auto; gap: 0 7px; padding: 3px 2px; }
+  .cr label > img { width: 34px; height: 34px; }
+  .wake .cnt { justify-content: center; }
   .world-dlg { padding: 10px; }
   .world-paper { padding: 18px 16px; }
 }
@@ -478,4 +539,7 @@ button.mat { padding: 0 6px; border: 0; background: none; text-decoration: under
   .mr > button { gap: 5px; font-size: 18px; }
   .mr > button img { width: 24px; height: 24px; }
   .mr > button em { font-size: 15px; }
+  .cr label { grid-template-columns: 24px 34px 1fr; }
+  .also em { max-width: 56px; }
+  .cr em { grid-column: 3; justify-content: flex-start; max-width: none; }
 }
