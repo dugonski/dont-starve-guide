@@ -65,9 +65,9 @@
   var viewEl = $("view"), ribbons = $("ribbons"), nav = $("nav"), search = $("search");
   var panel = $("panel"), worldDlg = $("world"), worldBtn = $("world-btn");
 
-  // view: home | objetivos | missoes | rifts | boss. season: aba da tela inicial (vazio = Todos)
-  // goal: objetivo aberto. slot/group/swap: ilha do inventário (espaço clicado, categoria aberta e se é troca). quest: missão aberta. rift: shadow | lunar
-  var ui = { view: "home", bossId: null, season: "", cat: "all", q: "", item: null, goal: null, slot: null, group: null, swap: false, quest: null, rift: null };
+  // view: home | objetivos | missoes | rifts | party | boss. season: aba da tela inicial (vazio = Todos)
+  // goal: objetivo aberto. slot/group/swap: ilha do inventário (espaço clicado, categoria aberta e se é troca). quest: missão aberta. rift: shadow | lunar. chars: escolha de personagem aberta
+  var ui = { view: "home", bossId: null, season: "", cat: "all", q: "", item: null, goal: null, slot: null, group: null, swap: false, quest: null, rift: null, chars: false };
 
   /* ================= Armazenamento (localStorage) ================= */
   function newWorld(name) { return { name: name, season: "", bosses: {}, bag: {}, inv: {} }; }
@@ -134,17 +134,19 @@
   var CODE_RE = /^[A-Z2-9]{6}$/;
   var KEY_OK = /^[^.#$\[\]\/]+$/;
   var ME_KEY = "dstguide:me";
-  var party = { code: null, es: null, remote: null, status: "off", timer: null, beat: null, sending: false, skew: 0 };
+  var ONLINE_MS = 150000; // o sinal de vida vai a cada minuto
+  var party = { code: null, es: null, remote: null, status: "off", timer: null, beat: null, sending: false, skew: 0, plain: false };
 
   var me = (function () {
     try { var m = JSON.parse(localStorage.getItem(ME_KEY)); if (m && m.id) return m; } catch (e) { /* ignora */ }
     return { id: "m" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36), name: "" };
   })();
+  function saveMe() { try { localStorage.setItem(ME_KEY, JSON.stringify(me)); } catch (e) { /* ignora */ } }
   function askName() {
     var n = prompt("Seu nome na party:", me.name || "");
     if (!n || !n.trim()) return false;
     me.name = n.trim().slice(0, 24);
-    try { localStorage.setItem(ME_KEY, JSON.stringify(me)); } catch (e) { /* ignora */ }
+    saveMe();
     return true;
   }
 
@@ -301,7 +303,14 @@
   function beat() {
     if (!party.code || !party.remote || document.hidden) return;
     party.beatAt = Date.now();
-    send("PUT", partyUrl(party.code, "/members/" + me.id), { name: me.name || "Sem nome", seen: { ".sv": "timestamp" } }).catch(function () { /* tenta no próximo */ });
+    var code = party.code, mine = { name: me.name || "Sem nome", seen: { ".sv": "timestamp" } };
+    if (!party.plain && me.char) mine.char = me.char;
+    if (!party.plain && myHunt()) mine.hunt = myHunt();
+    send("PUT", partyUrl(code, "/members/" + me.id), mine).catch(function (e) {
+      // banco com regras que só aceitam nome e horário: continua como antes e avisa na aba Party
+      if (!/^HTTP 4/.test(e.message) || party.code !== code || party.plain || !(mine.char || mine.hunt)) return;
+      party.plain = true; beat(); renderPartyBox();
+    });
   }
   function leaveMember(code) {
     if (PARTY_DB) send("DELETE", partyUrl(code, "/members/" + me.id)).catch(function () { /* ignora */ });
@@ -311,7 +320,7 @@
     if (party.es) party.es.close();
     clearInterval(party.beat);
     clearTimeout(party.timer);
-    party.es = null; party.code = null; party.remote = null; party.status = "off"; party.sending = false;
+    party.es = null; party.code = null; party.remote = null; party.status = "off"; party.sending = false; party.plain = false;
   }
   function connectParty() {
     var w = world(), code = w && w.party;
@@ -379,11 +388,12 @@
       persist(); renderAll();
     }).catch(function () { alert("Não consegui entrar na party. Confira a internet e tente de novo."); });
   }
-  function partyAction(act) {
+  function partyAction(act, btn) {
     var w = world();
     if (act === "party-create") createParty();
     else if (act === "party-join") { var c = prompt("Código da party:"); if (c) joinParty(c); }
-    else if (act === "party-copy") copyInvite();
+    else if (act === "party-copy") copyInvite(btn);
+    else if (act === "party-name") { if (askName()) { beat(); renderAll(); } }
     else if (act === "party-leave") {
       if (!confirm("Sair da party? O progresso continua neste navegador, mas para de sincronizar.")) return;
       leaveMember(w.party);
@@ -391,10 +401,9 @@
       persist(); renderAll();
     }
   }
-  function copyInvite() {
+  function copyInvite(btn) {
     var code = world().party, link = location.origin + location.pathname + "?party=" + code;
     var text = "Entra na minha party do checklist de DST: " + link + " (código " + code + ")";
-    var btn = document.querySelector('[data-act="party-copy"]');
     var done = function () { if (btn) { btn.textContent = "Convite copiado!"; setTimeout(function () { btn.textContent = "Copiar convite"; }, 1800); } };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { prompt("Copie o convite:", link); });
     else prompt("Copie o convite:", link);
@@ -414,20 +423,22 @@
     var now = Date.now() + party.skew;
     var members = party.remote && party.remote.members ? Object.keys(party.remote.members).map(function (id) {
       var m = party.remote.members[id] || {};
-      var on = id === me.id || (typeof m.seen === "number" && now - m.seen < 150000);
+      var on = id === me.id || (typeof m.seen === "number" && now - m.seen < ONLINE_MS);
       return '<span class="member' + (on ? " on" : "") + '" title="' + (on ? "Online" : "Offline") + '">' + esc(String(m.name || "Sem nome").slice(0, 24)) + (id === me.id ? " (você)" : "") + "</span>";
     }).join("") : "";
     return '<span class="party-label">Party</span>' +
       '<b class="party-code" title="Código da party">' + esc(w.party) + "</b>" +
       '<span class="party-status st-' + (st || "off") + '">' + (PARTY_STATUS[st] || "") + "</span>" +
       (members ? '<span class="members">' + members + "</span>" : "") +
-      '<div class="world-actions"><button class="mini-btn" data-act="party-copy">Copiar convite</button>' +
+      '<div class="world-actions"><a class="mini-btn" href="#party">Ver a party</a><button class="mini-btn" data-act="party-copy">Copiar convite</button>' +
       '<button class="mini-btn" data-act="party-leave">Sair da party</button></div>';
   }
   function renderPartyBox() {
     var box = $("party-box");
     if (box) box.innerHTML = partyHtml();
     renderTop();
+    // o sinal de vida dos outros chega toda hora: só redesenha se algo mudou, para não fechar uma lista aberta
+    if (ui.view === "party" && partyPage() !== shown) renderView();
   }
 
   /* ================= Objetivos (até 3 bosses por mundo) ================= */
@@ -676,10 +687,115 @@
         (on ? '<button class="bt" data-of="' + r.state + '" data-add="-1">Desmarcar rift ativa</button>' : "") + "</section></div>";
   }
 
+  /* ================= Aba Party: quem busca o quê e o que já caiu =================
+     Cada jogador manda o próprio registro: { name, seen, char, hunt }. hunt é um boss, "pearl" ou um item das Rifts. */
+  var CHARS = ["Wilson", "Willow", "Wolfgang", "Wendy", "WX-78", "Wickerbottom", "Woodie", "Wes", "Maxwell", "Wigfrid", "Webber", "Winona",
+    "Warly", "Wortox", "Wormwood", "Wurt", "Walter", "Wanda"].map(function (n) { return { id: n.toLowerCase().replace("-", ""), name: n }; });
+  function charOk(id) { return CHARS.some(function (c) { return c.id === id; }); }
+  function huntOk(id) { return typeof id === "string" && (id === "pearl" || Object.prototype.hasOwnProperty.call(BY_ID, id) || Object.prototype.hasOwnProperty.call(CRAFT, id)); }
+  function huntName(id) { return id === "pearl" ? "Pearl" : BY_ID[id] ? BY_ID[id].name : itemName(id); }
+  function myHunt() { var h = world().hunt; return huntOk(h) ? h : ""; }
+  function setHunt(id) {
+    if (huntOk(id)) world().hunt = id; else delete world().hunt;
+    persist(); beat(); renderAll();
+  }
+  function ago(ms) {
+    var m = Math.round(ms / 60000), h = Math.round(m / 60), d = Math.round(h / 24);
+    return "visto há " + (m < 60 ? Math.max(1, m) + " min" : h < 24 ? h + (h === 1 ? " hora" : " horas") : d + (d === 1 ? " dia" : " dias"));
+  }
+  // Quem está na party: eu primeiro, depois quem está online
+  function players() {
+    var all = (party.remote && party.remote.members) || {}, now = Date.now() + party.skew;
+    return [{ me: true, name: me.name || "Você", on: true, char: charOk(me.char) ? me.char : "", hunt: myHunt() }].concat(
+      Object.keys(all).filter(function (id) { return id !== me.id && all[id] && typeof all[id] === "object"; }).map(function (id) {
+        var m = all[id], seen = typeof m.seen === "number" ? m.seen : 0;
+        return { name: String(m.name || "Sem nome").slice(0, 24), on: now - seen < ONLINE_MS, seen: seen ? ago(now - seen) : "offline",
+          char: charOk(m.char) ? m.char : "", hunt: huntOk(m.hunt) ? m.hunt : "" };
+      }).sort(function (a, b) { return b.on - a.on || a.name.localeCompare(b.name); }));
+  }
+  function charImg(id, head) {
+    return id ? '<img src="assets/img/char/' + id + (head ? "-head" : "") + '.webp" alt="">' : "<i>?</i>";
+  }
+  // O que falta para o que o jogador busca: { text, need, ok }
+  function huntInfo(id) {
+    if (id === "pearl") {
+      var left = 10 - P.tasks.filter(function (t) { return pearlPeek().done[t.id]; }).length;
+      return { need: left > 0 ? pearlNeeds().need : {}, sub: "amizade nível " + Math.min(10, 10 - left) + " de 10",
+        ok: left <= 0, text: left > 0 ? (left === 1 ? "Falta 1 missão" : "Faltam " + left + " missões") : "Amizade completa" };
+    }
+    if (BY_ID[id] && peek(id).defeated) return { need: {}, ok: true, text: "Já derrotado" };
+    if (!BY_ID[id] && have(id)) return { need: {}, ok: true, text: "Já feito" };
+    var lock = BY_ID[id] ? missingPrereqs(BY_ID[id]) : [];
+    var need = BY_ID[id] ? Object.assign({}, FIGHTS[id].summon, FIGHTS[id].fight) : CRAFT[id].cost, miss = missing(need);
+    var list = miss.slice(0, 3).map(function (i) { return (isState(i) ? "" : need[i] - have(i) + " ") + itemName(i); });
+    if (miss.length > 3) list.push("mais " + (miss.length - 3));
+    return { need: need, ok: !miss.length && !lock.length, text: lock.length ? "Antes: " + plural(namesOf(lock))
+      : miss.length ? (miss.length === 1 && need[miss[0]] - have(miss[0]) === 1 ? "Falta " : "Faltam ") + plural(list) : "Tudo pronto" };
+  }
+  function huntPicker() {
+    var cur = myHunt();
+    function opt(id, label) { return '<option value="' + id + '"' + (id === cur ? " selected" : "") + ">" + esc(label) + "</option>"; }
+    return '<select id="hunt" aria-label="O que você está buscando"><option value="">' + (cur ? "Não estou buscando nada" : "Escolha o que buscar") + "</option>" +
+      window.TIERS.map(function (t) {
+        return '<optgroup label="' + esc(t.label) + '">' + inTier(t.id).filter(function (b) { return b.id === cur || !peek(b.id).defeated; }).map(function (b) {
+          return opt(b.id, b.name + (missingPrereqs(b).length ? " (bloqueado)" : ""));
+        }).join("") + "</optgroup>";
+      }).join("") + '<optgroup label="Pearl">' + opt("pearl", "Missões da Pearl") + "</optgroup>" +
+      RIFTS.map(function (r) {
+        return '<optgroup label="' + r.name + '">' + r.gear.map(function (g) { return opt(g[0], itemName(g[0])); }).join("") + "</optgroup>";
+      }).join("") + "</select>";
+  }
+  function playerHtml(p, all) {
+    var h = p.hunt, info = h && huntInfo(h), ids = info ? Object.keys(info.need) : [], MAX = 10;
+    var pals = h ? all.filter(function (o) { return o !== p && o.hunt === h; }).map(function (o) { return o.me ? "você" : o.name; }) : [];
+    var link = h === "pearl" ? "#missoes" : BY_ID[h] ? "#" + h : "#rifts";
+    var img = h === "pearl" ? "assets/img/quest/hermithome.webp" : "assets/img/" + h + ".webp";
+    var photo = '<span class="foto">' + charImg(p.char) + "</span>";
+    return '<article class="jog' + (p.on ? "" : " off") + '">' +
+      (p.me ? '<button class="troca" data-act="pick-char" aria-expanded="' + !!ui.chars + '" aria-label="Trocar de personagem">' + photo + "<small>" + (p.char ? "Trocar" : "Escolher personagem") + "</small></button>" : photo) +
+      '<p class="nome"><b>' + esc(p.name) + "</b><em>" + (p.me ? "você" : p.on ? "online" : p.seen) + "</em></p>" +
+      '<section class="pp">' + (h ? '<div class="alvo">' + (h === "pearl" || BY_ID[h] ? '<img src="' + img + '" alt="">' : itemImg(h)) +
+        '<div><h3><a href="' + link + '">' + esc(huntName(h)) + "</a></h3><span>" + (info.sub ? esc(info.sub) + (pals.length ? ", " : "") : "") +
+        (pals.length ? "junto com " + esc(plural(pals)) : info.sub ? "" : "ninguém mais ainda") + "</span></div></div>" +
+        '<p class="miss' + (info.ok ? " ok-text" : "") + '">' + esc(info.text) + "</p>" +
+        (ids.length ? '<div class="leva">' + ids.slice(0, MAX).map(function (i) { return slot(i, info.need[i]); }).join("") + (ids.length > MAX ? "<span>+" + (ids.length - MAX) + "</span>" : "") + "</div>" : "")
+        : '<p class="vago">' + (p.me ? "O que você está buscando agora?" : "Ainda não escolheu o que buscar") + "</p>") +
+      (p.me ? huntPicker() : "") + "</section></article>";
+  }
+  function wallHtml(all) {
+    return '<section class="pp"><div class="parede">' + window.TIERS.map(function (t) {
+      var list = inTier(t.id), dead = list.filter(function (b) { return peek(b.id).defeated; }).length;
+      return "<h3>" + esc(t.label) + "<small>" + dead + " de " + list.length + '</small></h3><div class="fila">' + list.map(function (b) {
+        var on = peek(b.id).defeated, who = on ? [] : all.filter(function (p) { return p.hunt === b.id; });
+        var says = b.name + (on ? ", derrotado" : who.length ? ", " + plural(who.map(function (p) { return p.name; })) + (who.length > 1 ? " estão buscando" : " está buscando") : "");
+        return '<a class="bs-q' + (on ? " ok" : who.length ? " hunt" : "") + '" href="#' + b.id + '" title="' + esc(says) + '" aria-label="' + esc(says) + '"><img src="assets/img/' + b.id + '.webp" alt="" loading="lazy">' +
+          (who.length ? '<span class="cabs">' + who.slice(0, 3).map(function (p) { return '<span class="cab">' + charImg(p.char, true) + "</span>"; }).join("") + "</span>" : "") + "</a>";
+      }).join("") + "</div>";
+    }).join("") + "</div></section>";
+  }
+  function partyPage() {
+    var w = world(), dead = ORDERED.filter(function (b) { return peek(b.id).defeated; }).length;
+    var won = '<h3 class="sub">Já conquistado: ' + dead + " de " + ORDERED.length + "</h3>";
+    if (!w.party) return '<div class="hh"><h2>Party</h2><p>Jogue com amigos e veja o que cada um está buscando</p></div>' +
+      '<section class="pp entrar"><p>Todos marcam o mesmo progresso e a mesma mochila. Crie uma party com este mundo ou entre na de um amigo.</p>' +
+      '<div class="act"><button class="bt" data-act="party-create">Criar party</button><button class="bt" data-act="party-join">Entrar com código</button></div></section>' + won + wallHtml([]);
+    var all = players(), on = all.filter(function (p) { return p.on; }).length;
+    var warn = party.status !== "online" && party.status !== "off" ? "Party: " + PARTY_STATUS[party.status] : party.plain ? "O banco da party não aceitou seu personagem e sua busca, então só você os vê aqui." : "";
+    return '<div class="hh"><h2>Party</h2><p>' + (all.length === 1 ? "Só você por enquanto: mande o convite" : all.length + " jogadores, " + on + " online") + '</p><span class="cod">Código <b>' + esc(w.party) + "</b></span>" +
+        '<button class="bt light" data-act="party-copy">Copiar convite</button></div>' +
+      (warn ? '<p class="pp strip lock">' + warn + "</p>" : "") +
+      '<h3 class="sub">Buscando agora</h3>' +
+      (ui.chars ? '<section class="pp chars"><h3>Quem é você no jogo?</h3><div>' + CHARS.map(function (c) {
+        return '<button data-char="' + c.id + '" aria-pressed="' + (c.id === me.char) + '">' + charImg(c.id, true) + "<b>" + c.name + "</b></button>";
+      }).join("") + "</div></section>" : "") +
+      '<div class="jogs">' + all.map(function (p) { return playerHtml(p, all); }).join("") + "</div>" + won + wallHtml(all) +
+      '<div class="act fim"><button class="bt light" data-act="party-name">Trocar meu nome</button><button class="bt light" data-act="party-leave">Sair da party</button></div>';
+  }
+
   /* ================= Topo e fitas da moldura ================= */
   function renderTop() {
     var w = world(), tab = ui.view === "boss" ? "home" : ui.view;
-    nav.innerHTML = [["home", "./", "Bosses"], ["objetivos", "#objetivos", "Objetivos"], ["missoes", "#missoes", "Pearl"], ["rifts", "#rifts", "Rifts"]].map(function (v) {
+    nav.innerHTML = [["home", "./", "Bosses"], ["objetivos", "#objetivos", "Objetivos"], ["missoes", "#missoes", "Pearl"], ["rifts", "#rifts", "Rifts"]].concat(PARTY_DB ? [["party", "#party", "Party"]] : []).map(function (v) {
       return '<a href="' + (v[0] === "home" ? "#" : v[1]) + '"' + (v[0] === tab ? ' aria-current="page"' : "") + ">" + v[2] + "</a>";
     }).join("");
     worldBtn.textContent = [w.name, w.season, w.party && "Party " + w.party].filter(Boolean).join(" · ");
@@ -860,7 +976,8 @@
           (p.defeated ? '<span class="kills"><button class="bt sq" data-kill="-1" aria-label="Tirar uma vitória">−</button><output>' + p.kills + (p.kills === 1 ? " vitória" : " vitórias") +
             '</output><button class="bt sq" data-kill="1" aria-label="Somar uma vitória">+</button></span>' : "") +
           '<button class="bt" data-goal="' + b.id + '"' + (full ? ' disabled title="Você já tem ' + MAX_GOALS + ' objetivos"' : "") + ">" +
-            (goal ? "Tirar dos objetivos" : "Pôr nos objetivos") + "</button></div>" +
+            (goal ? "Tirar dos objetivos" : "Pôr nos objetivos") + "</button>" +
+          (world().party && !p.defeated ? '<button class="bt" data-hunt="' + b.id + '" aria-pressed="' + (myHunt() === b.id) + '">' + (myHunt() === b.id ? "Estou buscando" : "Buscar com a party") + "</button>" : "") + "</div>" +
         "<small>" + esc(b.where) + " · " + esc(b.when) + "</small></div></div>" +
 
       lockHtml(b) +
@@ -1012,12 +1129,13 @@
   }
 
   /* ================= Render geral ================= */
+  var shown = ""; // a aba Party como está na tela
   function renderView() {
     // guarda o foco do teclado, porque a tela é redesenhada a cada clique
     var el = document.activeElement, sel = null, bag = -1;
     if (el && viewEl.contains(el)) {
       bag = Array.prototype.indexOf.call(viewEl.querySelectorAll(".bag"), el.closest(".bag"));
-      ["item", "add", "full", "defeat", "goal", "kill", "check", "season", "showGoal", "slot", "group", "put", "plan", "own", "pick", "quest", "openQuest", "alt", "rift", "craft"].some(function (k) {
+      ["item", "add", "full", "defeat", "goal", "kill", "check", "season", "showGoal", "slot", "group", "put", "plan", "own", "pick", "quest", "openQuest", "alt", "rift", "craft", "char", "act"].some(function (k) {
         if (el.dataset[k] === undefined) return false;
         sel = k === "full" ? "[data-full]" : "[data-" + k.replace(/[A-Z]/g, "-$&").toLowerCase() + '="' + el.dataset[k] + '"]';
         return true;
@@ -1025,7 +1143,7 @@
     }
     var opts = viewEl.querySelector(".opts"), scrolled = opts && [opts.getAttribute("aria-label"), opts.lastChild.scrollTop];
     var more = !!viewEl.querySelector(".q-extra[open]");
-    viewEl.innerHTML = ui.view === "boss" ? bossHtml(BY_ID[ui.bossId]) : ui.view === "objetivos" ? goalsHtml() : ui.view === "missoes" ? pearlHtml() : ui.view === "rifts" ? riftsHtml() : homeHtml();
+    viewEl.innerHTML = ui.view === "boss" ? bossHtml(BY_ID[ui.bossId]) : ui.view === "objetivos" ? goalsHtml() : ui.view === "missoes" ? pearlHtml() : ui.view === "rifts" ? riftsHtml() : ui.view === "party" ? (shown = partyPage()) : homeHtml();
     if (more && viewEl.querySelector(".q-extra")) viewEl.querySelector(".q-extra").open = true;
     placeIsland();
     opts = viewEl.querySelector(".opts");
@@ -1179,9 +1297,9 @@
 
   function slug(s) { return norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "mundo"; }
 
-  function panelAction(act) {
+  function panelAction(act, btn) {
     var w = world();
-    if (act.indexOf("party-") === 0) return partyAction(act);
+    if (act.indexOf("party-") === 0) return partyAction(act, btn);
     if (act === "new") {
       var name = prompt("Nome do novo mundo:", "Mundo " + (Object.keys(store.worlds).length + 1));
       if (!name) return;
@@ -1206,6 +1324,8 @@
       w.goals = [];
       w.bag = {};
       w.inv = {};
+      delete w.hunt;
+      beat();
     } else if (act === "export") {
       download("dst-progresso-" + slug(w.name) + ".json", { app: "dst-boss-checklist", version: 1, world: w });
       return;
@@ -1265,13 +1385,13 @@
     reader.readAsText(file);
   }
 
-  /* ================= Endereços: #klaus, #objetivos, #missoes, #rifts ================= */
+  /* ================= Endereços: #klaus, #objetivos, #missoes, #rifts, #party ================= */
   function readHash() {
     var h = decodeURIComponent(location.hash.slice(1)), was = ui.view + ui.bossId;
-    ui.view = BY_ID[h] ? "boss" : h === "objetivos" || h === "missoes" || h === "rifts" ? h : "home";
+    ui.view = BY_ID[h] ? "boss" : h === "objetivos" || h === "missoes" || h === "rifts" || (h === "party" && PARTY_DB) ? h : "home";
     ui.bossId = BY_ID[h] ? h : null;
     if (was !== ui.view + ui.bossId) {
-      ui.item = ui.slot = ui.quest = null;
+      ui.item = ui.slot = ui.quest = null; ui.chars = false;
       if (ui.view !== "home") { ui.q = search.value = ""; }
     }
     document.title = (ui.bossId ? BY_ID[h].name + " – " : "") + "Don't Starve Together: Bosses";
@@ -1286,7 +1406,7 @@
   /* ================= Eventos ================= */
   panel.addEventListener("click", function (e) {
     var t;
-    if ((t = e.target.closest("[data-act]"))) return panelAction(t.dataset.act);
+    if ((t = e.target.closest("[data-act]"))) return panelAction(t.dataset.act, t);
     if ((t = e.target.closest("[data-season]"))) { world().season = t.dataset.season; save(); renderAll(); return; }
     if (e.target.closest("a")) worldDlg.close();
   });
@@ -1350,11 +1470,16 @@
     else if (d.quest) toggleQuest(d.quest);
     else if (d.rift) { ui.rift = d.rift; ui.item = ui.quest = null; ui.q = search.value = ""; renderView(); }
     else if (d.alt) { var a = d.alt.split(":"); pearl().alt[a[0]] = a[1]; ui.item = a[1]; save(); renderAll(); }
+    else if (d.act === "pick-char") { ui.chars = !ui.chars; renderView(); }
+    else if (d.char) { me.char = d.char; ui.chars = false; saveMe(); beat(); renderView(); }
+    else if (d.hunt) setHunt(myHunt() === d.hunt ? "" : d.hunt);
+    else if (d.act && d.act.slice(0, 6) === "party-") partyAction(d.act, t);
     else if (d.act === "clear-boss") { bp(ui.bossId).checks = {}; save(); renderAll(); }
   });
   viewEl.addEventListener("change", function (e) {
     var t = e.target;
     if (t.id === "cat") { ui.cat = t.value; renderView(); }
+    else if (t.id === "hunt") setHunt(t.value);
     else if (t.id === "goal-pick") { if (t.value) toggleGoal(t.value); }
     else if (t.dataset.defeat) toggleDefeat(t.dataset.defeat);
     else if (t.dataset.pick) {
